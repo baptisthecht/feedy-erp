@@ -1,4 +1,6 @@
 import "reflect-metadata";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { sql } from "drizzle-orm";
@@ -45,7 +47,7 @@ async function membre(r: R, role: string): Promise<Contexte> {
   return f.socle.auth.contexte((u.rows[0] as { id: string }).id, r.compteId);
 }
 
-beforeAll(() => { f = creerFeedy(URL_APP); });
+beforeAll(() => { f = creerFeedy(URL_APP, { stockage: join(tmpdir(), `feedy-test-${Date.now()}`) }); });
 afterAll(() => f.socle.base.fermer());
 
 describe("plats", () => {
@@ -274,3 +276,95 @@ async function emailDe(r: R): Promise<string> {
   const u = await f.socle.base.horsCompte((tx) => tx.execute(sql`SELECT email FROM utilisateurs WHERE id = ${r.utilisateurId}::uuid`));
   return (u.rows[0] as { email: string }).email;
 }
+
+describe("compléments de la carte", () => {
+  it("un plat du midi n'est proposé que dans ses horaires : hors horaire, l'équipe le voit, le client non", async () => {
+    const r = await restaurant();
+    const m = (await f.socle.base.pourCompte(r.compteId, (tx) => tx.execute(sql`SELECT extract(isodow FROM now() AT TIME ZONE fuseau)::int AS jour, to_char(now() AT TIME ZONE fuseau, 'HH24:MI') AS heure FROM etablissements`))).rows[0] as { jour: number; heure: string };
+    const autreJour = (m.jour % 7) + 1;
+    const midi = await f.carte.creerPlat(r.ctx, r.e, { nom: "Formule du midi", prixSurPlace: 1500, disponibilite: { jours: [autreJour] } });
+    expect((await carte(r))["Formule du midi"]).toMatchObject({ etat: "hors-horaire", commandable: false });
+    expect((await clients(r)).map((p) => p.nom)).not.toContain("Formule du midi");
+    await f.socle.comptes.regler(r.ctx, r.e, { reglages: { platsIndisponibles: "gris" } });
+    expect((await clients(r)).map((p) => p.nom)).not.toContain("Formule du midi"); // même en gris, il n'a rien à faire sur la carte
+    await f.carte.modifierPlat(r.ctx, r.e, midi, { disponibilite: { jours: [m.jour] } });
+    expect((await carte(r))["Formule du midi"]!.etat).toBe("en-vente");
+    await f.carte.modifierPlat(r.ctx, r.e, midi, { disponibilite: null });
+    expect((await carte(r))["Formule du midi"]!.disponibilite).toBeNull();
+    expect((await refus(f.carte.modifierPlat(r.ctx, r.e, midi, { disponibilite: { de: "14:30", a: "12:00" } }))).code).toBe("disponibilite-invalide");
+    expect((await refus(f.carte.modifierPlat(r.ctx, r.e, midi, { disponibilite: { de: "midi" } }))).code).toBe("disponibilite-invalide");
+  });
+  it("le calcul des horaires, sans base de données", () => {
+    const plat = (d: object) => ({ id: "p", categorieId: null, nom: "Brunch", description: "", prixSurPlace: 1, prixEmporter: null, prixLivraison: null, familleTva: "plat", poste: null, photo: null, enVente: true, epuiseLe: null, ordre: 1, disponibilite: d });
+    const etat = (d: object, jour: number, heure: string) => calculerCarte({ aujourdhui: "2026-11-14", maintenant: { jour, heure }, plats: [plat(d)], ingredients: [], liens: [], groupes: [], options: [], reactivations: [] })[0]!.etat;
+    const brunch = { jours: [6, 7], de: "10:00", a: "15:00" };
+    expect(etat(brunch, 6, "10:00")).toBe("en-vente");
+    expect(etat(brunch, 7, "14:59")).toBe("en-vente");
+    expect(etat(brunch, 7, "15:00")).toBe("hors-horaire");
+    expect(etat(brunch, 6, "09:59")).toBe("hors-horaire");
+    expect(etat(brunch, 5, "12:00")).toBe("hors-horaire");
+    expect(etat({ de: "19:00" }, 2, "20:00")).toBe("en-vente");
+  });
+  it("une copie reprend les ingrédients et les choix, et arrive hors vente", async () => {
+    const r = await restaurant();
+    await f.carte.dupliquer(r.ctx, r.e, r.p.tartare);
+    const c = await carte(r), copie = c["Tartare de bœuf (copie)"]!;
+    expect(copie).toMatchObject({ etat: "masque", allergenes: ["oeufs"], prix: { surPlace: 1950 } });
+    expect(copie.groupes.map((g) => [g.nom, g.options.map((o) => o.nom)])).toEqual([["Suppléments", ["Cheddar fondu", "Œuf en plus"]]]);
+    expect(copie.groupes[0]!.options[0]!.id).not.toBe(c["Tartare de bœuf"]!.groupes[0]!.options[0]!.id);
+  });
+  it("les plats se rangent dans l'ordre où on les a glissés", async () => {
+    const r = await restaurant();
+    await f.carte.ordonner(r.ctx, r.e, "plats", [r.p.tartare, r.p.poulet, r.p.classique]);
+    expect((await f.carte.carte(r.ctx, r.e)).map((p) => p.nom)).toEqual(["Tartare de bœuf", "Burger au poulet", "Burger classique"]);
+  });
+  it("le client lit la carte dans sa langue quand elle est traduite, en français sinon", async () => {
+    const r = await restaurant();
+    const plats = await f.carte.creerCategorie(r.ctx, r.e, "Plats");
+    await f.carte.modifierPlat(r.ctx, r.e, r.p.tartare, { categorieId: plats, description: "Coupé au couteau" });
+    await f.carte.traduire(r.ctx, r.e, "plat", r.p.tartare, "nl", { nom: "Rundertartaar", description: "Met het mes gesneden" });
+    await f.carte.traduire(r.ctx, r.e, "categorie", plats, "nl", { nom: "Hoofdgerechten" });
+    expect((await carte(r))["Tartare de bœuf"]!.traductions).toEqual({ nl: { nom: "Rundertartaar", description: "Met het mes gesneden" } });
+    await f.socle.apps.activer(r.ctx, r.e, "carte-qr", { avecCeQuIlFaut: true });
+    await f.socle.apps.activer(r.ctx, r.e, "plan-de-salle");
+    const t = await f.plan.creerTable(r.ctx, r.e, { nom: "1" });
+    const nl = await f.clients.carteDe(t.jeton, "nl"), fr = await f.clients.carteDe(t.jeton);
+    expect(nl.langues).toEqual(["nl"]);
+    expect(nl.categories.map((c) => c.nom)).toEqual(["Hoofdgerechten"]);
+    expect(nl.plats.find((p) => p.id === r.p.tartare)).toMatchObject({ nom: "Rundertartaar", description: "Met het mes gesneden" });
+    expect(nl.plats.find((p) => p.id === r.p.poulet)!.nom).toBe("Burger au poulet"); // pas traduit : le français reste
+    expect(fr.plats.find((p) => p.id === r.p.tartare)!.nom).toBe("Tartare de bœuf");
+    await f.carte.traduire(r.ctx, r.e, "plat", r.p.tartare, "nl", { nom: "" });
+    expect((await carte(r))["Tartare de bœuf"]!.traductions).toEqual({});
+    expect((await refus(f.carte.traduire(r.ctx, r.e, "plat", r.p.tartare, "néerlandais", { nom: "x" }))).code).toBe("langue-invalide");
+  });
+  it("un ingrédient ou une catégorie se renomme ; un ingrédient qui sert encore ne se supprime pas", async () => {
+    const r = await restaurant();
+    await f.carte.renommerIngredient(r.ctx, r.e, r.i.pain, "Pain brioché");
+    expect((await carte(r))["Burger classique"]!.ingredients.map((i) => i.nom)).toContain("Pain brioché");
+    expect((await refus(f.carte.renommerIngredient(r.ctx, r.e, r.i.pain, "Cheddar"))).code).toBe("nom-pris");
+    const e = await refus(f.carte.supprimerIngredient(r.ctx, r.e, r.i.cheddar));
+    expect(e).toMatchObject({ code: "ingredient-utilise", message: "Cet ingrédient sert encore à : Burger classique, Cheddar fondu. Retirez-le d'abord de ces plats." });
+    await f.carte.supprimerIngredient(r.ctx, r.e, r.i.emmental);
+    const cat = await f.carte.creerCategorie(r.ctx, r.e, "Burgers");
+    await f.carte.modifierPlat(r.ctx, r.e, r.p.classique, { categorieId: cat });
+    await f.carte.supprimerCategorie(r.ctx, r.e, cat);
+    expect((await f.carte.platVu(r.ctx, r.e, r.p.classique)).categorieId).toBeNull(); // le plat reste, sans catégorie
+  });
+  it("une photo se dépose, se relit, et tout ce qui n'est pas une image est refusé", async () => {
+    const r = await restaurant();
+    const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200, 7)]);
+    const { adresse, id } = await f.socle.fichiers.deposer(r.ctx, r.e, jpeg);
+    expect(adresse).toBe(`/fichiers/${id}`);
+    const lu = await f.socle.fichiers.lire(id);
+    expect(lu.type).toBe("image/jpeg");
+    expect(lu.donnees.equals(jpeg)).toBe(true);
+    await f.carte.modifierPlat(r.ctx, r.e, r.p.classique, { photo: adresse });
+    expect((await f.carte.platVu(r.ctx, r.e, r.p.classique)).photo).toBe(adresse);
+    expect((await refus(f.socle.fichiers.deposer(r.ctx, r.e, Buffer.from("<script>alert(1)</script>")))).code).toBe("fichier-refuse");
+    expect((await refus(f.socle.fichiers.deposer(r.ctx, r.e, Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(5 * 1024 * 1024 + 1)])))).code).toBe("fichier-trop-lourd");
+    expect((await refus(f.socle.fichiers.deposer(await membre(r, "cuisine"), r.e, jpeg))).statut).toBe(403);
+    expect((await refus(f.socle.fichiers.lire("../../etc/passwd"))).statut).toBe(404);
+    expect((await refus(f.socle.fichiers.lire("00000000-0000-0000-0000-000000000000"))).statut).toBe(404);
+  });
+});

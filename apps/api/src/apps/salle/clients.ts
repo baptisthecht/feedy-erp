@@ -9,7 +9,6 @@ import { appsActives } from "../../socle/base/schema.js";
 import { conflit, introuvable, invalide } from "../../socle/erreurs.js";
 import type { Evenements } from "../../socle/evenements.js";
 import type { Carte } from "../carte/carte.js";
-import { categories } from "../carte/schema.js";
 import { pourClients } from "../carte/vue.js";
 import type { Addition } from "./addition.js";
 import type { Commandes, LigneSaisie } from "./commandes.js";
@@ -62,7 +61,7 @@ export class Clients {
   }
 
   /** Ce que le client voit en scannant le code : le restaurant, sa table, la carte, et ce que le restaurant a choisi de montrer. */
-  async carteDe(jeton: string) {
+  async carteDe(jeton: string, langue?: string) {
     return this.dans(jeton, { cle: "carte-qr", nom: "La Carte QR" }, async (tx, t) => {
       const e = await etablissement(tx, t.etablissementId);
       const actives = new Set((await tx.select({ app: appsActives.app }).from(appsActives).where(eq(appsActives.etablissementId, t.etablissementId))).map((a) => a.app));
@@ -71,8 +70,8 @@ export class Clients {
         restaurant: { nom: e.nom, teinte: e.teinteClients, langue: e.langue, monnaie: e.monnaie }, table: t.table,
         peut: { commander: actives.has("commande-a-table"), payer: actives.has("paiement-a-table") },
         montre: { tempsEstime: r.tempsEstime !== false, suiviParPlat: r.suiviParPlat !== false, pourboires: Array.isArray(r.pourboires) ? r.pourboires : [5, 10, 15], pourboireParDefaut: typeof r.pourboireParDefaut === "number" ? r.pourboireParDefaut : null },
-        categories: await tx.select({ id: categories.id, nom: categories.nom }).from(categories).where(eq(categories.etablissementId, t.etablissementId)).orderBy(categories.ordre),
-        plats: pourClients(await this.carte.calculer(tx, t.etablissementId), r.platsIndisponibles === "gris" ? "gris" : "masques"),
+        ...(await this.carte.categoriesDans(tx, t.etablissementId, langue)),
+        plats: pourClients(await this.carte.calculer(tx, t.etablissementId), r.platsIndisponibles === "gris" ? "gris" : "masques", langue),
       };
     });
   }

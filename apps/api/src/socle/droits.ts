@@ -92,6 +92,38 @@ export class Droits {
     }
   }
 
+  /** L'équipe : qui a accès, avec quel rôle, si son code personnel est défini, sa dernière connexion, et si son invitation attend encore. */
+  async membres(ctx: Contexte) {
+    exiger(ctx, "utilisateurs.gerer");
+    return this.base.pourCompte(ctx.compteId, async (tx) => {
+      const r = await tx.execute(sql`
+        SELECT m.id, u.nom, u.email, m.role_id AS "roleId", r.nom AS role, r.cle AS "roleCle", m.actif, (m.code_hash IS NOT NULL) AS "codeDefini",
+               (SELECT max(s.cree_le) FROM sessions s WHERE s.utilisateur_id = u.id) AS "derniereConnexion",
+               EXISTS (SELECT 1 FROM liens l WHERE l.utilisateur_id = u.id AND l.sorte = 'invitation' AND l.utilise_le IS NULL AND l.expire_le > now()) AS "invitationEnAttente",
+               ARRAY(SELECT me.etablissement_id FROM membre_etablissements me WHERE me.membre_id = m.id) AS etablissements
+        FROM membres m JOIN utilisateurs u ON u.id = m.utilisateur_id JOIN roles r ON r.id = m.role_id
+        WHERE m.actif ORDER BY u.nom`);
+      return r.rows;
+    });
+  }
+  /** Change le rôle d'une personne. Il reste toujours au moins un gérant. */
+  async changerRole(ctx: Contexte, membreId: string, roleId: string): Promise<void> {
+    exiger(ctx, "utilisateurs.gerer");
+    await this.base.pourCompte(ctx.compteId, async (tx) => {
+      const [m] = await tx.select({ id: membres.id, roleCle: roles.cle }).from(membres).innerJoin(roles, eq(roles.id, membres.roleId)).where(and(eq(membres.id, membreId), eq(membres.actif, true)));
+      const [nouveau] = await tx.select().from(roles).where(eq(roles.id, roleId));
+      if (!m) throw introuvable("Cette personne");
+      if (!nouveau) throw introuvable("Ce rôle");
+      if (m.roleCle === "gerant" && nouveau.cle !== "gerant") {
+        const [n] = await tx.select({ n: sql<number>`count(*)::int` }).from(membres).innerJoin(roles, eq(roles.id, membres.roleId)).where(and(eq(roles.cle, "gerant"), eq(membres.actif, true)));
+        if ((n?.n ?? 0) <= 1) throw conflit("dernier-gerant", "C'est le dernier gérant du compte. Nommez d'abord un autre gérant.");
+      }
+      await tx.update(membres).set({ roleId }).where(eq(membres.id, membreId));
+      await noter(tx, ctx, "membre.role-change", { cible: membreId, donnees: { role: nouveau.nom } });
+      await this.evenements.publier(tx, ctx.compteId, "utilisateurs", "utilisateurs.droits.modifies", { donnees: { membreId, role: nouveau.nom } });
+    });
+  }
+
   /** Coupe l'accès d'une personne. Son historique reste. Il reste toujours au moins un gérant (règle A50-R5). */
   async retirerMembre(ctx: Contexte, membreId: string): Promise<void> {
     exiger(ctx, "utilisateurs.gerer");

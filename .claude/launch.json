@@ -1,6 +1,9 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "feedy-design", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4173", "--directory", "design"], "port": 4173 }
+    { "name": "feedy-design", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4173", "--directory", "design"], "port": 4173 },
+    { "name": "feedy-api", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev"], "port": 3000 },
+    { "name": "feedy-staff", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "sleep 2147483647 | pnpm --filter @feedy/staff dev"], "port": 5173 },
+    { "name": "feedy-public", "runtimeExecutable": "pnpm", "runtimeArgs": ["--filter", "@feedy/public", "dev"], "port": 5174 }
   ]
 }

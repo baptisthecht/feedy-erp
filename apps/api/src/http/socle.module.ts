@@ -1,7 +1,7 @@
 /** La façade HTTP du socle. Elle ne contient aucune règle : elle lit la requête, appelle un service, renvoie la réponse. */
 import {
   type ArgumentsHost, Body, type CanActivate, Catch, Controller, createParamDecorator, Delete, type ExceptionFilter, type ExecutionContext, Get, Headers, HttpCode,
-  HttpException, Inject, Injectable, Module, Param, Patch, Post, Put, UseGuards,
+  HttpException, Inject, Injectable, Module, Param, Patch, Post, Put, Req, Res, UseGuards,
 } from "@nestjs/common";
 import { APP_FILTER } from "@nestjs/core";
 import { z } from "zod";
@@ -76,6 +76,16 @@ class Entree {
   @Post("mot-de-passe/choisir") @HttpCode(200)
   choisir(@Body() corps: unknown) { const c = lire(z.object({ jeton: z.string(), motDePasse: z.string() }), corps); return this.s.auth.choisirMotDePasse(c.jeton, c.motDePasse); }
 
+  /** Une photo de plat : publique, gardée longtemps en mémoire par le navigateur (son adresse ne change jamais). */
+  @Get("fichiers/:id")
+  async fichier(@Param("id") id: string, @Res() rep: { setHeader(n: string, v: string): void; end(d: Buffer): void }) {
+    const f = await this.s.fichiers.lire(id);
+    rep.setHeader("Content-Type", f.type);
+    rep.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    rep.setHeader("X-Content-Type-Options", "nosniff");
+    rep.end(f.donnees);
+  }
+
   @Post("deconnexion") @HttpCode(204)
   async deconnexion(@Headers("authorization") a?: string) { await this.s.auth.deconnecter(jetonDe(a)); }
 
@@ -115,6 +125,15 @@ class Compte {
   @Delete("etablissements/:id/apps/:cle") @HttpCode(204)
   async couper(@Ctx() ctx: Contexte, @Param("id") id: string, @Param("cle") cle: string) { await this.s.apps.couper(ctx, id, cle); }
 
+  /** Dépose une photo : le corps de la requête est le fichier lui-même (Content-Type image/jpeg, image/png ou image/webp). */
+  @Post("etablissements/:id/fichiers")
+  async deposer(@Ctx() ctx: Contexte, @Param("id") id: string, @Req() req: AsyncIterable<Buffer> & { headers: Record<string, string | undefined> }) {
+    const morceaux: Buffer[] = [];
+    let taille = 0;
+    for await (const m of req) { taille += m.length; if (taille > 6 * 1024 * 1024) throw invalide("fichier-trop-lourd", "Cette photo dépasse 5 Mo. Choisissez-en une plus légère."); morceaux.push(m); }
+    return this.s.fichiers.deposer(ctx, id, Buffer.concat(morceaux));
+  }
+
   @Get("droits")
   droits() { return this.s.registre.toutes().filter((m) => m.droits.length).map((m) => ({ app: m.nom, droits: m.droits })); }
 
@@ -126,6 +145,12 @@ class Compte {
 
   @Put("roles/:id/droits") @HttpCode(204)
   async reglerRole(@Ctx() ctx: Contexte, @Param("id") id: string, @Body() corps: unknown) { await this.s.droits.reglerRole(ctx, id, lire(z.object({ droits: z.array(z.string()) }), corps).droits); }
+
+  @Get("membres")
+  membres(@Ctx() ctx: Contexte) { return this.s.droits.membres(ctx); }
+
+  @Put("membres/:id/role") @HttpCode(204)
+  async changerRole(@Ctx() ctx: Contexte, @Param("id") id: string, @Body() corps: unknown) { await this.s.droits.changerRole(ctx, id, lire(z.object({ roleId: z.uuid() }), corps).roleId); }
 
   @Post("membres")
   async ajouterMembre(@Ctx() ctx: Contexte, @Body() corps: unknown) {

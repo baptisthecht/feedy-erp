@@ -10,3 +10,6 @@ __pycache__/
 
 # Sources du guide unslop : 330 Mo de documents tiers, gardés hors du dépôt
 unslop/sources/
+
+# Les photos déposées en développement
+apps/api/stockage/

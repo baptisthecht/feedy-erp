@@ -9,7 +9,7 @@ import type { Contexte } from "../../socle/contexte.js";
 import { codePg, conflit, introuvable, invalide } from "../../socle/erreurs.js";
 import type { Evenements } from "../../socle/evenements.js";
 import { noter } from "../../socle/journal.js";
-import { categories, groupes, ingredients, options, platIngredients, plats, reactivations } from "./schema.js";
+import { categories, type Disponibilite, groupes, ingredients, options, platIngredients, plats, reactivations, traductions } from "./schema.js";
 import { calculerCarte, phraseRupture, type PlatVu, pourClients } from "./vue.js";
 
 export interface PlatSaisi {
@@ -24,6 +24,8 @@ export interface PlatSaisi {
   poste?: string | null;
   photo?: string | null;
   enVente?: boolean;
+  /** Quand le plat est proposé (jours 1 à 7, heures « 12:00 »). Vide ou null : toujours. */
+  disponibilite?: Disponibilite | null;
   /** Les ingrédients du plat. Remplace la liste entière quand il est donné. */
   ingredients?: { id: string; indispensable?: boolean }[];
   /** Les choix proposés au client. Remplace la liste entière quand elle est donnée. */
@@ -115,7 +117,7 @@ export class Carte {
       const [n] = await tx.select({ n: sql<number>`coalesce(max(${plats.ordre}), 0)::int` }).from(plats).where(eq(plats.etablissementId, etablissementId));
       const [x] = await tx.insert(plats).values({
         compteId: ctx.compteId, etablissementId, nom: p.nom.trim(), description: p.description?.trim() ?? "", prixSurPlace: p.prixSurPlace, prixEmporter: p.prixEmporter ?? null, prixLivraison: p.prixLivraison ?? null,
-        categorieId: p.categorieId ?? null, familleTva: p.familleTva ?? "plat", poste: p.poste ?? null, photo: p.photo ?? null, enVente: p.enVente ?? true, ordre: (n?.n ?? 0) + 1,
+        categorieId: p.categorieId ?? null, familleTva: p.familleTva ?? "plat", poste: p.poste ?? null, photo: p.photo ?? null, enVente: p.enVente ?? true, ordre: (n?.n ?? 0) + 1, disponibilite: p.disponibilite ?? null,
       }).returning({ id: plats.id });
       await this.composer(tx, ctx, etablissementId, x!.id, p);
       await noter(tx, ctx, "carte.plat.cree", { etablissementId, cible: p.nom.trim(), donnees: { prixSurPlace: p.prixSurPlace } });
@@ -130,7 +132,7 @@ export class Carte {
       const champs = {
         ...(p.nom !== undefined && { nom: p.nom.trim() }), ...(p.description !== undefined && { description: p.description.trim() }), ...(p.prixSurPlace !== undefined && { prixSurPlace: p.prixSurPlace }),
         ...(p.prixEmporter !== undefined && { prixEmporter: p.prixEmporter }), ...(p.prixLivraison !== undefined && { prixLivraison: p.prixLivraison }), ...(p.categorieId !== undefined && { categorieId: p.categorieId }),
-        ...(p.familleTva !== undefined && { familleTva: p.familleTva }), ...(p.poste !== undefined && { poste: p.poste }), ...(p.photo !== undefined && { photo: p.photo }), ...(p.enVente !== undefined && { enVente: p.enVente }),
+        ...(p.familleTva !== undefined && { familleTva: p.familleTva }), ...(p.poste !== undefined && { poste: p.poste }), ...(p.photo !== undefined && { photo: p.photo }), ...(p.enVente !== undefined && { enVente: p.enVente }), ...(p.disponibilite !== undefined && { disponibilite: p.disponibilite }),
       };
       if (Object.keys(champs).length) await tx.update(plats).set(champs).where(eq(plats.id, platId));
       await this.composer(tx, ctx, etablissementId, platId, p);
@@ -144,6 +146,12 @@ export class Carte {
     if (!partiel || p.nom !== undefined) if (!p.nom?.trim()) throw invalide("nom-manquant", "Donnez un nom au plat.");
     if (!partiel && p.prixSurPlace === undefined) throw invalide("prix-manquant", "Indiquez le prix sur place, par exemple 19,50.", { champ: "prixSurPlace" });
     prix(p.prixSurPlace, "sur place"); prix(p.prixEmporter, "à emporter"); prix(p.prixLivraison, "en livraison");
+    const d = p.disponibilite;
+    if (d) {
+      const heure = (h?: string) => h === undefined || /^([01]\d|2[0-3]):[0-5]\d$/.test(h);
+      if (!heure(d.de) || !heure(d.a) || (d.jours ?? []).some((j) => !Number.isInteger(j) || j < 1 || j > 7)) throw invalide("disponibilite-invalide", "Indiquez les heures sous la forme 12:00, et les jours de lundi à dimanche.");
+      if (d.de && d.a && d.de >= d.a) throw invalide("disponibilite-invalide", "L'heure de fin doit venir après l'heure de début.");
+    }
     for (const g of p.groupes ?? []) {
       const min = g.choixMin ?? 0, max = g.choixMax ?? 1;
       if (!g.nom.trim() || !g.options.length) throw invalide("groupe-invalide", "Chaque groupe de choix a un nom et au moins une option.");
@@ -338,6 +346,55 @@ export class Carte {
     });
   }
 
+  /** Copie un plat, avec ses ingrédients et ses choix. La copie arrive hors vente, pour être relue. */
+  async dupliquer(ctx: Contexte, etablissementId: string, platId: string): Promise<string> {
+    return this.dans(ctx, etablissementId, "carte.modifier", async (tx) => {
+      const p = await this.plat(tx, etablissementId, platId);
+      const [n] = await tx.select({ n: sql<number>`coalesce(max(${plats.ordre}), 0)::int` }).from(plats).where(eq(plats.etablissementId, etablissementId));
+      const { id: _id, creeLe: _c, epuiseLe: _e, supprimeLe: _s, ...champs } = p;
+      const [x] = await tx.insert(plats).values({ ...champs, nom: `${p.nom} (copie)`, enVente: false, ordre: (n?.n ?? 0) + 1 }).returning({ id: plats.id });
+      const liens = await tx.select().from(platIngredients).where(eq(platIngredients.platId, platId));
+      if (liens.length) await tx.insert(platIngredients).values(liens.map((l) => ({ ...l, platId: x!.id })));
+      for (const g of await tx.select().from(groupes).where(eq(groupes.platId, platId)).orderBy(groupes.ordre)) {
+        const { id: gid, ...gc } = g;
+        const [ng] = await tx.insert(groupes).values({ ...gc, platId: x!.id }).returning({ id: groupes.id });
+        const os = await tx.select().from(options).where(eq(options.groupeId, gid));
+        if (os.length) await tx.insert(options).values(os.map(({ id: _o, ...o }) => ({ ...o, groupeId: ng!.id })));
+      }
+      await noter(tx, ctx, "carte.plat.duplique", { etablissementId, cible: p.nom });
+      return x!.id;
+    });
+  }
+  /** Range les plats ou les catégories dans l'ordre donné (l'ordre où on les a glissés). */
+  async ordonner(ctx: Contexte, etablissementId: string, quoi: "plats" | "categories", ids: string[]): Promise<void> {
+    await this.dans(ctx, etablissementId, "carte.modifier", async (tx) => {
+      for (const [i, id] of ids.entries()) {
+        if (quoi === "plats") await tx.update(plats).set({ ordre: i + 1 }).where(and(eq(plats.id, id), eq(plats.etablissementId, etablissementId)));
+        else await tx.update(categories).set({ ordre: i + 1 }).where(and(eq(categories.id, id), eq(categories.etablissementId, etablissementId)));
+      }
+      await this.publier(tx, ctx, etablissementId, "carte.plat.modifie", { ordre: quoi });
+    });
+  }
+  /** Traduit un plat ou une catégorie dans une langue. Un nom vide retire la traduction. */
+  async traduire(ctx: Contexte, etablissementId: string, sorte: "plat" | "categorie", objetId: string, langue: string, t: { nom: string; description?: string }): Promise<void> {
+    if (!/^[a-z]{2}$/.test(langue)) throw invalide("langue-invalide", "Indiquez la langue par son code de deux lettres : nl, en, de.");
+    await this.dans(ctx, etablissementId, "carte.modifier", async (tx) => {
+      const existe = sorte === "plat" ? await tx.select({ id: plats.id }).from(plats).where(and(eq(plats.id, objetId), eq(plats.etablissementId, etablissementId)))
+        : await tx.select({ id: categories.id }).from(categories).where(and(eq(categories.id, objetId), eq(categories.etablissementId, etablissementId)));
+      if (!existe.length) throw introuvable(sorte === "plat" ? "Ce plat" : "Cette catégorie");
+      if (!t.nom.trim()) { await tx.delete(traductions).where(and(eq(traductions.objetId, objetId), eq(traductions.langue, langue))); return; }
+      await tx.insert(traductions).values({ compteId: ctx.compteId, sorte, objetId, langue, nom: t.nom.trim(), description: t.description?.trim() ?? "" })
+        .onConflictDoUpdate({ target: [traductions.objetId, traductions.langue], set: { nom: t.nom.trim(), description: t.description?.trim() ?? "" } });
+      await this.publier(tx, ctx, etablissementId, "carte.plat.modifie", { objetId, langue });
+    });
+  }
+  /** Les catégories, traduites quand la langue est donnée, et les langues dans lesquelles la carte existe. */
+  async categoriesDans(tx: Tx, etablissementId: string, langue?: string) {
+    const cs = await tx.select({ id: categories.id, nom: categories.nom }).from(categories).where(eq(categories.etablissementId, etablissementId)).orderBy(categories.ordre);
+    const ts = await tx.select().from(traductions);
+    return { categories: cs.map((c) => ({ id: c.id, nom: (langue && ts.find((t) => t.objetId === c.id && t.langue === langue)?.nom) || c.nom })), langues: [...new Set(ts.map((t) => t.langue))].sort() };
+  }
+
   // ---------- La carte calculée
   /** La carte telle que l'équipe la voit : tous les plats, leur état, et pourquoi. */
   carte(ctx: Contexte, etablissementId: string): Promise<PlatVu[]> {
@@ -357,16 +414,21 @@ export class Carte {
   }
 
   private async aujourdhui(tx: Tx, etablissementId: string): Promise<string> {
-    const r = await tx.execute(sql`SELECT (now() AT TIME ZONE fuseau)::date::text AS jour FROM etablissements WHERE id = ${etablissementId}::uuid`);
-    return (r.rows[0] as { jour: string }).jour;
+    return (await this.moment(tx, etablissementId)).jour;
+  }
+  /** Le moment en cours dans le fuseau de l'établissement. */
+  private async moment(tx: Tx, etablissementId: string): Promise<{ jour: string; semaine: number; heure: string }> {
+    const r = await tx.execute(sql`SELECT (now() AT TIME ZONE fuseau)::date::text AS jour, extract(isodow FROM now() AT TIME ZONE fuseau)::int AS semaine, to_char(now() AT TIME ZONE fuseau, 'HH24:MI') AS heure FROM etablissements WHERE id = ${etablissementId}::uuid`);
+    return r.rows[0] as { jour: string; semaine: number; heure: string };
   }
   /** La carte calculée, dans une transaction déjà ouverte. Sert aux autres apps (prise de commande, côté clients). */
   async calculer(tx: Tx, etablissementId: string): Promise<PlatVu[]> {
     const ps = await tx.select().from(plats).where(and(eq(plats.etablissementId, etablissementId), isNull(plats.supprimeLe)));
     const ids = ps.map((p) => p.id);
     const gs = ids.length ? await tx.select().from(groupes).where(inArray(groupes.platId, ids)) : [];
+    const m = await this.moment(tx, etablissementId);
     return calculerCarte({
-      aujourdhui: await this.aujourdhui(tx, etablissementId), plats: ps,
+      aujourdhui: m.jour, maintenant: { jour: m.semaine, heure: m.heure }, plats: ps, traductions: ids.length ? await tx.select().from(traductions).where(inArray(traductions.objetId, ids)) : [],
       ingredients: await tx.select().from(ingredients).where(eq(ingredients.etablissementId, etablissementId)),
       liens: ids.length ? await tx.select().from(platIngredients).where(inArray(platIngredients.platId, ids)) : [],
       groupes: gs, options: gs.length ? await tx.select().from(options).where(inArray(options.groupeId, gs.map((g) => g.id))) : [],

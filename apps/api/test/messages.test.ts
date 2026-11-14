@@ -49,6 +49,23 @@ describe("invitation", () => {
   });
 });
 
+describe("équipe", () => {
+  it("liste l'équipe avec le rôle, le code personnel, l'invitation en attente, et laisse changer un rôle sans perdre le dernier gérant", async () => {
+    const r = await restaurant(), email = `karim${++n}-${Date.now()}@exemple.be`;
+    const roles = await s.droits.roles(r.ctx), role = (cle: string) => roles.find((x) => x.cle === cle)!.id;
+    const membreId = await s.droits.ajouterMembre(r.ctx, { nom: "Karim Benali", email, roleId: role("serveur"), etablissements: [r.etablissementId] });
+    await s.auth.connecter(r.email, "un-mot-de-passe-long");
+    const equipe = (await s.droits.membres(r.ctx)) as { nom: string; role: string; codeDefini: boolean; invitationEnAttente: boolean; derniereConnexion: Date | null; etablissements: string[] }[];
+    expect(equipe.map((m) => [m.nom, m.role, m.codeDefini, m.invitationEnAttente, m.derniereConnexion !== null])).toEqual([["Inès Laurent", "Gérant", false, false, true], ["Karim Benali", "Serveur", false, true, false]]);
+    expect(equipe[1]!.etablissements).toEqual([r.etablissementId]);
+    await s.droits.changerRole(r.ctx, membreId, role("responsable"));
+    expect(((await s.droits.membres(r.ctx)) as { role: string }[])[1]!.role).toBe("Responsable de salle");
+    expect((await refus(s.droits.changerRole(r.ctx, r.membreId, role("serveur")))).code).toBe("dernier-gerant");
+    const karim = await s.auth.contexte((await s.base.horsCompte((tx) => tx.execute(sql`SELECT id FROM utilisateurs WHERE email = ${email}`))).rows[0]!.id as string, r.compteId);
+    expect((await refus(s.droits.membres(karim))).statut).toBe(403);
+  });
+});
+
 describe("mot de passe oublié", () => {
   it("envoie un lien valable une heure, ferme les anciennes sessions, et ne dit pas si l'adresse existe", async () => {
     const r = await restaurant();

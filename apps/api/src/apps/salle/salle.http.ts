@@ -83,7 +83,7 @@ class SalleHttp {
 class ClientsHttp {
   constructor(@Inject(SALLE) private readonly s: Salle) {}
 
-  @Get() carte(@Param("jeton") j: string) { return this.s.clients.carteDe(j); }
+  @Get() carte(@Param("jeton") j: string, @Query("langue") langue?: string) { return this.s.clients.carteDe(j, langue && /^[a-z]{2}$/.test(langue) ? langue : undefined); }
   @Get("etat") etat(@Param("jeton") j: string) { return this.s.clients.etat(j); }
   @Post("panier") async ajouter(@Param("jeton") j: string, @Body() b: unknown) { return { id: await this.s.clients.ajouter(j, lire(ligne.extend({ convive: z.string().max(40).optional() }), b)) }; }
   @Delete("panier/:l") @HttpCode(204) async retirer(@Param("jeton") j: string, @Param("l") l: string) { await this.s.clients.retirer(j, l); }

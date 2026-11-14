@@ -1,5 +1,5 @@
 /** Les tables de l'app Carte. La vérité est dans migrations/002_carte.sql. */
-import { boolean, date, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 const le = (nom: string) => timestamp(nom, { withTimezone: true });
 
@@ -18,8 +18,13 @@ export const plats = pgTable("carte_plats", {
   prixSurPlace: integer("prix_sur_place").notNull(), prixEmporter: integer("prix_emporter"), prixLivraison: integer("prix_livraison"),
   familleTva: text("famille_tva").$type<"plat" | "boisson" | "alcool">().notNull().default("plat"), poste: text("poste"), photo: text("photo"),
   enVente: boolean("en_vente").notNull().default(true), epuiseLe: date("epuise_le"), ordre: integer("ordre").notNull().default(0),
-  supprimeLe: le("supprime_le"), creeLe: le("cree_le").notNull().defaultNow(),
+  supprimeLe: le("supprime_le"), creeLe: le("cree_le").notNull().defaultNow(), disponibilite: jsonb("disponibilite").$type<Disponibilite | null>(),
 });
+/** Quand un plat est proposé. Jours : 1 = lundi, 7 = dimanche. Heures : « 12:00 ». */
+export interface Disponibilite { jours?: number[]; de?: string; a?: string }
+export const traductions = pgTable("carte_traductions", {
+  compteId: uuid("compte_id").notNull(), sorte: text("sorte").$type<"plat" | "categorie">().notNull(), objetId: uuid("objet_id").notNull(), langue: text("langue").notNull(), nom: text("nom").notNull(), description: text("description").notNull().default(""),
+}, (t) => [primaryKey({ columns: [t.objetId, t.langue] })]);
 export const platIngredients = pgTable("carte_plat_ingredients", {
   compteId: uuid("compte_id").notNull(), platId: uuid("plat_id").notNull(), ingredientId: uuid("ingredient_id").notNull(), indispensable: boolean("indispensable").notNull().default(true),
 }, (t) => [primaryKey({ columns: [t.platId, t.ingredientId] })]);

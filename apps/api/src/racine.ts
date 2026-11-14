@@ -17,7 +17,7 @@ import { Flux } from "./socle/flux.js";
 import type { Transport } from "./socle/messagerie.js";
 import { creerSocle } from "./socle/index.js";
 
-export function creerFeedy(urlBase: string, o: { prestataire?: Prestataire; transport?: Transport; urlEquipe?: string } = {}) {
+export function creerFeedy(urlBase: string, o: { prestataire?: Prestataire; transport?: Transport; urlEquipe?: string; stockage?: string } = {}) {
   const socle = creerSocle(urlBase, o);
   const { base, evenements } = socle;
   const flux = new Flux(evenements);
