@@ -199,3 +199,9 @@ textarea.st-import-texte{ min-height: calc(var(--fd-input-h) * 6); }
 
 /* Ajout web : la seconde ligne d'une ligne de liste, écrite dans un <span>, doit se comporter en bloc pour se couper proprement (« … ») au lieu de déborder. */
 .fd-row-main > span.fd-row-sub{ display: block; }
+
+/* Ajout web : sur PC, le menu de gauche reste en place quand la page défile, et sa liste défile seule, sans entraîner la page. */
+@media (min-width: 901px){
+  .st-app > .fd-side{ position: sticky; top: 0; align-self: flex-start; height: 100dvh; box-sizing: border-box; }
+  .st-side-menu{ overscroll-behavior: contain; scrollbar-width: thin; }
+}

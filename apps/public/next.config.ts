@@ -17,6 +17,8 @@ const config: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   // la pastille de Next recouvrait la barre « Voir ma commande » pendant les essais sur téléphone
   devIndicators: false,
+  // en développement, pour ouvrir les pages depuis un téléphone du même Wi-Fi : DEV_ORIGINS=192.168.0.29 (l'adresse du Mac)
+  allowedDevOrigins: (process.env.DEV_ORIGINS ?? "").split(",").filter(Boolean),
   // par défaut, la réécriture coupe une connexion restée 30 s sans rien envoyer : le flux temps réel se taisait puis se rouvrait sans cesse
   experimental: { proxyTimeout: 3_600_000 },
   async rewrites() {
