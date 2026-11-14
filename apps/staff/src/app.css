@@ -120,3 +120,72 @@ button.fd-row{ width: 100%; border: 0; border-radius: 0; background: none; font:
 [data-density="comfort"] .fd-swatch{ width: 36px; height: 36px; margin: 4px; }
 .fd-setting > .fd-btn{ flex: none; white-space: nowrap; }
 .fd-card > .fd-setting{ padding-block: 4px; }
+
+/* ======== Ajouts web des réglages, de l'import et de la fiche d'un plat (écrans 14 à 20) ======== */
+.st-entre{ justify-content: space-between; }
+a.st-lien{ display: inline-block; }
+/* Un fieldset qui ne fait que grouper (désactiver d'un coup, nommer un groupe) : sans cadre ni marge */
+.st-groupe{ border: 0; margin: 0; padding: 0; min-width: 0; }
+.st-groupe > legend{ padding-inline: 0; width: 100%; }
+/* Titre et sous-titre d'une ligne qui passent à la ligne au lieu d'être coupés */
+.st-titre-souple{ flex-wrap: wrap; white-space: normal; }
+.st-sub-souple, .st-ing .fd-row-sub{ white-space: normal; }
+/* Deux colonnes égales sur écran large (matériel, pays, apps) */
+@media (min-width: 1024px){
+  .st-cols--deux{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; }
+  .st-cols--apercu{ grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; }
+  .st-cols--roles{ grid-template-columns: 260px minmax(0, 1fr); gap: 36px; }
+  .st-cols--import{ grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; }
+}
+/* Ligne de réglage dont le contrôle est un groupe de pilules ou un champ : il passe dessous quand la place manque */
+.st-setting-choix{ flex-wrap: wrap; padding-block: 6px; }
+.st-setting-choix .fd-pills{ gap: 6px; }
+.st-setting-texte .fd-caption{ display: block; }
+label.st-setting-texte{ cursor: pointer; }
+.st-minutes{ flex-wrap: nowrap; }
+.st-minutes .fd-input{ width: 72px; text-align: right; }
+
+/* ---- Ajout web : l'aperçu sur téléphone (maquette 16) : une image de l'écran du client, à la teinte choisie ---- */
+.st-apercu-col{ align-items: center; }
+.st-apercu{ width: 300px; max-width: 100%; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 6px var(--fd-ink); margin: 6px; background: var(--fd-tint); font-size: var(--fd-body); pointer-events: none; }
+.st-apercu .fd-screen-top{ padding: 18px 16px 26px; }
+.st-apercu .fd-sheet{ padding: 16px; min-height: 120px; }
+.st-apercu-tete{ flex-wrap: nowrap; gap: 10px; }
+.st-apercu-avatar{ width: 40px; height: 40px; font-size: 15px; background: var(--fd-tint-ink); color: var(--fd-tint); }
+.st-apercu-pills{ margin-top: 12px; flex-wrap: nowrap; overflow: hidden; }
+.st-apercu .fd-dish{ padding-top: 0; }
+.st-apercu .fd-dish-photo{ width: 72px; height: 72px; }
+
+/* ---- Ajout web : l'import (maquette 15) ---- */
+.st-etapes{ margin-top: 16px; flex-wrap: wrap; row-gap: 8px; }
+.st-drop-titre{ font-size: var(--fd-card-title); }
+.st-drop-survol{ box-shadow: inset 0 0 0 2px var(--fd-ink); }
+.fd-drop .fd-btn{ margin-top: 6px; }
+.st-label-titre{ font: 800 var(--fd-section-title)/1.2 var(--fd-font-title); }
+textarea.st-import-texte{ min-height: calc(var(--fd-input-h) * 6); }
+.st-import-table td{ padding-block: 3px; }
+.st-import-champ{ min-height: calc(var(--fd-cell-h) - 4px); }
+[data-density="comfort"] .st-import-champ{ min-height: var(--fd-min-touch); }
+.st-import-prix{ width: 96px; text-align: right; }
+.st-tick{ margin: 0; }
+.st-tick:disabled{ opacity: .35; cursor: not-allowed; }
+.st-import-ligne{ align-items: flex-start; padding-block: 12px; }
+.st-import-ligne .st-tick{ margin-top: calc((var(--fd-min-touch) - var(--fd-tick)) / 2); }
+.st-import-duo{ display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
+.st-import-reste{ width: 100%; text-align: left; margin-top: 14px; gap: 0; }
+
+/* ---- Ajout web : fiche d'un plat : la photo, les jours, les options d'un groupe de choix ---- */
+.st-photo{ display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--fd-r-card); background: var(--fd-neutral); }
+.st-photo--vide{ display: grid; place-items: center; color: var(--fd-ink-soft); background: var(--fd-card); }
+.st-jours{ gap: 4px; }
+.st-heures{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-option{ display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 8px; padding: var(--fd-card-padding); border-radius: var(--fd-r-card); background: var(--fd-card); }
+.st-option .fd-input{ background-color: var(--fd-bg); }
+.st-option-large, .st-option > .fd-btn{ grid-column: 1 / -1; }
+.st-option > .fd-btn{ justify-self: start; }
+.st-cases-aide{ grid-column: 1 / -1; }
+.fd-empty .st-import-reste .fd-badge{ width: var(--fd-badge); height: var(--fd-badge); margin: 0; }
+.fd-drop > .fd-badge{ width: 56px; height: 56px; }
+.fd-field > label.st-label-titre{ font: 800 var(--fd-section-title)/1.2 var(--fd-font-title); }
+/* Ajout web : le code d'un appareil, en chasse fixe pour se recopier sans erreur (le système n'a pas de police à chasse fixe) */
+.st-code{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; }

@@ -1,13 +1,16 @@
 /** La structure d'un écran connecté. Large : menu à gauche, variante « affinée », densité « dense ».
     En dessous de 1024 px : densité « confort » ; sous 900 px, la navigation passe dans la barre flottante du bas. */
 import logo from "@design/logo/feedy-logo-encre.svg";
-import { Carrot, List, type LucideIcon, Settings, Store } from "lucide-react";
+import { Carrot, ChefHat, House, List, type LucideIcon, Map as IconePlan, Settings, Store } from "lucide-react";
 import { useEffect } from "react";
 import { Navigate, NavLink, Outlet } from "react-router";
 import { Ic, useLarge } from "../outils";
 import { useSession } from "../session";
 
-const ENTREES: { vers: string; nom: string; icone: LucideIcon }[] = [
+const ENTREES: { vers: string; nom: string; icone: LucideIcon; /** Le nom dans la barre du bas, quand il doit être plus court. */ court?: string }[] = [
+  { vers: "/service", nom: "Service", icone: House },
+  { vers: "/plan", nom: "Plan de salle", icone: IconePlan, court: "Salle" },
+  { vers: "/cuisine", nom: "Cuisine", icone: ChefHat },
   { vers: "/carte", nom: "Carte", icone: List },
   { vers: "/ingredients", nom: "Ingrédients", icone: Carrot },
   { vers: "/reglages", nom: "Réglages", icone: Settings },
@@ -57,7 +60,7 @@ export function Structure() {
       <nav className="fd-tabbar st-tabbar" aria-label="Navigation">
         <div className="fd-tabbar-items">
           {ENTREES.map((e) => (
-            <NavLink key={e.vers} to={e.vers} className="fd-tab"><Ic i={e.icone} /><span>{e.nom}</span></NavLink>
+            <NavLink key={e.vers} to={e.vers} className="fd-tab"><Ic i={e.icone} /><span>{e.court ?? e.nom}</span></NavLink>
           ))}
         </div>
       </nav>

@@ -1,0 +1,123 @@
+/* Feedy, app de l'équipe : les écrans de la salle et de la cuisine (Service, Plan de salle, Prise de commande, Addition, Cuisine).
+   Comme dans app.css, tout ce qui suit est un « Ajout web » : de la mise en page et quelques variantes, construites sur les jetons --fd-*.
+   Le système lui-même (design/system/) n'est pas modifié. Préfixe « st- ». */
+
+/* ---- Ajout web : petits utilitaires ---- */
+.st-fort{ font-weight: 600; }
+.st-fin-auto{ margin-left: auto; }
+.st-libre{ white-space: normal; }
+.fd-row-title.st-libre{ flex-wrap: wrap; }
+.st-col--fin{ gap: .5em; }
+.st-w40{ width: 40%; } .st-w60{ width: 60%; } .st-w10{ width: 10%; }
+.st-h-ligne{ height: var(--fd-row-h); }
+.st-setting-nu{ min-height: 0; }
+.st-vide-titre{ font-size: var(--fd-section-title); }
+.st-titre-nu{ margin: 0; font: inherit; }
+.st-tag-teinte{ background: var(--fd-on-tint); color: var(--fd-tint-ink); }
+a.fd-round{ text-decoration: none; }
+button.fd-row:disabled{ opacity: .4; cursor: not-allowed; }
+.fd-pill:disabled{ opacity: .4; cursor: not-allowed; }
+.fd-row > .fd-icon{ color: var(--fd-ink-soft); }
+/* Bandeau dans une page : de l'air au-dessus, sauf dans une colonne qui a déjà son écart */
+.st-bandeau{ margin-top: var(--fd-block-spacing); align-items: center; }
+.st-col > .st-bandeau{ margin-top: 0; }
+.st-bandeau > .fd-btn{ flex: none; }
+
+/* ---- Ajout web : Service. Trois colonnes sur écran large : à traiter, en cours, libres (maquette 8) ---- */
+.st-trois{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--fd-block-spacing) * 2); align-items: start; margin-top: 4px; }
+.st-trois-large{ grid-column: span 2; }
+.st-day-haut{ padding-top: 8px; }
+
+/* ---- Ajout web : Plan de salle (maquette 9). Les tables sont posées à leur position (x, y) ;
+   sur un écran étroit, le plan défile dans son cadre, jamais la page. ---- */
+.st-plan-attente{ height: 430px; }
+.st-plan-colonne{ min-width: 0; }
+.st-plan-tete{ justify-content: space-between; margin-bottom: 10px; }
+.st-plan{ overflow: auto; }
+.st-plan-fond{ position: relative; min-width: 100%; }
+.st-plan-vide{ position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: var(--fd-screen-padding); text-align: center; }
+.st-plan-legende{ gap: 14px; margin-top: 10px; font-size: var(--fd-caption); color: var(--fd-ink-soft); }
+.st-spot-mot{ display: inline-flex; align-items: center; gap: 3px; font-weight: 700; }
+.st-spot-detail{ font-size: var(--fd-tag-text); font-weight: 600; white-space: nowrap; }
+.fd-spot.is-edit{ touch-action: none; user-select: none; -webkit-user-select: none; }
+.fd-spot.is-edit:active{ cursor: grabbing; }
+/* Table réglée, à libérer : il manquait un état au plan. Le mot « Réglée » et son icône le disent aussi. */
+.fd-spot.st-spot-reglee, .st-tag-reglee{ background: var(--fd-pastel-5); color: var(--fd-pastel-5-ink); }
+.fd-spot.st-spot-reglee b{ color: var(--fd-ink); }
+.st-panneau{ gap: 12px; }
+.st-qr{ display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--fd-separator); }
+.st-qr-lien{ font-size: var(--fd-caption); color: var(--fd-ink-soft); overflow-wrap: anywhere; }
+
+/* ---- Ajout web : écrans en plein écran (prise de commande, addition, cuisine) : pas de menu, un bouton pour revenir ---- */
+.fd-app.st-plein{ flex-direction: column; min-height: 100%; }
+.st-top{ padding-top: calc(var(--fd-screen-padding) + env(safe-area-inset-top, 0px)); }
+.st-top-ligne{ display: flex; align-items: center; gap: 12px; min-width: 0; }
+.st-top-entre{ justify-content: space-between; }
+.st-top-fin{ flex: none; gap: 2px; }
+.st-top-titre{ margin-top: 8px; }
+.st-plein-feuille{ flex: 1; min-width: 0; }
+.st-deux{ display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.st-deux--addition{ grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; }
+/* Sur téléphone, l'action principale flotte en bas, à portée de pouce */
+.st-avec-pied{ padding-bottom: calc(var(--fd-btn-h) + 44px + env(safe-area-inset-bottom, 0px)); }
+.st-pied{ position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; flex-direction: column; gap: 8px; }
+.st-pied-ligne{ flex-direction: row; }
+.st-pied-ligne > .fd-btn:last-child{ flex: 1; }
+.st-flotte{ box-shadow: var(--fd-shadow-float); }
+.fd-btn--secondary.st-sur-fond{ background: var(--fd-bg); box-shadow: inset 0 0 0 1.500px var(--fd-ink), var(--fd-shadow-float); }
+@media (max-width: 899px){ .fd-toasts{ bottom: calc(92px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 32px); } }
+
+/* ---- Ajout web : Prise de commande (maquettes 10) ---- */
+.st-categories{ flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; gap: 6px; }
+.st-categories::-webkit-scrollbar{ display: none; }
+.st-categories .fd-pill{ flex: none; }
+@media (max-width: 899px){ .st-categories{ margin: 14px calc(var(--fd-screen-padding) * -1) 0; padding: 2px var(--fd-screen-padding); } }
+.st-search-large{ width: 100%; }
+.st-plats{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.st-plat{ display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; }
+.st-plat-grise > .fd-row-main{ opacity: .55; }
+.st-commande{ gap: 8px; position: sticky; top: var(--fd-screen-padding); max-height: calc(100vh - var(--fd-screen-padding) * 2); overflow-y: auto; }
+.st-commande-lignes > div:first-child > .fd-day{ padding-top: 0; }
+.st-ligne{ align-items: flex-start; min-height: var(--fd-min-touch); }
+.st-ligne-q{ flex: none; width: 20px; }
+.st-ligne-actions{ margin-top: 6px; }
+.st-ligne-annuler{ display: inline-flex; align-items: center; margin-top: 2px; font-size: var(--fd-caption); }
+[data-density="comfort"] .st-ligne-annuler{ min-height: var(--fd-min-touch); }
+.st-ligne-annulee .fd-row-title, .st-ligne-annulee .fd-row-end{ color: var(--fd-ink-soft); text-decoration: line-through; }
+.st-ligne-annulee .fd-tag{ text-decoration: none; }
+/* En confort (au doigt), les boutons d'un compteur et le « + » d'un plat gardent une cible de 44 px */
+[data-density="comfort"] .st-plein .fd-stepper button, [data-density="comfort"] .st-plein .fd-add{ width: var(--fd-min-touch); height: var(--fd-min-touch); }
+
+/* ---- Ajout web : Addition (maquettes 11) ---- */
+.st-sum-fin{ font-size: var(--fd-caption); }
+.st-hero-serre{ margin: 2px 0; }
+/* Le ticket, tel qu'il sort de l'imprimante : une police à chasse fixe, pour que les colonnes tombent juste */
+.st-ticket{ margin: 0; padding: var(--fd-card-padding); border-radius: var(--fd-r-row); background: var(--fd-card); color: var(--fd-ink);
+  font: 500 var(--fd-caption)/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre; overflow: auto; max-height: 50vh; }
+
+/* ---- Ajout web : Écran cuisine (maquette 12). Sombre, gros caractères, les bons en grille ---- */
+.st-kds-barre{ display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: calc(14px + env(safe-area-inset-top, 0px)) 22px 14px; background: var(--fd-tint); color: var(--fd-tint-ink); }
+.st-kds-titre{ font-size: var(--fd-balance); }
+.st-kds-fin{ display: flex; align-items: center; gap: 26px; flex-wrap: wrap; margin-left: auto; }
+.st-kds-heure{ font-size: var(--fd-balance); }
+.st-kds{ flex: 1; padding: 16px 22px; background: var(--fd-bg); }
+.st-kds-grille{ display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; align-items: start; }
+.st-kds-attente{ height: 220px; border-radius: var(--fd-r-card); }
+.st-kds-section{ margin: 22px 0 10px; color: var(--fd-ink-soft); }
+.st-kds-vide{ padding-top: 120px; }
+.st-kds-vide .fd-badge{ width: 72px; height: 72px; }
+.st-kds-vide p{ font-size: var(--fd-card-title); max-width: 46ch; }
+.st-kds .fd-bon-head b{ font-size: var(--fd-amount); }
+.st-kds .fd-bon-time{ font-size: var(--fd-card-title); }
+.st-kds .fd-bon-lines li{ padding: 0; font-size: var(--fd-card-title); }
+.st-kds .fd-bon-lines small{ font-size: var(--fd-label); }
+.st-kds .fd-bon-foot .fd-btn{ width: 100%; }
+/* Chaque plat d'un bon est un vrai bouton : le toucher le fait avancer */
+.st-bon-ligne{ flex: 1; display: flex; align-items: center; gap: 10px; min-height: calc(var(--fd-min-touch) + 6px); padding: 6px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.st-bon-ligne > b{ flex: none; min-width: 20px; font-variant-numeric: tabular-nums; }
+.st-bon-ligne > span:not(.fd-tag){ flex: 1; min-width: 0; }
+.st-bon-ligne .fd-tag{ flex: none; text-decoration: none; }
+.st-bon-ligne:disabled{ opacity: .5; }
+.st-bon-allergie{ margin: 0; padding: 10px 14px 0; font-size: var(--fd-card-title); }
+.st-bon-pret .fd-bon-head{ background: var(--fd-positive-bg); }
+.st-bon-pret .fd-bon-time{ color: var(--fd-positive); }

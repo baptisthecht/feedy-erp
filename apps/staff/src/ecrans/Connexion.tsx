@@ -31,7 +31,7 @@ export function Connexion() {
       await connecter(email, motDePasse);
     } catch (err) {
       // la saisie est gardée ; l'erreur ne dit pas lequel des deux est faux
-      if (err instanceof ErreurApi && err.statut === 401) setRefus({ titre: "L’adresse ou le mot de passe ne correspond pas.", suite: "Vérifiez les deux, puis réessayez." });
+      if (err instanceof ErreurApi && err.statut === 401) setRefus({ titre: "L’adresse ou le mot de passe ne correspond pas.", suite: "Vérifiez les deux, ou demandez un nouveau mot de passe." });
       else setRefus({ titre: "La connexion n’a pas abouti.", suite: messageDe(err) });
     } finally {
       setOccupe(false);
@@ -82,6 +82,7 @@ export function Connexion() {
         {refus && <Refus {...refus} />}
         <Champ id="email" libelle="Adresse e-mail" type="email" valeur={email} onChange={setEmail} erreur={champs.email} autoComplete="username" placeholder="Ex. nom@restaurant.fr" inputMode="email" />
         <Champ id="mdp" libelle="Mot de passe" type="password" valeur={motDePasse} onChange={setMotDePasse} erreur={champs.motDePasse} autoComplete="current-password" />
+        <Link className="st-lien st-debut" to="/mot-de-passe" state={{ email: email.trim() }}>Mot de passe oublié ?</Link>
         <Bouton type="submit" occupe={occupe}>Se connecter</Bouton>
       </form>
     </Entree>

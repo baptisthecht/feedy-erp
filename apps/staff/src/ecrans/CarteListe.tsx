@@ -1,11 +1,12 @@
 /** Écran 13 : la liste des plats (app Carte). Un tableau sur écran large, des lignes au doigt en dessous. */
 import { ecrireMontant } from "@feedy/core";
-import { Check, ChevronLeft, ChevronRight, Ellipsis, EyeOff, List, Pencil, Plus, RotateCcw, Search, Trash2, TriangleAlert, Utensils, UtensilsCrossed } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Clock, Copy, Ellipsis, EyeOff, List, Pencil, Plus, RotateCcw, Search, Trash2, TriangleAlert, Upload, Utensils, UtensilsCrossed } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { api, type Categorie, messageDe, type Plat } from "../api";
+import { adressePhoto, api, type Categorie, messageDe, type Plat } from "../api";
 import { enumerer, Ic, minuscule, simple, useCharge, useDire, useLarge } from "../outils";
 import { useEtablissement } from "../session";
+import { Confirmer, FenetreNom } from "./reglages/commun";
 import { Echec, Tete, Vide } from "./Tete";
 
 const PAR_PAGE = 12;
@@ -14,13 +15,14 @@ const PAR_PAGE = 12;
 export function EtatPlat({ plat }: { plat: Plat }) {
   if (plat.etat === "desactive") return <span className="fd-tag fd-tag--alert"><Ic i={TriangleAlert} />Indisponible : {minuscule(enumerer(plat.ruptures.map((r) => r.nom)))} en rupture</span>;
   if (plat.etat === "epuise") return <span className="fd-tag fd-tag--warning"><Ic i={TriangleAlert} />Épuisé aujourd’hui</span>;
+  if (plat.etat === "hors-horaire") return <span className="fd-tag"><Ic i={Clock} />Hors horaire</span>;
   if (plat.etat === "masque") return <span className="fd-tag"><Ic i={EyeOff} />Masqué</span>;
   return <span className="fd-tag fd-tag--positive"><Ic i={Check} />En vente</span>;
 }
 
 function Vignette({ plat, doigt }: { plat: Plat; doigt?: boolean }) {
   const classe = `fd-thumb${doigt ? " st-thumb-doigt" : ""}`;
-  return plat.photo ? <img className={classe} src={plat.photo} alt="" /> : <span className={classe} aria-hidden="true"><Ic i={Utensils} /></span>;
+  return plat.photo ? <img className={classe} src={adressePhoto(plat.photo)} alt="" /> : <span className={classe} aria-hidden="true"><Ic i={Utensils} /></span>;
 }
 
 export function CarteListe() {
@@ -35,6 +37,7 @@ export function CarteListe() {
   const [recherche, setRecherche] = useState("");
   const [onglet, setOnglet] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const [fenetre, setFenetre] = useState<null | "renommer" | "supprimer">(null);
   useEffect(() => setPage(0), [recherche, onglet]);
 
   const plats = etat.phase === "pret" ? etat.donnees.plats : [];
@@ -47,7 +50,8 @@ export function CarteListe() {
   const pages = Math.max(1, Math.ceil(filtres.length / PAR_PAGE));
   const pageSure = Math.min(page, pages - 1);
   const visibles = filtres.slice(pageSure * PAR_PAGE, (pageSure + 1) * PAR_PAGE);
-  const peutModifier = peut("carte.modifier"), peutEpuiser = peut("carte.epuiser");
+  const peutModifier = peut("carte.modifier"), peutEpuiser = peut("carte.epuiser"), peutImporter = peut("import.lancer");
+  const categorie = categories.find((c) => c.id === onglet);
 
   const agir = async (fn: () => Promise<void>) => {
     try { await fn(); await recharger(); } catch (e) { dire(messageDe(e), { alerte: true }); }
@@ -61,6 +65,19 @@ export function CarteListe() {
     dire(`« ${p.nom} » est dans la Corbeille.`, { action: { libelle: "Annuler", faire: () => void agir(() => api("POST", `${base}/carte/corbeille/${p.id}/restaurer`)) } });
   });
 
+  const dupliquer = (p: Plat) => agir(async () => {
+    const { id } = await api<{ id: string }>("POST", `${base}/carte/plats/${p.id}/dupliquer`);
+    dire(`« ${p.nom} » est copié. La copie n’est pas encore en vente.`, { action: { libelle: "Ouvrir la copie", faire: () => aller(`/carte/${id}`) } });
+  });
+  /** Monte ou descend un plat d'un cran parmi ceux qu'on voit : il échange sa place avec son voisin, et tout l'ordre est renvoyé. */
+  const deplacer = (p: Plat, sens: -1 | 1) => agir(async () => {
+    const voisin = filtres[filtres.indexOf(p) + sens];
+    if (!voisin) return;
+    const ids = plats.map((x) => (x.id === p.id ? voisin.id : x.id === voisin.id ? p.id : x.id));
+    await api("PUT", `${base}/carte/ordre`, { quoi: "plats", ids });
+  });
+  const corbeilleLien = peutModifier && <p className="fd-caption st-note"><Link className="st-lien" to="/carte/corbeille">Ouvrir la Corbeille</Link></p>;
+
   if (etat.phase === "erreur") return <><Tete titre="Carte" /><Echec erreur={etat.erreur} recharger={recharger} /></>;
 
   const enVente = plats.filter((p) => p.etat === "en-vente").length;
@@ -72,8 +89,12 @@ export function CarteListe() {
     <>
       <Tete titre="Carte" sous={sous} />
       <Vide icone={List} pastel={2} titre="Commencez par votre carte"
-        actions={peutModifier && <button type="button" className="fd-btn fd-btn--inline" onClick={() => ajouter()}><Ic i={Plus} />Ajouter un plat</button>}>
-        Tout le reste en dépend : la carte de vos clients, la prise de commande, la cuisine. Ajoutez votre premier plat : un nom et un prix suffisent.
+        actions={<>
+          {peutImporter && <Link className="fd-btn fd-btn--inline" to="/carte/import"><Ic i={Upload} />Importer ma carte</Link>}
+          {peutModifier && <button type="button" className={`fd-btn fd-btn--inline${peutImporter ? " fd-btn--secondary" : ""}`} onClick={() => ajouter()}><Ic i={Plus} />Ajouter un plat à la main</button>}
+        </>}
+        apres={<>{peutImporter && <p className="fd-caption st-note">Collez le texte de votre carte, ou déposez un fichier .csv ou .txt.</p>}{corbeilleLien}</>}>
+        Tout le reste en dépend : la carte de vos clients, la prise de commande, la cuisine. {peutImporter ? "Le plus rapide est de l’importer." : "Ajoutez votre premier plat : un nom et un prix suffisent."}
       </Vide>
     </>
   );
@@ -83,9 +104,12 @@ export function CarteListe() {
       {(fermer) => (
         <>
           <Link className="fd-menu-item" role="menuitem" to={`/carte/${p.id}`}><Ic i={Pencil} />Modifier le plat</Link>
+          <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutModifier} onClick={() => { fermer(); void dupliquer(p); }}><Ic i={Copy} />Faire une copie</button>
           {p.etat === "epuise"
             ? <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutEpuiser} onClick={() => { fermer(); void epuiser(p, false); }}><Ic i={RotateCcw} />Remettre en vente aujourd’hui</button>
             : <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutEpuiser || p.etat !== "en-vente"} onClick={() => { fermer(); void epuiser(p, true); }}><Ic i={UtensilsCrossed} />Marquer épuisé aujourd’hui</button>}
+          <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutModifier || filtres.indexOf(p) <= 0} onClick={() => { fermer(); void deplacer(p, -1); }}><Ic i={ArrowUp} />Monter</button>
+          <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutModifier || filtres.indexOf(p) === filtres.length - 1} onClick={() => { fermer(); void deplacer(p, 1); }}><Ic i={ArrowDown} />Descendre</button>
           <div className="fd-menu-sep" role="separator" />
           <button type="button" className="fd-menu-item is-danger" role="menuitem" disabled={!peutModifier} onClick={() => { fermer(); void corbeille(p); }}><Ic i={Trash2} />Mettre à la Corbeille</button>
         </>
@@ -98,6 +122,7 @@ export function CarteListe() {
       <Tete titre="Carte" sous={sous}>
         <label className="fd-sr" htmlFor="q">Chercher un plat</label>
         <div className="st-search"><Ic i={Search} /><input id="q" type="search" value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Chercher un plat" /></div>
+        {peutImporter && <Link className="fd-btn fd-btn--small" to="/carte/import"><Ic i={Upload} />Importer</Link>}
         {peutModifier && <button type="button" className="fd-btn fd-btn--inline" onClick={() => ajouter()}><Ic i={Plus} />Ajouter un plat</button>}
       </Tete>
       <div className="fd-tabs st-onglets" role="tablist" aria-label="Catégories">
@@ -106,6 +131,13 @@ export function CarteListe() {
           <button type="button" className="fd-tabs-item" role="tab" key={c.id} aria-selected={onglet === c.id} onClick={() => setOnglet(c.id)}>{c.nom}</button>
         ))}
       </div>
+      {categorie && peutModifier && (
+        <div className="st-line st-bloc">
+          <span className="fd-caption">Catégorie « {categorie.nom} » :</span>
+          <button type="button" className="st-lien" onClick={() => setFenetre("renommer")}>Renommer</button>
+          <button type="button" className="st-lien" onClick={() => setFenetre("supprimer")}>Supprimer</button>
+        </div>
+      )}
 
       {etat.phase === "chargement" ? (
         <div role="status" aria-label="Chargement de vos plats">
@@ -179,12 +211,24 @@ export function CarteListe() {
           <button type="button" className="fd-pager-btn st-cible" aria-label="Page suivante" disabled={pageSure >= pages - 1} onClick={() => setPage(pageSure + 1)}><Ic i={ChevronRight} /></button>
         </div>
       )}
+      {etat.phase === "pret" && corbeilleLien}
+
+      {fenetre === "renommer" && categorie && (
+        <FenetreNom titre="Renommer la catégorie" libelle="Nom de la catégorie" bouton="Renommer" depart={categorie.nom} onFermer={() => setFenetre(null)}
+          faire={async (nom) => { await api("PATCH", `${base}/carte/categories/${categorie.id}`, { nom }); await recharger(); dire(`La catégorie s’appelle maintenant « ${nom} ».`); }} />
+      )}
+      {fenetre === "supprimer" && categorie && (
+        <Confirmer titre={`Supprimer la catégorie « ${categorie.nom} » ?`} bouton="Supprimer la catégorie" onFermer={() => setFenetre(null)}
+          faire={async () => { await api("DELETE", `${base}/carte/categories/${categorie.id}`); setOnglet(null); await recharger(); dire(`La catégorie « ${categorie.nom} » est supprimée. Ses plats sont gardés, sans catégorie.`); }}>
+          Ses plats ne sont pas supprimés : ils restent sur votre carte, sans catégorie. La catégorie, elle, ne se récupère pas.
+        </Confirmer>
+      )}
     </>
   );
 }
 
 /** Le bouton « … » d'une ligne et son menu (fd-menu). Échap ou un clic ailleurs le referme. */
-function MenuActions({ nom, children }: { nom: string; children: (fermer: () => void) => React.ReactNode }) {
+export function MenuActions({ nom, children }: { nom: string; children: (fermer: () => void) => React.ReactNode }) {
   const [ouvert, setOuvert] = useState(false);
   const ancre = useRef<HTMLSpanElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);

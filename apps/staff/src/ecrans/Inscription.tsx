@@ -8,6 +8,9 @@ import { useSession } from "../session";
 import { Entree } from "./Entree";
 
 type Champs = "restaurant" | "pays" | "nom" | "email" | "motDePasse";
+/** Le champ de l'écran pour chaque champ nommé par l'API dans un refus. */
+const CHAMP_API: Record<string, Champs> = { compte: "restaurant", "etablissement.nom": "restaurant", "gerant.nom": "nom", "gerant.email": "email", "gerant.motDePasse": "motDePasse" };
+const ID: Record<Champs, string> = { restaurant: "restaurant", pays: "pays", nom: "nom", email: "email", motDePasse: "mdp" };
 
 export function Inscription() {
   const { etat, connecter } = useSession();
@@ -35,8 +38,10 @@ export function Inscription() {
       await connecter(v.email.trim(), v.motDePasse);
     } catch (e2) {
       const code = e2 instanceof ErreurApi ? e2.code : "";
-      // l'API dit quel champ ne va pas par son code : le message va sous ce champ
-      if (code === "email-pris" || code === "email-invalide") setErreurs({ email: messageDe(e2) });
+      // l'API dit quel champ ne va pas (detail.champ, sinon son code) : le message va sous ce champ
+      const vise = e2 instanceof ErreurApi && typeof e2.detail?.champ === "string" ? CHAMP_API[e2.detail.champ] : undefined;
+      if (vise) { setErreurs({ [vise]: messageDe(e2) }); document.getElementById(ID[vise])?.focus(); }
+      else if (code === "email-pris" || code === "email-invalide") setErreurs({ email: messageDe(e2) });
       else if (code === "mot-de-passe-court") setErreurs({ motDePasse: messageDe(e2) });
       else if (code === "pays-indisponible") setErreurs({ pays: messageDe(e2) });
       else setRefus(messageDe(e2));
