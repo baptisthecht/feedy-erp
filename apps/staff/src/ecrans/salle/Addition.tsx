@@ -225,8 +225,8 @@ export function Addition() {
       </Fenetre>
     ) : (
       <Fenetre titre="Des plats n’ont pas été envoyés" onFermer={() => setFenetre(null)} onValider={() => void liberer(true)}
-        actions={<><button type="button" className="fd-btn fd-btn--secondary" onClick={() => setFenetre(null)}>Garder la table</button><Bouton type="submit" occupe={occupe === "liberer"}>Abandonner ces plats et libérer</Bouton></>}>
-        <p>{fenetre.plats.length ? `${enumerer(fenetre.plats)} : ` : ""}ces plats n’ont pas été envoyés en cuisine. Si vous libérez la table, ils sont abandonnés et ne seront ni préparés ni comptés.</p>
+        actions={<><button type="button" className="fd-btn fd-btn--secondary" onClick={() => setFenetre(null)}>Garder la table</button><Bouton type="submit" occupe={occupe === "liberer"}>Abandonner et libérer</Bouton></>}>
+        <p>{fenetre.plats.length ? `Pas encore envoyé en cuisine : ${fenetre.plats.join(" ; ")}. ` : ""}Si vous libérez la table, ce qui n’est pas envoyé est abandonné : ni préparé, ni compté dans l’addition.</p>
       </Fenetre>
     )
   );

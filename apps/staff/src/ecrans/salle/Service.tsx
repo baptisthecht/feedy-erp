@@ -124,7 +124,7 @@ export function Service() {
       {s.alertes.retards.length > 0 && (
         <div className="fd-banner fd-banner--alert st-bandeau">
           <Ic i={TriangleAlert} />
-          <div className="fd-banner-main"><b>{pluriel(s.alertes.retards.length, "plat en retard", "plats en retard")}.</b><span>{retardsParTable.map(([t, rs]) => `${nomTable(t)} : ${enumerer(rs.map((r) => minuscule(r.plat)))}, depuis ${Math.max(...rs.map((r) => r.minutes))} min`).join(" ; ")}.</span></div>
+          <div className="fd-banner-main"><b>{pluriel(s.alertes.retards.length, "plat en retard", "plats en retard")}.</b><span>{retardsParTable.map(([t, rs]) => `${nomTable(t)} : ${rs.length > 2 ? `${rs.length} plats` : rs.map((r) => minuscule(r.plat)).join(" et ")}, depuis ${Math.max(...rs.map((r) => r.minutes))} min`).join(" ; ")}.</span></div>
         </div>
       )}
       {s.alertes.ruptures.length > 0 && (

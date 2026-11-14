@@ -2,13 +2,14 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import type { Base } from "../../socle/base/base.js";
 import type { Contexte } from "../../socle/contexte.js";
+import type { Evenements } from "../../socle/evenements.js";
 import { ingredients } from "../carte/schema.js";
 import { APPS, dans, etablissement } from "./outils.js";
 import type { Plan } from "./plan.js";
 import { appels, commandes, lignes, tables } from "./schema.js";
 
 export class Service {
-  constructor(private readonly base: Base, private readonly plan: Plan) {}
+  constructor(private readonly base: Base, private readonly plan: Plan, private readonly evenements: Evenements) {}
 
   /**
    * Une table est « à traiter » dès qu'une action attend quelqu'un : plats prêts, addition demandée, appel, commande d'un client à valider, table réglée à libérer (règle A01-R1).
@@ -46,6 +47,7 @@ export class Service {
   async traiterAppel(ctx: Contexte, e: string, appelId: string): Promise<void> {
     await dans(this.base, ctx, e, APPS.service, null, async (tx) => {
       await tx.update(appels).set({ traiteLe: new Date() }).where(and(eq(appels.id, appelId), sql`${appels.commandeId} IN (SELECT id FROM commandes WHERE etablissement_id = ${e}::uuid)`));
+      await this.evenements.publier(tx, ctx.compteId, "service", "service.appel.traite", { etablissementId: e, donnees: { appelId } });
     });
   }
 }

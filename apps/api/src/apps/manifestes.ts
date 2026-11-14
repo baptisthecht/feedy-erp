@@ -43,6 +43,7 @@ export const MANIFESTES: Manifeste[] = [
       ecoute: ["prise-de-commande.commande.envoyee", "prise-de-commande.ligne.annulee"] }),
   m({ cle: "service", nom: "Service", numero: "A01",
       droits: [{ cle: "service.voir-encaisse", libelle: "Voir l'encaissé du jour" }],
+      publie: ["service.appel.traite"],
       ecoute: ["prise-de-commande.commande.envoyee", "ecran-cuisine.bon.pret", "addition.reglee", "carte.ingredient.rupture", "carte.plat.reactive",
                "commande-a-table.appel", "commande-a-table.retour", "commande-a-table.commande.a-valider", "paiement-a-table.addition.demandee", "addition.paiement.recu"] }),
   m({ cle: "carte-qr", nom: "Carte QR", numero: "A08", besoinDe: ["carte"],

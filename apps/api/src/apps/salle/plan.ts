@@ -37,10 +37,10 @@ export class Plan {
       });
     } catch (err) { if (codePg(err) === "23505") throw conflit("nom-pris", "Une table porte déjà ce nom."); if (codePg(err) === "23503") throw introuvable("Cette zone"); throw err; }
   }
-  async modifierTable(ctx: Contexte, e: string, tableId: string, t: { nom?: string; places?: number; zoneId?: string | null; x?: number; y?: number }): Promise<void> {
+  async modifierTable(ctx: Contexte, e: string, tableId: string, t: { nom?: string; places?: number; zoneId?: string | null; x?: number; y?: number; forme?: "ronde" | "carree" | "rectangle" | "comptoir" }): Promise<void> {
     await dans(this.base, ctx, e, APPS.plan, "plan-de-salle.modifier", async (tx) => {
       await tableDe(tx, e, tableId);
-      const champs = { ...(t.nom !== undefined && { nom: t.nom.trim() }), ...(t.places !== undefined && { places: t.places }), ...(t.zoneId !== undefined && { zoneId: t.zoneId }), ...(t.x !== undefined && { x: t.x }), ...(t.y !== undefined && { y: t.y }) };
+      const champs = { ...(t.nom !== undefined && { nom: t.nom.trim() }), ...(t.places !== undefined && { places: t.places }), ...(t.zoneId !== undefined && { zoneId: t.zoneId }), ...(t.x !== undefined && { x: t.x }), ...(t.y !== undefined && { y: t.y }), ...(t.forme !== undefined && { forme: t.forme }) };
       if (Object.keys(champs).length) await tx.update(tables).set(champs).where(eq(tables.id, tableId));
     });
   }

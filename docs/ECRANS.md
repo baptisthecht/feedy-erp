@@ -7,6 +7,10 @@
 
 Les écrans téléphone sont validés dans l'ensemble. **Les écrans PC, tablette et cuisine de la phase 1 sont validés eux aussi** (14 nov. 2026, « tout m'a l'air bon »), avec une demande : lier les plats à leurs ingrédients (ajouté à l'écran 14). Baptist garde « 2 ou 3 ajustements » pour le moment où il testera le tout, une fois tous les écrans faits.
 
+## Où en est le code
+
+Les écrans de la phase 1 sont codés et branchés sur le vrai serveur (14 nov. 2026) : `apps/staff` pour l'équipe, `apps/public` pour les clients. Ils suivent les maquettes ci-dessous ; les écarts sont listés dans `docs/DECISIONS.md`. Baptist ne les a pas encore vus.
+
 ## Phase 1 : la commande à table
 
 L'ordre suit le parcours : le client d'abord, puis la salle, la cuisine, et enfin ce que le gérant prépare en amont.

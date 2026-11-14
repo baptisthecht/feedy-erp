@@ -99,6 +99,7 @@ export class Commandes {
       const champs = { ...(m.quantite !== undefined && { quantite: m.quantite }), ...(m.note !== undefined && { note: m.note?.trim() || null }), ...(m.couvert !== undefined && { couvert: m.couvert }) };
       const r = Object.keys(champs).length ? await tx.update(lignes).set(champs).where(and(eq(lignes.id, ligneId), eq(lignes.commandeId, commandeId), inArray(lignes.etat, ["a-envoyer", "a-valider"]))).returning({ id: lignes.id }) : [{ id: ligneId }];
       if (!r.length) throw conflit("ligne-envoyee", "Ce plat est déjà parti en cuisine. Pour le retirer, annulez-le avec une raison.");
+      await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.commande.modifiee", { etablissementId: e, donnees: { commandeId } });
     });
   }
   /** Retire une ligne. Non envoyée : elle disparaît. Envoyée : il faut une raison et le droit, et la cuisine est prévenue. */
@@ -107,7 +108,11 @@ export class Commandes {
       const c = await commandeOuverte(tx, e, commandeId);
       const [l] = await tx.select().from(lignes).where(and(eq(lignes.id, ligneId), eq(lignes.commandeId, commandeId)));
       if (!l || l.etat === "annulee") throw introuvable("Cette ligne");
-      if (l.etat === "a-envoyer" || l.etat === "a-valider") { await tx.delete(lignes).where(eq(lignes.id, ligneId)); return; }
+      if (l.etat === "a-envoyer" || l.etat === "a-valider") {
+        await tx.delete(lignes).where(eq(lignes.id, ligneId));
+        await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.commande.modifiee", { etablissementId: e, donnees: { commandeId, tableId: c.tableId } });
+        return;
+      }
       exiger(ctx, "prise-de-commande.annuler-envoye");
       if (!raison?.trim()) throw invalide("raison-manquante", "Indiquez pourquoi ce plat est annulé : la cuisine et le gérant le verront.");
       if (c.regleeLe) throw conflit("addition-reglee", "L'addition est déjà réglée. Rouvrez-la avant d'annuler un plat.");
@@ -130,6 +135,7 @@ export class Commandes {
       await commandeOuverte(tx, e, commandeId);
       const champs = { ...(m.couverts !== undefined && { couverts: m.couverts }), ...(m.allergies !== undefined && { allergies: m.allergies?.trim() || null }) };
       if (Object.keys(champs).length) await tx.update(commandes).set(champs).where(eq(commandes.id, commandeId));
+      await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.commande.modifiee", { etablissementId: e, donnees: { commandeId } });
     });
   }
   /** Le serveur a posé le plat sur la table. */
@@ -150,21 +156,21 @@ export class Commandes {
     return dans(this.base, ctx, e, APPS.cuisine, "ecran-cuisine.bons", async (tx) => {
       const etab = await etablissement(tx, e);
       const vise = typeof etab.reglages.tempsViseCuisine === "number" ? etab.reglages.tempsViseCuisine : 15;
-      const ls = await tx.select({ l: lignes, numero: commandes.numero, allergies: commandes.allergies, table: tables.nom, canal: commandes.canal }).from(lignes)
+      const ls = await tx.select({ l: lignes, numero: commandes.numero, couverts: commandes.couverts, allergies: commandes.allergies, table: tables.nom, canal: commandes.canal }).from(lignes)
         .innerJoin(commandes, eq(commandes.id, lignes.commandeId)).leftJoin(tables, eq(tables.id, commandes.tableId))
         .where(and(eq(commandes.etablissementId, e), isNull(commandes.fermeeLe), inArray(lignes.etat, ["envoyee", "en-preparation", "prete"]), ...(o.poste ? [eq(lignes.poste, o.poste)] : [])))
         .orderBy(lignes.envoyeeLe, lignes.creeLe);
-      const bons = new Map<string, { commandeId: string; envoi: number; numero: number; table: string | null; canal: string; allergies: string | null; envoyeLe: Date; minutes: number; enRetard: boolean; pret: boolean;
+      const bons = new Map<string, { commandeId: string; envoi: number; numero: number; couverts: number; table: string | null; canal: string; allergies: string | null; envoyeLe: Date; minutes: number; enRetard: boolean; pret: boolean;
         lignes: { id: string; nom: string; quantite: number; options: string[]; note: string | null; couvert: number | null; poste: string | null; etat: EtatLigne }[] }>();
       const maintenant = Date.now();
-      for (const { l, numero, allergies, table, canal } of ls) {
+      for (const { l, numero, couverts, allergies, table, canal } of ls) {
         const cle = `${l.commandeId}:${l.envoi}`, minutes = Math.floor((maintenant - (l.envoyeeLe?.getTime() ?? maintenant)) / 60000);
-        const b = bons.get(cle) ?? { commandeId: l.commandeId, envoi: l.envoi!, numero, table, canal, allergies, envoyeLe: l.envoyeeLe!, minutes, enRetard: false, pret: true, lignes: [] };
+        const b = bons.get(cle) ?? { commandeId: l.commandeId, envoi: l.envoi!, numero, couverts, table, canal, allergies, envoyeLe: l.envoyeeLe!, minutes, enRetard: false, pret: true, lignes: [] };
         b.lignes.push({ id: l.id, nom: l.nom, quantite: l.quantite, options: l.options.map((x) => x.nom), note: l.note, couvert: l.couvert, poste: l.poste, etat: l.etat });
         if (l.etat !== "prete") b.pret = false;
         bons.set(cle, b);
       }
-      return [...bons.values()].map((b) => ({ ...b, enRetard: !b.pret && b.minutes >= vise }));
+      return [...bons.values()].map((b) => ({ ...b, tempsVise: vise, enRetard: !b.pret && b.minutes >= vise }));
     });
   }
   /** La cuisine fait avancer un plat : en préparation, puis prêt. Chaque changement est daté : il sert au suivi du client et aux alertes de la salle. */

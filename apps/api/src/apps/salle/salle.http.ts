@@ -40,7 +40,7 @@ class SalleHttp {
     return this.s.plan.creerTable(c, e, lire(z.object({ nom: z.string(), places: z.number().int().optional(), zoneId: z.uuid().nullish(), forme: z.enum(["ronde", "carree", "rectangle", "comptoir"]).optional(), x: z.number().int().optional(), y: z.number().int().optional() }), b));
   }
   @Patch("plan/tables/:t") @HttpCode(204) async modifierTable(@Ctx() c: Contexte, @Param("e") e: string, @Param("t") t: string, @Body() b: unknown) {
-    await this.s.plan.modifierTable(c, e, t, lire(z.object({ nom: z.string().optional(), places: z.number().int().optional(), zoneId: z.uuid().nullish(), x: z.number().int().optional(), y: z.number().int().optional() }), b));
+    await this.s.plan.modifierTable(c, e, t, lire(z.object({ nom: z.string().optional(), places: z.number().int().optional(), zoneId: z.uuid().nullish(), x: z.number().int().optional(), y: z.number().int().optional(), forme: z.enum(["ronde", "carree", "rectangle", "comptoir"]).optional() }), b));
   }
   @Delete("plan/tables/:t") @HttpCode(204) async supprimerTable(@Ctx() c: Contexte, @Param("e") e: string, @Param("t") t: string) { await this.s.plan.supprimerTable(c, e, t); }
   @Post("plan/tables/:t/ouvrir") async ouvrir(@Ctx() c: Contexte, @Param("e") e: string, @Param("t") t: string, @Body() b: unknown) { return { commandeId: await this.s.plan.ouvrir(c, e, t, lire(z.object({ couverts: z.number().int() }), b).couverts) }; }

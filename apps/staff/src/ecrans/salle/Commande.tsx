@@ -23,7 +23,7 @@ const allergenesNommes = (texte: string | null): Allergene[] => {
 const raisonIndisponible = (p: Plat) => p.etat === "epuise" ? "Épuisé aujourd’hui" : p.ruptures.length ? `${enumerer(p.ruptures.map((r) => r.nom))} en rupture` : "Indisponible";
 
 type Ouverte =
-  | { sorte: "options"; plat: Plat } | { sorte: "ligne"; ligne: Ligne } | { sorte: "annuler"; ligne: Ligne }
+  | { sorte: "options"; plat: Plat } | { sorte: "ligne"; ligne: Ligne } | { sorte: "annuler" }
   | { sorte: "allergie" } | { sorte: "couverts" } | { sorte: "table" };
 
 export function Commande() {
@@ -98,6 +98,7 @@ export function Commande() {
   const aValider = lignes.filter((l) => l.etat === "a-valider"), aEnvoyer = lignes.filter((l) => l.etat === "a-envoyer");
   const envoyees = lignes.filter((l) => l.envoi !== null && l.etat !== "a-valider" && l.etat !== "a-envoyer");
   const pretes = envoyees.filter((l) => l.etat === "prete");
+  const annulables = peut("prise-de-commande.annuler-envoye") && !c.regleeLe ? envoyees.filter((l) => l.etat !== "annulee") : [];
   const comptees = lignes.filter((l) => l.etat !== "annulee");
   const articles = comptees.reduce((a, l) => a + l.quantite, 0) + attente.reduce((a, x) => a + x.ligne.quantite, 0);
   const total = comptees.filter((l) => !l.offert).reduce((a, l) => a + montantLigne(l), 0) + attente.reduce((a, x) => a + x.prix * x.ligne.quantite, 0);
@@ -153,7 +154,6 @@ export function Commande() {
   const rangLigne = (l: Ligne) => {
     const detail = [detailLigne(l), l.etat === "annulee" && l.raison ? `Annulé : ${l.raison}` : l.offert && l.raison ? `Offert : ${l.raison}` : ""].filter(Boolean).join(". ");
     const modifiable = peutPrendre && (l.etat === "a-envoyer" || l.etat === "a-valider");
-    const annulable = l.etat !== "annulee" && l.envoi !== null && !modifiable && peut("prise-de-commande.annuler-envoye") && !c.regleeLe;
     return (
       <div className={`fd-row st-ligne${l.etat === "annulee" ? " st-ligne-annulee" : ""}`} role="listitem" key={l.id}>
         <b className="fd-num st-ligne-q">{l.quantite}</b>
@@ -165,7 +165,6 @@ export function Commande() {
             <button type="button" className="fd-btn fd-btn--small st-btn-nu" aria-label={`Modifier ${l.nom} : couvert et note`} onClick={() => setFenetre({ sorte: "ligne", ligne: l })}><Ic i={Pencil} /></button>
             <button type="button" className="fd-btn fd-btn--small st-btn-nu" aria-label={`Retirer ${l.nom}`} disabled={occupe === l.id} onClick={() => void changerQuantite(l, 0)}><Ic i={Trash2} /></button>
           </span>}
-          {annulable && <button type="button" className="st-lien st-ligne-annuler" onClick={() => setFenetre({ sorte: "annuler", ligne: l })}>Annuler ce plat</button>}
         </span>
         <span className="fd-row-end">{ecrireMontant(montantLigne(l))}</span>
       </div>
@@ -245,6 +244,7 @@ export function Commande() {
         <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutPrendre} onClick={() => { fermer(); setFenetre({ sorte: "allergie" }); }}><Ic i={TriangleAlert} />{c.allergies ? "Modifier l’allergie" : "Signaler une allergie"}</button>
         <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutPrendre} onClick={() => { fermer(); setFenetre({ sorte: "couverts" }); }}><Ic i={Users} />Changer le nombre de couverts</button>
         <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutPrendre} onClick={() => { fermer(); setFenetre({ sorte: "table" }); }}><Ic i={ArrowLeftRight} />Changer de table</button>
+        <button type="button" className="fd-menu-item is-danger" role="menuitem" disabled={annulables.length === 0} onClick={() => { fermer(); setFenetre({ sorte: "annuler" }); }}><Ic i={X} />Annuler un plat envoyé</button>
         <div className="fd-menu-sep" role="separator" />
         <Link className="fd-menu-item" role="menuitem" to={`/commandes/${commandeId}/addition`}><Ic i={Receipt} />Voir l’addition</Link>
       </>}</MenuRond>
@@ -258,7 +258,7 @@ export function Commande() {
   const fenetres = fenetre && (
     fenetre.sorte === "options" ? <FenetreOptions plat={fenetre.plat} couverts={c.couverts} allergiques={allergiques} onFermer={() => setFenetre(null)} onAjouter={(o) => { setFenetre(null); void ajouter(fenetre.plat, o); }} />
     : fenetre.sorte === "ligne" ? <FenetreLigne ligne={fenetre.ligne} couverts={c.couverts} chemin={`${base}/commandes/${commandeId}/lignes/${fenetre.ligne.id}`} onFermer={() => setFenetre(null)} onFaite={() => { setFenetre(null); void commande.recharger(); }} />
-    : fenetre.sorte === "annuler" ? <FenetreAnnuler ligne={fenetre.ligne} chemin={`${base}/commandes/${commandeId}/lignes/${fenetre.ligne.id}`} onFermer={() => setFenetre(null)} onFaite={() => { setFenetre(null); void commande.recharger(); dire(`${fenetre.ligne.nom} est annulé. La cuisine est prévenue.`); }} />
+    : fenetre.sorte === "annuler" ? <FenetreAnnuler lignes={annulables} chemin={`${base}/commandes/${commandeId}/lignes`} onFermer={() => setFenetre(null)} onFaite={(l) => { setFenetre(null); void commande.recharger(); dire(`${l.nom} est annulé. La cuisine est prévenue.`); }} />
     : fenetre.sorte === "allergie" ? <FenetreAllergie valeur={c.allergies} chemin={`${base}/commandes/${commandeId}`} onFermer={() => setFenetre(null)} onFaite={() => { setFenetre(null); void commande.recharger(); }} />
     : fenetre.sorte === "couverts" ? <FenetreCouverts valeur={c.couverts} chemin={`${base}/commandes/${commandeId}`} onFermer={() => setFenetre(null)} onFaite={() => { setFenetre(null); void commande.recharger(); }} />
     : <ChangerTable commandeId={commandeId} de={c.table} onFermer={() => setFenetre(null)} onChangee={(t) => { setFenetre(null); void commande.recharger(); dire(`La commande est maintenant à la ${minuscule(nomTable(t.nom))}.`); }} />
@@ -401,19 +401,24 @@ function FenetreLigne({ ligne, couverts: n, chemin, onFermer, onFaite }: { ligne
 
 const RAISONS_ANNULATION = ["Erreur de saisie", "Le client a changé d’avis", "Plat renvoyé", "Attente trop longue"];
 /** Annuler un plat déjà parti en cuisine : il faut une raison, que la cuisine et le gérant verront. */
-function FenetreAnnuler({ ligne, chemin, onFermer, onFaite }: { ligne: Ligne; chemin: string; onFermer: () => void; onFaite: () => void }) {
+function FenetreAnnuler({ lignes, chemin, onFermer, onFaite }: { lignes: Ligne[]; chemin: string; onFermer: () => void; onFaite: (l: Ligne) => void }) {
+  const [ligneId, setLigneId] = useState(lignes[0]?.id ?? "");
   const [raison, setRaison] = useState("");
   const [occupe, setOccupe] = useState(false);
   const [refus, setRefus] = useState<string>();
   const valider = async () => {
+    const ligne = lignes.find((l) => l.id === ligneId);
+    if (!ligne) return;
     if (!raison.trim()) { setRefus("Indiquez pourquoi ce plat est annulé : la cuisine et le gérant le verront."); return; }
     setOccupe(true); setRefus(undefined);
-    try { await api("DELETE", chemin, { raison: raison.trim() }); onFaite(); } catch (e) { setRefus(messageDe(e)); setOccupe(false); }
+    try { await api("DELETE", `${chemin}/${ligne.id}`, { raison: raison.trim() }); onFaite(ligne); } catch (e) { setRefus(messageDe(e)); setOccupe(false); }
   };
   return (
-    <Fenetre titre={`Annuler ${ligne.quantite} ${ligne.nom}`} onFermer={onFermer} onValider={valider}
+    <Fenetre titre="Annuler un plat envoyé" onFermer={onFermer} onValider={valider}
       actions={<><button type="button" className="fd-btn fd-btn--secondary" onClick={onFermer}>Garder le plat</button><Bouton type="submit" occupe={occupe}>Annuler le plat</Bouton></>}>
       <p>Ce plat est déjà parti en cuisine. Il sera retiré de l’addition, et la cuisine sera prévenue.</p>
+      <div className="fd-field"><label htmlFor="rl">Le plat à annuler</label>
+        <select className="fd-input" id="rl" value={ligneId} onChange={(e) => setLigneId(e.target.value)}>{lignes.map((l) => <option key={l.id} value={l.id}>{l.quantite} {l.nom}{detailLigne(l) ? ` (${detailLigne(l)})` : ""}</option>)}</select></div>
       <div className="fd-pills" role="group" aria-label="Raisons fréquentes">{RAISONS_ANNULATION.map((r) => <button type="button" className="fd-pill st-cible" key={r} aria-pressed={raison === r} onClick={() => setRaison(r)}>{r}</button>)}</div>
       <Champ id="ra" libelle="Raison" valeur={raison} onChange={setRaison} erreur={refus} maxLength={200} />
     </Fenetre>

@@ -64,6 +64,8 @@ button.fd-row:disabled{ opacity: .4; cursor: not-allowed; }
 .st-pied-ligne{ flex-direction: row; }
 .st-pied-ligne > .fd-btn:last-child{ flex: 1; }
 .st-flotte{ box-shadow: var(--fd-shadow-float); }
+/* Un bouton flottant inactif reste opaque : le contenu défile dessous */
+.st-pied .fd-btn:disabled{ opacity: 1; background: var(--fd-neutral); color: var(--fd-ink-soft); }
 .fd-btn--secondary.st-sur-fond{ background: var(--fd-bg); box-shadow: inset 0 0 0 1.500px var(--fd-ink), var(--fd-shadow-float); }
 @media (max-width: 899px){ .fd-toasts{ bottom: calc(92px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 32px); } }
 
@@ -81,8 +83,7 @@ button.fd-row:disabled{ opacity: .4; cursor: not-allowed; }
 .st-ligne{ align-items: flex-start; min-height: var(--fd-min-touch); }
 .st-ligne-q{ flex: none; width: 20px; }
 .st-ligne-actions{ margin-top: 6px; }
-.st-ligne-annuler{ display: inline-flex; align-items: center; margin-top: 2px; font-size: var(--fd-caption); }
-[data-density="comfort"] .st-ligne-annuler{ min-height: var(--fd-min-touch); }
+.st-ligne .fd-row-sub{ display: block; }
 .st-ligne-annulee .fd-row-title, .st-ligne-annulee .fd-row-end{ color: var(--fd-ink-soft); text-decoration: line-through; }
 .st-ligne-annulee .fd-tag{ text-decoration: none; }
 /* En confort (au doigt), les boutons d'un compteur et le « + » d'un plat gardent une cible de 44 px */
@@ -121,3 +122,9 @@ button.fd-row:disabled{ opacity: .4; cursor: not-allowed; }
 .st-bon-allergie{ margin: 0; padding: 10px 14px 0; font-size: var(--fd-card-title); }
 .st-bon-pret .fd-bon-head{ background: var(--fd-positive-bg); }
 .st-bon-pret .fd-bon-time{ color: var(--fd-positive); }
+
+/* ---- Ajout web : le menu « Plus d'actions » prend la largeur de ses entrées, sans les couper ---- */
+.st-plein .fd-menu{ width: max-content; max-width: calc(100vw - 32px); }
+.st-plein .fd-menu-item{ white-space: nowrap; }
+/* Un champ posé sur un bloc prend le fond de la feuille, pour se détacher (comme .fd-sheet--form) */
+.st-panneau .fd-input{ background: var(--fd-bg); }

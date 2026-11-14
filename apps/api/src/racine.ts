@@ -24,7 +24,7 @@ export function creerFeedy(urlBase: string, o: { prestataire?: Prestataire; tran
   const carte = new Carte(base, evenements);
   const plan = new Plan(base, evenements), commandes = new Commandes(base, evenements, carte), addition = new Addition(base, evenements);
   const prestataire = o.prestataire ?? new PrestataireSimule();
-  const clients = new Clients(base, evenements, carte, commandes, addition, prestataire, socle.messagerie), service = new Service(base, plan);
+  const clients = new Clients(base, evenements, carte, commandes, addition, prestataire, socle.messagerie), service = new Service(base, plan, evenements);
   const salle = { plan, commandes, addition, clients, service, flux };
   const reglages = { materiel: new Materiel(base, evenements), import: new Import(base, evenements) };
   @Module({ imports: [SocleModule.avec(socle), CarteModule.avec(carte), SalleModule.avec(salle), ReglagesModule.avec(reglages)] })
