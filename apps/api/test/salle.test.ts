@@ -393,6 +393,13 @@ describe("temps réel et séparation", () => {
       expect(attendu()).toBe(true);
       expect(Date.now() - debut).toBeLessThan(500);
       expect(recus.find((m) => m.type === "prise-de-commande.commande.envoyee")!.donnees).toMatchObject({ table: "12", plats: ["1 Eau pétillante"] });
+      // la cuisine avance : l'événement porte la table, pour prévenir le téléphone des clients de cette table
+      const [bon] = await f.commandes.bons(r.ctx, r.e);
+      await f.commandes.avancer(r.ctx, r.e, [bon!.lignes[0]!.id], "en-preparation");
+      const avance = () => recus.find((m) => m.type === "ecran-cuisine.plat.avance");
+      const t0 = Date.now();
+      while (!avance() && Date.now() - t0 < 3000) await new Promise((ok) => setTimeout(ok, 10));
+      expect(avance()!.donnees).toMatchObject({ tableId: r.t12.id, etat: "en-preparation" });
       expect(ailleurs).toEqual([]);
     } finally { fin.forEach((x) => x()); await arreter(); }
   });

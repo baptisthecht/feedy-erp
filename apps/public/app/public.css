@@ -1,0 +1,143 @@
+/* Feedy, côté clients du restaurant. Tout ce qui est ici est un « Ajout web » propre à apps/public :
+   l'assemblage d'un écran de téléphone (repris de design/ecrans/_outil.py, fonctions phone() et artefact())
+   et les quelques mesures que les maquettes validées posent en ligne (design/ecrans/01 à 07 et 21).
+   Les couleurs, tailles et rayons viennent des jetons de design/system/tokens.css. */
+
+html, body{ height: 100%; }
+body{ overflow: hidden; overscroll-behavior: none; }
+img{ max-width: 100%; }
+[hidden]{ display: none !important; }
+
+/* ---- Ajout web : l'écran. La teinte en haut, la feuille qui défile dessous, le pied fixe (comme .etat dans _outil.py). ---- */
+.pc-app{ position: relative; display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto; overflow: hidden; background: var(--fd-tint); color: var(--fd-ink); font-size: var(--fd-body); }
+.pc-app > .fd-screen-top{ flex: none; padding-top: max(var(--fd-screen-padding), env(safe-area-inset-top, 0px)); }
+.pc-app > .fd-sheet{ flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding-bottom: max(var(--fd-screen-padding), env(safe-area-inset-bottom, 0px)); }
+.pc-app > .fd-sheet > *{ flex: none; }
+.pc-app:has(> .pc-pied) > .fd-sheet{ padding-bottom: 104px; }
+.pc-pied{ position: absolute; z-index: 4; left: 16px; right: 16px; bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+.pc-pied .fd-btn{ box-shadow: var(--fd-shadow-float); }
+.pc-pied .fd-btn--secondary{ background: var(--fd-bg); box-shadow: inset 0 0 0 1.5px var(--fd-ink), var(--fd-shadow-float); }
+.pc-pied.is-row{ display: flex; align-items: center; gap: 10px; }
+.pc-pied.is-row .fd-btn{ flex: 1; }
+.pc-pied.is-row .fd-stepper{ box-shadow: var(--fd-shadow-float); background: var(--fd-bg); padding: 4px; }
+.pc-pied.is-row .fd-stepper button{ background: var(--fd-card); width: 46px; height: 46px; }
+.pc-pied.is-row .fd-stepper output{ min-width: 30px; font-size: var(--fd-btn-text); }
+/* Le message court passe au-dessus du pied */
+.pc-toasts{ position: absolute; bottom: 84px; width: calc(100% - 32px); }
+.pc-toasts .fd-toast{ font-size: var(--fd-label); line-height: 1.3; }
+
+/* ---- Ajout web : petites dispositions (la classe « line » des maquettes) ---- */
+.pc-line{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pc-entre{ justify-content: space-between; flex-wrap: nowrap; }
+.pc-serre{ flex-wrap: nowrap; gap: 10px; min-width: 0; }
+.pc-ronds{ display: flex; flex: none; gap: 2px; }
+.pc-fin{ margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pc-centre{ text-align: center; }
+.pc-m0{ margin: 0; }
+.pc-gauche{ align-self: flex-start; }
+.pc-doux{ color: var(--fd-ink-soft); }
+.pc-min0{ min-width: 0; }
+
+/* ---- Haut d'écran (maquettes 1 à 7) ---- */
+.pc-enseigne{ width: var(--fd-min-touch); height: var(--fd-min-touch); font-size: var(--fd-body); background: var(--fd-tint-ink); color: var(--fd-tint); }
+.pc-resto-nom{ font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-retour{ margin-left: -6px; text-decoration: none; }
+.pc-haut-titre{ margin: 10px 0 0; }
+.pc-avatar-sm{ width: 32px; height: 32px; font-size: var(--fd-caption); }
+.fd-avatar.pc-avatar-sm:not([data-pastel]){ background: var(--fd-neutral); color: var(--fd-ink); }
+.fd-screen-top .fd-avatars .fd-avatar{ box-shadow: 0 0 0 2px var(--fd-tint); }
+/* Une rangée de pilules qui défile de côté sans faire défiler la page (catégories, façons de payer) */
+.pc-defile{ display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 16px calc(-1 * var(--fd-screen-padding)) 0; padding: 0 var(--fd-screen-padding); scroll-padding-inline: var(--fd-screen-padding); }
+.pc-defile::-webkit-scrollbar{ display: none; }
+.pc-defile .fd-pill{ flex: none; min-height: var(--fd-min-touch); }
+/* Le champ de recherche posé sur la teinte (maquette 1 bis) */
+.pc-recherche{ flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: var(--fd-min-touch); padding: 0 var(--fd-input-pad); border-radius: 999px; background: var(--fd-on-tint); color: var(--fd-tint-ink); }
+.pc-recherche input{ flex: 1; min-width: 0; border: 0; background: none; outline: none; font: 600 var(--fd-body) var(--fd-font); color: inherit; }
+.pc-recherche input::-webkit-search-cancel-button{ display: none; }
+.pc-recherche:focus-within{ outline: 2px solid var(--fd-tint-ink); outline-offset: 2px; }
+
+/* ---- La carte ---- */
+/* Un plat se touche en entier : le lien de son nom couvre la ligne, le bouton d'ajout reste au-dessus */
+.fd-dish{ position: relative; }
+.pc-plat-lien{ color: inherit; text-decoration: none; }
+.pc-plat-lien::after{ content: ""; position: absolute; inset: 0; z-index: 1; }
+.pc-plat-lien:focus-visible{ outline: none; }
+.pc-plat-lien:focus-visible::after{ outline: 2px solid var(--fd-ink); outline-offset: -2px; border-radius: var(--fd-r-row); }
+.fd-dish .fd-add{ z-index: 2; }
+.fd-dish-side .fd-tag, .fd-dish-media .fd-tag{ z-index: 2; }
+.pc-section{ scroll-margin-top: 8px; }
+/* Un filtre actif : une pilule pleine avec sa croix (maquette 1) */
+.pc-filtre{ background: var(--fd-action); color: var(--fd-on-action); font-weight: 700; cursor: default; padding-right: 4px; }
+.pc-filtre button{ display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; background: none; color: inherit; padding: 0; cursor: pointer; position: relative; }
+.pc-filtre button::after{ content: ""; position: absolute; inset: -8px; }
+.pc-vide-haut{ padding-top: 50px; }
+.pc-vide-titre{ font-size: 19px; }
+.fd-empty .fd-btn--inline{ padding-inline: 28px; }
+.pc-banner-action{ margin-top: 8px; }
+
+/* ---- La fiche d'un plat (maquette 2) ---- */
+.pc-app .fd-fiche .fd-sheet{ display: flex; flex-direction: column; gap: 14px; padding-bottom: 110px; }
+.pc-app .fd-fiche .fd-sheet > *{ flex: none; }
+.pc-app .fd-fiche-back{ top: max(10px, env(safe-area-inset-top, 0px)); text-decoration: none; }
+.pc-titre-plat{ font-size: 26px; }
+.pc-titre-prix{ white-space: nowrap; padding-top: 4px; }
+.pc-entete-plat{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pc-desc{ margin: 6px 0 0; color: var(--fd-ink-soft); }
+.fd-option-name small{ display: block; font-size: var(--fd-caption); color: var(--fd-ink-soft); }
+.fd-option:has(input:disabled){ cursor: not-allowed; color: var(--fd-ink-soft); }
+.fd-option input:disabled{ opacity: .35; cursor: not-allowed; }
+
+/* ---- Ma commande, l'addition (maquettes 3 et 5) ---- */
+.pc-qte{ flex: none; width: 22px; }
+.pc-tags{ margin-top: 4px; }
+.pc-case{ align-items: flex-start; padding: 10px 0; }
+.pc-part{ align-items: center; }
+.pc-hero-m{ font-size: 36px; }
+.pc-reglage{ min-height: 0; }
+.pc-saisie{ padding-top: 6px; }
+.pc-pilules-centre{ justify-content: center; }
+.fd-pills .fd-pill{ min-height: var(--fd-min-touch); }
+
+/* ---- Le suivi (maquette 4) ---- */
+.pc-arc{ align-self: center; }
+.pc-arc-texte{ text-align: center; }
+.pc-arc-n{ display: block; font-size: 34px; }
+/* Une ligne d'action qui est un vrai bouton ou un vrai lien */
+.pc-action{ width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; border-radius: 0; }
+.pc-action > .fd-icon{ color: var(--fd-ink-soft); }
+button.pc-action:disabled{ opacity: .5; cursor: not-allowed; }
+.pc-question .pc-line{ margin-top: 10px; }
+
+/* ---- Le paiement (maquette 6) ---- */
+.pc-pourboires{ display: flex; gap: 6px; margin-top: 8px; }
+.pc-pourboire{ flex: 1; flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; border-radius: var(--fd-r-row); padding: 0 4px; }
+.pc-pourboire b{ font-size: 15px; }
+.pc-pourboire span{ font-size: var(--fd-tag-text); font-weight: 500; }
+.pc-legende{ margin: 6px 0 0; }
+.pc-attente{ padding-top: 70px; }
+.pc-attente .fd-spinner{ width: 44px; height: 44px; border-width: 4px; margin-bottom: 10px; }
+.pc-demo{ display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- Fenêtre : sur un petit écran, elle ne dépasse jamais et son contenu défile ---- */
+.pc-fenetre{ max-height: 88dvh; overflow-y: auto; }
+.pc-fenetre .fd-dialog-body{ padding-bottom: max(24px, env(safe-area-inset-bottom, 0px)); }
+.pc-fenetre form{ display: flex; flex-direction: column; gap: 10px; }
+.pc-fenetre .fd-options{ margin-top: 6px; }
+
+/* ---- Pages hors table : lien inconnu, panne ---- */
+.pc-seul{ justify-content: center; }
+
+/* ---- Chargement : le squelette de la carte (maquette 1). Avant de connaître le restaurant, le haut reste neutre. ---- */
+.pc-attend{ --fd-tint: var(--fd-card); }
+.pc-sq-photo{ width: var(--fd-dish-photo); height: var(--fd-dish-photo); border-radius: var(--fd-r-row); flex: none; }
+.pc-sq-rond{ width: var(--fd-min-touch); height: var(--fd-min-touch); border-radius: 50%; flex: none; }
+.pc-sq-nom{ width: 170px; height: 18px; }
+.pc-sq-pilule{ width: 84px; height: var(--fd-min-touch); border-radius: 999px; flex: none; }
+.pc-sq-bouton{ width: 190px; height: var(--fd-btn-small-h); border-radius: var(--fd-btn-small-r); }
+.pc-sq-titre{ width: 110px; height: 18px; margin-bottom: 6px; }
+
+/* ---- Liens qui prennent la forme d'un bouton du système ---- */
+a.fd-cartbar, a.fd-add, a.fd-btn{ text-decoration: none; }
+
+/* ---- Le reçu par e-mail (maquette 7) ---- */
+.pc-recu{ display: flex; flex-direction: column; gap: 10px; }

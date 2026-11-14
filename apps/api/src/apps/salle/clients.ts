@@ -114,7 +114,7 @@ export class Clients {
       if (!c) return { ouverte: false as const, panier: [], commande: [], addition: null };
       const e = await etablissement(tx, t.etablissementId);
       const a = await additionDe(tx, c.id);
-      const vue = (l: (typeof a.lignes)[number]) => ({ id: l.id, nom: l.nom, quantite: l.quantite, prix: l.prixUnitaire * l.quantite, options: l.options.map((o) => o.nom), note: l.note, convive: l.convive });
+      const vue = (l: (typeof a.lignes)[number]) => ({ id: l.id, platId: l.platId, nom: l.nom, quantite: l.quantite, prix: l.prixUnitaire * l.quantite, options: l.options.map((o) => o.nom), note: l.note, convive: l.convive });
       return {
         ouverte: true as const, numero: c.numero,
         panier: a.lignes.filter((l) => l.etat === "a-envoyer" && l.origine === "client").map(vue),

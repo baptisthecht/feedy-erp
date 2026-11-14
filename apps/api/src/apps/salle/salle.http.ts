@@ -17,7 +17,9 @@ export interface Salle { plan: Plan; commandes: Commandes; addition: Addition; c
 
 const centimes = z.number().int().min(0);
 const ligne = z.object({ platId: z.uuid(), quantite: z.number().int().optional(), options: z.array(z.uuid()).optional(), note: z.string().optional(), couvert: z.number().int().optional(), cle: z.string().max(80).optional() });
-const versSse = (abonner: (envoyer: (m: object) => void) => () => void) => new Observable<MessageEvent>((o) => { o.next({ data: { type: "connecte" } }); return abonner((m) => o.next({ data: m })); });
+/** Un battement toutes les 15 secondes garde le flux ouvert à travers les relais, qui coupent une connexion silencieuse. */
+const battre = (o: { next(m: MessageEvent): void }) => { const b = setInterval(() => o.next({ data: { type: "battement" } }), 15000); return () => clearInterval(b); };
+const versSse = (abonner: (envoyer: (m: object) => void) => () => void) => new Observable<MessageEvent>((o) => { o.next({ data: { type: "connecte" } }); const finAbo = abonner((m) => o.next({ data: m })), finBat = battre(o); return () => { finAbo(); finBat(); }; });
 
 @Controller("etablissements/:e") @UseGuards(GardeCompte)
 class SalleHttp {
@@ -95,6 +97,7 @@ class ClientsHttp {
   @Sse("flux") flux(@Param("jeton") j: string) {
     return new Observable<MessageEvent>((o) => {
       let fin = () => {}, ferme = false;
+      const finBat = battre(o);
       this.s.clients.tableDe(j).then((t) => {
         if (ferme) return;
         o.next({ data: { type: "connecte" } });
@@ -103,7 +106,7 @@ class ClientsHttp {
           if (pourMoi) o.next({ data: { type: m.type.startsWith("carte.") ? "carte" : "table" } });
         });
       }, (e) => o.error(e));
-      return () => { ferme = true; fin(); };
+      return () => { ferme = true; fin(); finBat(); };
     });
   }
   @Post("paiements/:p/recu") @HttpCode(204) async recu(@Param("jeton") j: string, @Param("p") p: string, @Body() b: unknown) { await this.s.clients.envoyerRecu(j, p, lire(z.object({ email: z.string() }), b).email); }

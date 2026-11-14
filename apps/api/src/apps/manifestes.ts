@@ -33,7 +33,7 @@ export const MANIFESTES: Manifeste[] = [
       ecoute: ["carte.ingredient.rupture", "carte.ingredient.retour", "carte.plat.epuise"] }),
   m({ cle: "ecran-cuisine", nom: "Écran cuisine", numero: "A19", besoinDe: ["prise-de-commande"],
       droits: [{ cle: "ecran-cuisine.bons", libelle: "Voir les bons et marquer ce qui est prêt" }],
-      publie: ["ecran-cuisine.plat.pret", "ecran-cuisine.bon.pret"],
+      publie: ["ecran-cuisine.plat.pret", "ecran-cuisine.bon.pret", "ecran-cuisine.plat.avance"],
       ecoute: ["prise-de-commande.commande.envoyee", "prise-de-commande.ligne.annulee"] }),
   m({ cle: "addition", nom: "Addition", numero: "A04", besoinDe: ["prise-de-commande"],
       droits: [{ cle: "addition.encaisser", libelle: "Marquer une addition payée" },

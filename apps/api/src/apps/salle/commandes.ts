@@ -87,7 +87,7 @@ export class Commandes {
     return dans(this.base, ctx, e, APPS.commande, "prise-de-commande.prendre", async (tx) => {
       const c = await commandeOuverte(tx, e, commandeId);
       const id = await this.ajouterDans(tx, c, l, { origine: "serveur", auteurId: ctx.membreId });
-      await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.commande.modifiee", { etablissementId: e, donnees: { commandeId } });
+      await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.commande.modifiee", { etablissementId: e, donnees: { commandeId, tableId: c.tableId } });
       return id;
     });
   }
@@ -113,7 +113,7 @@ export class Commandes {
       if (c.regleeLe) throw conflit("addition-reglee", "L'addition est déjà réglée. Rouvrez-la avant d'annuler un plat.");
       await tx.update(lignes).set({ etat: "annulee", raison: raison.trim() }).where(eq(lignes.id, ligneId));
       await noter(tx, ctx, "commande.ligne.annulee", { etablissementId: e, cible: l.nom, donnees: { commandeId, raison: raison.trim(), montant: l.prixUnitaire * l.quantite } });
-      await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.ligne.annulee", { etablissementId: e, donnees: { commandeId, ligneId, plat: l.nom, raison: raison.trim() } });
+      await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.ligne.annulee", { etablissementId: e, donnees: { commandeId, tableId: c.tableId, ligneId, plat: l.nom, raison: raison.trim() } });
     });
   }
   /** Envoie en cuisine ce qui attend : tout, ou seulement les lignes données (envoi service par service). Valide aussi ce qu'un client a commandé. */
@@ -135,9 +135,9 @@ export class Commandes {
   /** Le serveur a posé le plat sur la table. */
   async servir(ctx: Contexte, e: string, commandeId: string, ids: string[]): Promise<void> {
     await dans(this.base, ctx, e, APPS.commande, "prise-de-commande.prendre", async (tx) => {
-      await commandeOuverte(tx, e, commandeId);
+      const c = await commandeOuverte(tx, e, commandeId);
       const r = await tx.update(lignes).set({ etat: "servie", servieLe: new Date() }).where(and(eq(lignes.commandeId, commandeId), inArray(lignes.id, ids), inArray(lignes.etat, ["envoyee", "en-preparation", "prete"]))).returning({ id: lignes.id });
-      if (r.length) await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.ligne.servie", { etablissementId: e, donnees: { commandeId, lignes: r.map((x) => x.id) } });
+      if (r.length) await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.ligne.servie", { etablissementId: e, donnees: { commandeId, tableId: c.tableId, lignes: r.map((x) => x.id) } });
     });
   }
 
@@ -174,15 +174,18 @@ export class Commandes {
       const r = await tx.update(lignes).set({ etat, preteLe: etat === "prete" ? new Date() : null })
         .where(and(inArray(lignes.id, ids), inArray(lignes.etat, depuis), sql`${lignes.commandeId} IN (SELECT id FROM commandes WHERE etablissement_id = ${e}::uuid AND fermee_le IS NULL)`))
         .returning({ id: lignes.id, commandeId: lignes.commandeId, envoi: lignes.envoi, nom: lignes.nom });
-      if (!r.length || etat !== "prete") return;
+      if (!r.length) return;
       for (const commandeId of new Set(r.map((x) => x.commandeId))) {
         const miennes = r.filter((x) => x.commandeId === commandeId);
-        await this.evenements.publier(tx, ctx.compteId, "ecran-cuisine", "ecran-cuisine.plat.pret", { etablissementId: e, donnees: { commandeId, plats: miennes.map((x) => x.nom), lignes: miennes.map((x) => x.id) } });
+        // chaque événement porte la table : c'est ce qui permet de prévenir le téléphone des clients de cette table, et d'eux seuls
+        const [{ tableId } = { tableId: null }] = await tx.select({ tableId: commandes.tableId }).from(commandes).where(eq(commandes.id, commandeId));
+        if (etat !== "prete") { await this.evenements.publier(tx, ctx.compteId, "ecran-cuisine", "ecran-cuisine.plat.avance", { etablissementId: e, donnees: { commandeId, tableId, etat, lignes: miennes.map((x) => x.id) } }); continue; }
+        await this.evenements.publier(tx, ctx.compteId, "ecran-cuisine", "ecran-cuisine.plat.pret", { etablissementId: e, donnees: { commandeId, tableId, plats: miennes.map((x) => x.nom), lignes: miennes.map((x) => x.id) } });
         for (const envoi of new Set(miennes.map((x) => x.envoi))) {
           const [reste] = await tx.select({ n: sql<number>`count(*)::int` }).from(lignes).where(and(eq(lignes.commandeId, commandeId), eq(lignes.envoi, envoi!), inArray(lignes.etat, ["envoyee", "en-preparation"])));
           if ((reste?.n ?? 0) === 0) {
             const [t] = await tx.select({ nom: tables.nom }).from(commandes).leftJoin(tables, eq(tables.id, commandes.tableId)).where(eq(commandes.id, commandeId));
-            await this.evenements.publier(tx, ctx.compteId, "ecran-cuisine", "ecran-cuisine.bon.pret", { etablissementId: e, donnees: { commandeId, envoi, table: t?.nom ?? null } });
+            await this.evenements.publier(tx, ctx.compteId, "ecran-cuisine", "ecran-cuisine.bon.pret", { etablissementId: e, donnees: { commandeId, tableId, envoi, table: t?.nom ?? null } });
           }
         }
       }
