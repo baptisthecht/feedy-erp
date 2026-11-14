@@ -1,4 +1,5 @@
 "use client";
+import { Utensils } from "lucide-react";
 /** Les briques communes aux écrans des clients : fenêtre, haut d'écran, pied fixe, avatar, bandeau de connexion. */
 import { ChevronLeft, RefreshCw, WifiOff } from "lucide-react";
 import Link from "next/link";
@@ -30,10 +31,11 @@ export function Fenetre({ ouverte, fermer, titre, children }: { ouverte: boolean
 
 /** Le rond d'une personne : son initiale sur un pastel, avec son nom pour les lecteurs d'écran. */
 export function Avatar({ nom, moi }: { nom: string | null; moi?: boolean }) {
-  const texte = nom ? (moi ? `Vous (${nom})` : nom) : "Sans prénom";
+  // sans prénom : le plat a été saisi par un serveur, pour la table. Une icône, jamais un caractère à la place.
+  const texte = nom ? (moi ? `Vous (${nom})` : nom) : "Pour la table";
   return (
     <span className="fd-avatar pc-avatar-sm" data-pastel={nom ? pastelDe(nom) : undefined} role="img" aria-label={texte} title={texte}>
-      {nom ? nom.charAt(0).toUpperCase() : "?"}
+      {nom ? nom.charAt(0).toUpperCase() : <Utensils aria-hidden="true" width={14} height={14} />}
     </span>
   );
 }
