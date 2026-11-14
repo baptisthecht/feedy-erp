@@ -66,6 +66,9 @@ describe("matériel et impression", () => {
     expect((await f.materiel.liste(r.ctx, r.e))[0]).toMatchObject({ etat: "en-ligne", aVerifier: null });
     expect((await refus(f.materiel.ajouter(r.ctx, r.e, { nom: "Sans usage", sorte: "imprimante" }))).code).toBe("usage-manquant");
     expect((await refus(f.materiel.ajouter(r.ctx, r.e, { nom: "Imprimante de la salle", sorte: "imprimante", usage: "tickets" }))).code).toBe("nom-pris");
+    expect(a.jeton).toMatch(/^[A-HJ-NP-Z2-9]{5}(-[A-HJ-NP-Z2-9]{5}){3}$/); // un code qu'on recopie sans se tromper
+    await f.materiel.regler(r.ctx, r.e, a.id, { nom: "Imprimante du comptoir" });
+    expect((await f.materiel.liste(r.ctx, r.e))[0]!.nom).toBe("Imprimante du comptoir");
     await f.materiel.retirer(r.ctx, r.e, a.id);
     expect(await f.materiel.liste(r.ctx, r.e)).toEqual([]);
   });

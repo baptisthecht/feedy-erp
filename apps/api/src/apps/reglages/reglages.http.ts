@@ -1,5 +1,5 @@
 /** La façade HTTP des réglages : pays, matériel, import. Aucune règle ici. */
-import { Body, Controller, Delete, Get, HttpCode, Inject, Module, Param, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Inject, Module, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { z } from "zod";
 import { Ctx, GardeCompte, lire, SOCLE } from "../../http/socle.module.js";
 import type { Contexte } from "../../socle/contexte.js";
@@ -25,6 +25,9 @@ class ReglagesHttp {
   @Get("appareils") appareils(@Ctx() c: Contexte, @Param("e") e: string) { return this.r.materiel.liste(c, e); }
   @Post("appareils") ajouter(@Ctx() c: Contexte, @Param("e") e: string, @Body() b: unknown) {
     return this.r.materiel.ajouter(c, e, lire(z.object({ nom: z.string(), sorte: z.enum(["imprimante", "ecran-cuisine", "tablette", "telephone", "terminal"]), usage: z.enum(["tickets", "bons-cuisine", "bons-bar"]).optional(), postes: z.array(z.string()).optional(), adresse: z.string().optional() }), b));
+  }
+  @Patch("appareils/:a") @HttpCode(204) async reglerAppareil(@Ctx() c: Contexte, @Param("e") e: string, @Param("a") a: string, @Body() b: unknown) {
+    await this.r.materiel.regler(c, e, a, lire(z.object({ nom: z.string().optional(), usage: z.enum(["tickets", "bons-cuisine", "bons-bar"]).optional(), postes: z.array(z.string()).optional(), adresse: z.string().optional() }), b));
   }
   @Delete("appareils/:a") @HttpCode(204) async retirer(@Ctx() c: Contexte, @Param("e") e: string, @Param("a") a: string) { await this.r.materiel.retirer(c, e, a); }
   @Post("appareils/:a/tester") @HttpCode(204) async tester(@Ctx() c: Contexte, @Param("e") e: string, @Param("a") a: string) { await this.r.materiel.tester(c, e, a); }

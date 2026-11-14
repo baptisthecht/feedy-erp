@@ -45,7 +45,7 @@ export interface PlatVu {
   allergenesRenseignes: boolean;
   /** Vrai quand le plat est réactivé sans ingrédient de remplacement : les allergènes peuvent avoir changé. */
   allergenesIncertains: boolean;
-  groupes: { id: string; nom: string; choixMin: number; choixMax: number; options: { id: string; nom: string; supplement: number; disponible: boolean; allergenes: Allergene[] }[] }[];
+  groupes: { id: string; nom: string; choixMin: number; choixMax: number; options: { id: string; nom: string; supplement: number; disponible: boolean; allergenes: Allergene[]; ingredientId: string | null }[] }[];
 }
 
 const ORDRE = Object.keys(ALLERGENES) as Allergene[];
@@ -78,7 +78,7 @@ export function calculerCarte(d: DonneesCarte): PlatVu[] {
     const groupes = d.groupes.filter((g) => g.platId === p.id).sort((a, b) => a.ordre - b.ordre).map((g) => {
       const options = d.options.filter((o) => o.groupeId === g.id).sort((a, b) => a.ordre - b.ordre).map((o) => {
         const i = o.ingredientId ? ing.get(o.ingredientId) : undefined;
-        return { id: o.id, nom: o.nom, supplement: o.supplement, disponible: !i?.enRupture, allergenes: trier(i?.allergenes ?? []), _ing: i };
+        return { id: o.id, nom: o.nom, supplement: o.supplement, disponible: !i?.enRupture, allergenes: trier(i?.allergenes ?? []), ingredientId: o.ingredientId, _ing: i };
       });
       // un choix obligatoire qu'on ne peut plus faire désactive le plat
       if (options.filter((o) => o.disponible).length < g.choixMin)
@@ -109,7 +109,7 @@ export function pourClients(plats: PlatVu[], platsIndisponibles: "masques" | "gr
   return plats.filter((p) => p.etat !== "masque" && p.etat !== "hors-horaire" && (p.commandable || platsIndisponibles === "gris")).map((p) => ({
     id: p.id, categorieId: p.categorieId, nom: (langue && p.traductions[langue]?.nom) || p.nom, description: (langue && p.traductions[langue] ? p.traductions[langue]!.description : p.description), photo: p.photo, prix: p.prix, commandable: p.commandable, message: p.message,
     allergenes: p.allergenes, allergenesRenseignes: p.allergenesRenseignes, allergenesIncertains: p.allergenesIncertains,
-    groupes: p.groupes.map((g) => ({ ...g, options: g.options.filter((o) => o.disponible).map(({ disponible, ...o }) => o) })),
+    groupes: p.groupes.map((g) => ({ ...g, options: g.options.filter((o) => o.disponible).map(({ disponible, ingredientId, ...o }) => o) })),
   }));
 }
 

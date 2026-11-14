@@ -105,7 +105,11 @@ export class Carte {
       const is = await tx.select().from(ingredients).where(eq(ingredients.etablissementId, etablissementId)).orderBy(ingredients.nom);
       const ls = await tx.select({ ingredientId: platIngredients.ingredientId, nom: plats.nom }).from(platIngredients).innerJoin(plats, eq(plats.id, platIngredients.platId))
         .where(and(eq(plats.etablissementId, etablissementId), isNull(plats.supprimeLe)));
-      return is.map((i) => ({ id: i.id, nom: i.nom, allergenes: i.allergenes, enRupture: i.enRupture, ruptureLe: i.ruptureLe, plats: ls.filter((l) => l.ingredientId === i.id).map((l) => l.nom).sort() }));
+      // un ingrédient peut aussi n'être lié à un plat que par une option (un supplément)
+      const os = await tx.select({ ingredientId: options.ingredientId, option: options.nom, plat: plats.nom }).from(options).innerJoin(groupes, eq(groupes.id, options.groupeId)).innerJoin(plats, eq(plats.id, groupes.platId))
+        .where(and(eq(plats.etablissementId, etablissementId), isNull(plats.supprimeLe)));
+      return is.map((i) => ({ id: i.id, nom: i.nom, allergenes: i.allergenes, enRupture: i.enRupture, ruptureLe: i.ruptureLe, plats: ls.filter((l) => l.ingredientId === i.id).map((l) => l.nom).sort(),
+        options: os.filter((o) => o.ingredientId === i.id).map((o) => `${o.option} (${o.plat})`).sort() }));
     });
   }
 
@@ -340,7 +344,10 @@ export class Carte {
     await this.dans(ctx, etablissementId, "carte.modifier", async (tx) => {
       const dans = await tx.select({ nom: plats.nom }).from(platIngredients).innerJoin(plats, eq(plats.id, platIngredients.platId)).where(eq(platIngredients.ingredientId, ingredientId));
       const enOption = await tx.select({ nom: options.nom }).from(options).where(eq(options.ingredientId, ingredientId));
-      if (dans.length || enOption.length) throw conflit("ingredient-utilise", `Cet ingrédient sert encore à : ${[...dans, ...enOption].map((x) => x.nom).join(", ")}. Retirez-le d'abord de ces plats.`, { plats: dans.map((x) => x.nom) });
+      if (dans.length || enOption.length) {
+        const morceaux = [dans.length ? `les plats ${dans.map((x) => x.nom).join(", ")}` : "", enOption.length ? `les options ${enOption.map((x) => `« ${x.nom} »`).join(", ")}` : ""].filter(Boolean);
+        throw conflit("ingredient-utilise", `Cet ingrédient sert encore dans ${morceaux.join(" et ")}. Retirez-le d'abord.`, { plats: dans.map((x) => x.nom), options: enOption.map((x) => x.nom) });
+      }
       const r = await tx.delete(ingredients).where(and(eq(ingredients.id, ingredientId), eq(ingredients.etablissementId, etablissementId))).returning({ id: ingredients.id });
       if (!r.length) throw introuvable("Cet ingrédient");
     });

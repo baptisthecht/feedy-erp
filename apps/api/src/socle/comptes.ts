@@ -53,7 +53,7 @@ export class Comptes {
         return { compteId, etablissementId, utilisateurId: u!.id, membreId: m!.id };
       });
     } catch (e) {
-      if (codePg(e) === "23505") throw conflit("email-pris", "Cette adresse e-mail a déjà un compte. Connectez-vous, ou utilisez une autre adresse.");
+      if (codePg(e) === "23505") throw conflit("email-pris", "Cette adresse e-mail a déjà un compte. Connectez-vous, ou utilisez une autre adresse.", { champ: "gerant.email" });
       throw e;
     }
   }

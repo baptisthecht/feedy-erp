@@ -30,6 +30,10 @@ export const impressions = pgTable("impressions", {
 const HORS_LIGNE_MS = 2 * 60 * 1000;
 const APP = { cle: "materiel", nom: "Le Matériel" };
 
+/** Le code d'un appareil se recopie à la main : pas de 0, O, 1, l ni I, qui se confondent. */
+const LISIBLES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const codeAppareil = () => [...randomBytes(20)].map((o) => LISIBLES[o % LISIBLES.length]).join("").replace(/(.{5})(?=.)/g, "$1-");
+
 export class Materiel {
   constructor(private readonly base: Base, private readonly evenements: Evenements) {
     // Un bon de cuisine s'imprime tout seul à chaque envoi, sur les imprimantes prévues pour ça.
@@ -63,10 +67,21 @@ export class Materiel {
     if (a.sorte === "imprimante" && !a.usage) throw invalide("usage-manquant", "Dites à quoi sert cette imprimante : tickets, bons de cuisine ou bons du bar.");
     try {
       return await this.dans(ctx, e, "materiel.gerer", async (tx) => {
-        const [x] = await tx.insert(appareils).values({ compteId: ctx.compteId, etablissementId: e, nom: a.nom.trim(), sorte: a.sorte, usage: a.sorte === "imprimante" ? a.usage : null, postes: a.postes ?? [], adresse: a.adresse?.trim() || null, jeton: randomBytes(18).toString("base64url") })
+        const [x] = await tx.insert(appareils).values({ compteId: ctx.compteId, etablissementId: e, nom: a.nom.trim(), sorte: a.sorte, usage: a.sorte === "imprimante" ? a.usage : null, postes: a.postes ?? [], adresse: a.adresse?.trim() || null, jeton: codeAppareil() })
           .returning({ id: appareils.id, jeton: appareils.jeton });
         await noter(tx, ctx, "materiel.appareil.ajoute", { etablissementId: e, cible: a.nom.trim() });
         return x!;
+      });
+    } catch (err) { if (codePg(err) === "23505") throw conflit("nom-pris", "Un appareil porte déjà ce nom."); throw err; }
+  }
+  /** Le bouton « Régler » : changer le nom, l'usage ou les postes d'un appareil. */
+  async regler(ctx: Contexte, e: string, appareilId: string, m: { nom?: string; usage?: "tickets" | "bons-cuisine" | "bons-bar"; postes?: string[]; adresse?: string }): Promise<void> {
+    if (m.nom !== undefined && !m.nom.trim()) throw invalide("nom-manquant", "Donnez un nom à l'appareil.");
+    try {
+      await this.dans(ctx, e, "materiel.gerer", async (tx) => {
+        const champs = { ...(m.nom !== undefined && { nom: m.nom.trim() }), ...(m.usage !== undefined && { usage: m.usage }), ...(m.postes !== undefined && { postes: m.postes }), ...(m.adresse !== undefined && { adresse: m.adresse.trim() || null }) };
+        const r = Object.keys(champs).length ? await tx.update(appareils).set(champs).where(and(eq(appareils.id, appareilId), eq(appareils.etablissementId, e), isNull(appareils.supprimeLe))).returning({ id: appareils.id }) : [{ id: appareilId }];
+        if (!r.length) throw introuvable("Cet appareil");
       });
     } catch (err) { if (codePg(err) === "23505") throw conflit("nom-pris", "Un appareil porte déjà ce nom."); throw err; }
   }

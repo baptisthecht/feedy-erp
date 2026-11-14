@@ -344,7 +344,10 @@ describe("compléments de la carte", () => {
     expect((await carte(r))["Burger classique"]!.ingredients.map((i) => i.nom)).toContain("Pain brioché");
     expect((await refus(f.carte.renommerIngredient(r.ctx, r.e, r.i.pain, "Cheddar"))).code).toBe("nom-pris");
     const e = await refus(f.carte.supprimerIngredient(r.ctx, r.e, r.i.cheddar));
-    expect(e).toMatchObject({ code: "ingredient-utilise", message: "Cet ingrédient sert encore à : Burger classique, Cheddar fondu. Retirez-le d'abord de ces plats." });
+    expect(e).toMatchObject({ code: "ingredient-utilise", message: "Cet ingrédient sert encore dans les plats Burger classique et les options « Cheddar fondu ». Retirez-le d'abord." });
+    expect((await f.carte.ingredients(r.ctx, r.e)).find((i) => i.nom === "Cheddar")).toMatchObject({ plats: ["Burger classique"], options: ["Cheddar fondu (Tartare de bœuf)"] });
+    // la vue d'un plat dit à quel ingrédient chaque option est liée : on peut renvoyer les groupes sans perdre ces liens
+    expect((await f.carte.platVu(r.ctx, r.e, r.p.tartare)).groupes[0]!.options.map((o) => o.ingredientId)).toEqual([r.i.cheddar, r.i.oeuf]);
     await f.carte.supprimerIngredient(r.ctx, r.e, r.i.emmental);
     const cat = await f.carte.creerCategorie(r.ctx, r.e, "Burgers");
     await f.carte.modifierPlat(r.ctx, r.e, r.p.classique, { categorieId: cat });
