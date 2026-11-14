@@ -8,6 +8,7 @@ export const utilisateurs = pgTable("utilisateurs", {
   email: text("email").notNull(),
   nom: text("nom").notNull(),
   motDePasse: text("mot_de_passe").notNull(),
+  totpSecret: text("totp_secret"), totpActif: boolean("totp_actif").notNull().default(false), totpDernier: bigint("totp_dernier", { mode: "number" }),
   creeLe: le("cree_le").notNull().defaultNow(),
 });
 export const sessions = pgTable("sessions", {

@@ -64,8 +64,8 @@ class Entree {
 
   @Post("connexion") @HttpCode(200)
   async connexion(@Body() corps: unknown) {
-    const c = lire(z.object({ email: z.string(), motDePasse: z.string() }), corps);
-    const session = await this.s.auth.connecter(c.email, c.motDePasse);
+    const c = lire(z.object({ email: z.string(), motDePasse: z.string(), code: z.string().optional() }), corps);
+    const session = await this.s.auth.connecter(c.email, c.motDePasse, c.code);
     return { jeton: session.jeton, nom: session.nom, comptes: await this.s.auth.comptesDe(session.utilisateurId) };
   }
 
@@ -92,8 +92,18 @@ class Entree {
   @Get("moi")
   async moi(@Headers("authorization") a?: string) {
     const u = await this.s.auth.parJeton(jetonDe(a));
-    return { nom: u.nom, email: u.email, comptes: await this.s.auth.comptesDe(u.utilisateurId) };
+    return { nom: u.nom, email: u.email, doubleVerification: u.doubleVerification, comptes: await this.s.auth.comptesDe(u.utilisateurId) };
   }
+
+  // ---------- Double vérification : une appli d'authentification donne un code à six chiffres à chaque connexion
+  @Post("double-verification/preparer") @HttpCode(200)
+  async preparer(@Headers("authorization") a?: string) { return this.s.auth.preparerDoubleVerification((await this.s.auth.parJeton(jetonDe(a))).utilisateurId); }
+
+  @Post("double-verification/activer") @HttpCode(204)
+  async activer2(@Body() corps: unknown, @Headers("authorization") a?: string) { await this.s.auth.activerDoubleVerification((await this.s.auth.parJeton(jetonDe(a))).utilisateurId, lire(z.object({ code: z.string() }), corps).code); }
+
+  @Post("double-verification/couper") @HttpCode(204)
+  async couper2(@Body() corps: unknown, @Headers("authorization") a?: string) { await this.s.auth.couperDoubleVerification((await this.s.auth.parJeton(jetonDe(a))).utilisateurId, lire(z.object({ motDePasse: z.string() }), corps).motDePasse); }
 }
 
 @Controller() @UseGuards(GardeCompte)

@@ -8,6 +8,7 @@ import { interdit, invalide, nonConnecte, Refus } from "./erreurs.js";
 import { noter } from "./journal.js";
 import type { Registre } from "./registre.js";
 import { empreinte, hacher, nouveauJeton, verifier } from "./securite.js";
+import { adresseTotp, nouveauSecret, verifierCode } from "./totp.js";
 
 const DUREE_SESSION_MS = 30 * 24 * 3600 * 1000;
 const ESSAIS_MAX = 5;
@@ -18,7 +19,7 @@ export class Auth {
   constructor(private readonly base: Base, private readonly registre: Registre, private readonly messagerie: Messagerie, private readonly urlEquipe: string) {}
 
   /** Vérifie l'adresse et le mot de passe, ouvre une session. Le message est le même que l'adresse existe ou non. */
-  async connecter(email: string, motDePasse: string): Promise<{ jeton: string; utilisateurId: string; nom: string }> {
+  async connecter(email: string, motDePasse: string, code?: string): Promise<{ jeton: string; utilisateurId: string; nom: string }> {
     const refus = () => nonConnecte("L'adresse e-mail ou le mot de passe ne correspond pas. Vérifiez-les, ou demandez un nouveau mot de passe.");
     const adresse = email.trim().toLowerCase();
     // cinq essais ratés en un quart d'heure : on fait attendre, que l'adresse existe ou non
@@ -28,6 +29,16 @@ export class Auth {
     if (!(await verifier(motDePasse, u?.motDePasse ?? (await LEURRE))) || !u) {
       await this.base.horsCompte((tx) => tx.execute(sql`INSERT INTO connexions_ratees (email) VALUES (${adresse})`));
       throw refus();
+    }
+    // double vérification : le mot de passe est bon, il faut encore le code de l'appli d'authentification
+    if (u.totpActif && u.totpSecret) {
+      if (!code) throw new Refus(401, "code-demande", "Saisissez le code à six chiffres de votre appli d'authentification.");
+      const tranche = verifierCode(u.totpSecret, code);
+      if (tranche === null || (u.totpDernier !== null && tranche <= u.totpDernier)) {
+        await this.base.horsCompte((tx) => tx.execute(sql`INSERT INTO connexions_ratees (email) VALUES (${adresse})`));
+        throw new Refus(401, "code-faux", "Ce code n'est pas le bon, ou il a déjà servi. Attendez le suivant et réessayez.");
+      }
+      await this.base.horsCompte((tx) => tx.update(utilisateurs).set({ totpDernier: tranche }).where(eq(utilisateurs.id, u.id)));
     }
     await this.base.horsCompte((tx) => tx.execute(sql`DELETE FROM connexions_ratees WHERE email = ${adresse}`));
     const { jeton, empreinte: e } = nouveauJeton();
@@ -40,11 +51,35 @@ export class Auth {
   }
 
   /** La personne à qui appartient un jeton de session valide. */
-  async parJeton(jeton: string): Promise<{ utilisateurId: string; nom: string; email: string }> {
-    const [s] = await this.base.horsCompte((tx) => tx.select({ utilisateurId: utilisateurs.id, nom: utilisateurs.nom, email: utilisateurs.email }).from(sessions)
+  async parJeton(jeton: string): Promise<{ utilisateurId: string; nom: string; email: string; doubleVerification: boolean }> {
+    const [s] = await this.base.horsCompte((tx) => tx.select({ utilisateurId: utilisateurs.id, nom: utilisateurs.nom, email: utilisateurs.email, doubleVerification: utilisateurs.totpActif }).from(sessions)
       .innerJoin(utilisateurs, eq(utilisateurs.id, sessions.utilisateurId)).where(and(eq(sessions.jetonHash, empreinte(jeton)), gt(sessions.expireLe, new Date()))));
     if (!s) throw nonConnecte("Votre session a expiré. Connectez-vous à nouveau.");
     return s;
+  }
+
+  /** Prépare la double vérification : rend le secret et l'adresse à montrer en code QR. Elle n'est active qu'après un premier code juste. */
+  async preparerDoubleVerification(utilisateurId: string): Promise<{ secret: string; adresse: string }> {
+    const secret = nouveauSecret();
+    const [u] = await this.base.horsCompte((tx) => tx.update(utilisateurs).set({ totpSecret: secret, totpActif: false, totpDernier: null }).where(eq(utilisateurs.id, utilisateurId)).returning({ email: utilisateurs.email }));
+    if (!u) throw nonConnecte();
+    return { secret, adresse: adresseTotp(secret, u.email) };
+  }
+  async activerDoubleVerification(utilisateurId: string, code: string): Promise<void> {
+    await this.base.horsCompte(async (tx) => {
+      const [u] = await tx.select().from(utilisateurs).where(eq(utilisateurs.id, utilisateurId));
+      const tranche = u?.totpSecret ? verifierCode(u.totpSecret, code) : null;
+      if (!u || tranche === null) throw invalide("code-faux", "Ce code n'est pas le bon. Vérifiez l'heure de votre téléphone, puis réessayez.");
+      await tx.update(utilisateurs).set({ totpActif: true, totpDernier: tranche }).where(eq(utilisateurs.id, utilisateurId));
+    });
+  }
+  /** Coupe la double vérification. Il faut redonner son mot de passe. */
+  async couperDoubleVerification(utilisateurId: string, motDePasse: string): Promise<void> {
+    await this.base.horsCompte(async (tx) => {
+      const [u] = await tx.select().from(utilisateurs).where(eq(utilisateurs.id, utilisateurId));
+      if (!u || !(await verifier(motDePasse, u.motDePasse))) throw invalide("mot-de-passe-faux", "Ce mot de passe n'est pas le bon.");
+      await tx.update(utilisateurs).set({ totpActif: false, totpSecret: null, totpDernier: null }).where(eq(utilisateurs.id, utilisateurId));
+    });
   }
 
   /** Crée un lien à usage unique et rend son adresse. Seule l'empreinte du jeton est gardée. */

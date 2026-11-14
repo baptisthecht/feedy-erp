@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Refus } from "../src/socle/erreurs.js";
 import { creerSocle, type Socle } from "../src/socle/index.js";
 import { TransportMemoire } from "../src/socle/messagerie.js";
+import { codeDe, trancheDe, verifierCode } from "../src/socle/totp.js";
 import pg from "pg";
 import { URL_ADMIN, URL_APP } from "./preparer.js";
 
@@ -117,6 +118,32 @@ describe("limite d'essais", () => {
     for (let i = 0; i < 4; i++) await refus(s.auth.connecter(r.email, "faux"));
     await s.auth.connecter(r.email, "un-mot-de-passe-long");
     for (let i = 0; i < 4; i++) await refus(s.auth.connecter(r.email, "faux"));
+    await s.auth.connecter(r.email, "un-mot-de-passe-long");
+  });
+});
+
+describe("double vérification", () => {
+  it("calcule les codes de la norme (RFC 6238)", () => {
+    // le vecteur de test de la norme : secret « 12345678901234567890 », à 59 secondes
+    expect(codeDe("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", 1)).toBe("287082");
+    expect(verifierCode("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", "287082", new Date(59_000))).toBe(1);
+    expect(verifierCode("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", "287082", new Date(120_000))).toBeNull();
+  });
+  it("une fois activée, la connexion demande le code ; un code ne sert qu'une fois ; on la coupe avec son mot de passe", async () => {
+    const r = await restaurant();
+    const { secret, adresse } = await s.auth.preparerDoubleVerification(r.utilisateurId);
+    expect(adresse).toContain(`secret=${secret}`);
+    await s.auth.connecter(r.email, "un-mot-de-passe-long"); // pas encore active : rien ne change
+    expect((await refus(s.auth.activerDoubleVerification(r.utilisateurId, "000000"))).code).toBe("code-faux");
+    const tranche = trancheDe();
+    await s.auth.activerDoubleVerification(r.utilisateurId, codeDe(secret, tranche));
+    expect((await refus(s.auth.connecter(r.email, "un-mot-de-passe-long"))).code).toBe("code-demande");
+    expect((await refus(s.auth.connecter(r.email, "un-mot-de-passe-long", codeDe(secret, tranche)))).code).toBe("code-faux"); // déjà servi à l'activation
+    const session = await s.auth.connecter(r.email, "un-mot-de-passe-long", codeDe(secret, tranche + 1));
+    expect((await s.auth.parJeton(session.jeton)).doubleVerification).toBe(true);
+    expect((await refus(s.auth.connecter(r.email, "faux", codeDe(secret, tranche + 1)))).code).toBe("non-connecte"); // le mot de passe d'abord
+    expect((await refus(s.auth.couperDoubleVerification(r.utilisateurId, "faux"))).code).toBe("mot-de-passe-faux");
+    await s.auth.couperDoubleVerification(r.utilisateurId, "un-mot-de-passe-long");
     await s.auth.connecter(r.email, "un-mot-de-passe-long");
   });
 });
