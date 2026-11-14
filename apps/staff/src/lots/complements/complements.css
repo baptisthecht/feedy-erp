@@ -1,0 +1,78 @@
+/* Feedy, app de l'équipe : les écrans de ce lot (Formules, Comptabilité, Avis, Abonnement).
+   Tout ce qui suit est un « Ajout web » : de la mise en page et quelques briques construites sur les jetons --fd-*. Le système (design/system/) n'est pas modifié. Préfixe « cp- ». */
+
+/* ---- Ajout web : petits utilitaires ---- */
+.cp-attente{ gap: .5em; }
+.cp-w40{ width: 40%; } .cp-w60{ width: 60%; } .cp-w10{ width: 10%; }
+.cp-bandeau{ margin-top: var(--fd-block-spacing); }
+.cp-tag-seul{ display: inline-flex; margin-top: 8px; }
+.cp-row{ padding-block: calc(var(--fd-row-pad) + 4px); }
+.cp-row .fd-row-main > .fd-tag, .cp-row .fd-row-main > .fd-status{ align-self: flex-start; margin-top: 4px; }
+[role="listitem"] + [role="listitem"] > .cp-row, .cp-row + .cp-row{ border-top: 1px solid var(--fd-separator); }
+.cp-fiche{ border: 0; margin: 0; padding: 0; min-width: 0; }
+.cp-grand{ min-height: calc(var(--fd-input-h) * 3.5); }
+.cp-chiffres{ display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--fd-block-spacing) calc(var(--fd-block-spacing) * 2); margin-top: calc(var(--fd-block-spacing) * 1.25); }
+.cp-chiffre{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cp-chiffre > span{ color: var(--fd-ink-soft); font-weight: 600; }
+.cp-chiffre small{ font-size: var(--fd-caption); font-weight: 500; color: var(--fd-ink-soft); }
+.cp-details{ margin-top: 8px; }
+.cp-details summary{ cursor: pointer; font-weight: 600; font-size: var(--fd-label); min-height: var(--fd-nav-h); display: flex; align-items: center; }
+.cp-details summary:focus-visible{ outline: 2px solid var(--fd-ink); outline-offset: 2px; }
+
+/* ---- Ajout web : Formules, étapes d'une formule ---- */
+.cp-etapes{ list-style: none; margin: var(--fd-block-spacing) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--fd-block-spacing); }
+.cp-etape{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); }
+.cp-etape-tete{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cp-etape-champs{ grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.cp-plat{ gap: 8px; }
+.cp-supplement{ width: 9em; flex: none; }
+.cp-ajout{ margin-top: 8px; max-width: 360px; }
+@media (max-width: 600px){ .cp-etape-champs{ grid-template-columns: minmax(0, 1fr); } .cp-supplement{ width: 7em; } }
+
+/* ---- Ajout web : commander une formule ---- */
+.cp-formules{ display: flex; flex-direction: column; gap: 8px; }
+.cp-formule{ display: flex; align-items: center; gap: 12px; cursor: pointer; min-height: var(--fd-min-touch); }
+.cp-formule.is-off{ cursor: not-allowed; opacity: .75; }
+.cp-formule-texte{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cp-etape-choix{ border: 0; margin: 0; padding: 0; min-width: 0; }
+.cp-indispo{ display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.cp-ajout-bas{ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* ---- Ajout web : Comptabilité, le choix du mois ---- */
+.cp-mois{ display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: var(--fd-block-spacing); }
+.cp-mois-nom{ margin: 0; min-width: 9em; text-align: center; text-transform: capitalize; }
+.cp-journal{ margin-top: var(--fd-block-spacing); }
+
+/* ---- Ajout web : Avis, la note, les barres de répartition (SVG fait main, valeurs écrites) et les avis ---- */
+.cp-periode{ margin-top: var(--fd-block-spacing); }
+.cp-resume{ display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--fd-block-spacing) * 1.5); margin-top: calc(var(--fd-block-spacing) * 1.5); }
+@media (min-width: 1024px){ .cp-resume{ grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); } .cp-mois-notes, .cp-sujets{ grid-column: 1 / -1; } }
+.cp-note{ display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.cp-note .fd-hero{ display: inline-flex; align-items: center; gap: 8px; }
+.cp-sur{ font-size: var(--fd-label); font-weight: 600; color: var(--fd-ink-soft); }
+.cp-ecart{ display: inline-flex; align-items: center; gap: 6px; font-size: var(--fd-label); font-weight: 600; }
+.cp-repartition{ margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.cp-ligne{ display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 3em; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.cp-ligne-nom{ font-size: var(--fd-caption); font-weight: 600; color: var(--fd-ink-soft); }
+.cp-ligne-valeur{ font-weight: 700; text-align: right; }
+.cp-trait{ display: block; width: 100%; height: 10px; border-radius: 999px; }
+.cp-trait-fond{ fill: var(--fd-neutral); }
+.cp-barre{ fill: var(--fd-ink); }
+.cp-sujets{ display: flex; flex-direction: column; gap: 6px; }
+.cp-etoiles{ display: inline-flex; align-items: center; gap: 4px; }
+.cp-avis{ display: flex; flex-direction: column; gap: 8px; margin-top: var(--fd-block-spacing); }
+.cp-avis-tete{ display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.cp-commentaire{ margin: 0; white-space: pre-line; }
+.cp-reponse{ display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding-top: 8px; border-top: 1px solid var(--fd-separator); }
+.cp-reponse p{ margin: 0; white-space: pre-line; }
+.cp-repondre{ align-self: flex-start; }
+.cp-modeles{ display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.cp-modele{ height: auto; white-space: normal; text-align: left; justify-content: flex-start; padding-block: 8px; }
+
+/* ---- Ajout web : Abonnement ---- */
+.cp-forfaits{ display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--fd-block-spacing); margin-top: var(--fd-block-spacing); }
+.cp-forfait{ display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.cp-forfait-tete{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cp-forfait .fd-btn{ margin-top: auto; }
+.cp-case{ cursor: pointer; }
+.cp-total{ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: var(--fd-block-spacing); }

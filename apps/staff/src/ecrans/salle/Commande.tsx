@@ -245,6 +245,7 @@ export function Commande() {
         <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutPrendre} onClick={() => { fermer(); setFenetre({ sorte: "couverts" }); }}><Ic i={Users} />Changer le nombre de couverts</button>
         <button type="button" className="fd-menu-item" role="menuitem" disabled={!peutPrendre} onClick={() => { fermer(); setFenetre({ sorte: "table" }); }}><Ic i={ArrowLeftRight} />Changer de table</button>
         <a className="fd-menu-item" role="menuitem" href={`/commandes/${commandeId}/tables`}><Ic i={ArrowLeftRight} />Regrouper ou séparer des tables</a>
+        <a className="fd-menu-item" role="menuitem" href={`/commandes/${commandeId}/formules`}><Ic i={ArrowLeftRight} />Ajouter ou annuler une formule</a>
         <button type="button" className="fd-menu-item is-danger" role="menuitem" disabled={annulables.length === 0} onClick={() => { fermer(); setFenetre({ sorte: "annuler" }); }}><Ic i={X} />Annuler un plat envoyé</button>
         <div className="fd-menu-sep" role="separator" />
         <Link className="fd-menu-item" role="menuitem" to={`/commandes/${commandeId}/addition`}><Ic i={Receipt} />Voir l’addition</Link>

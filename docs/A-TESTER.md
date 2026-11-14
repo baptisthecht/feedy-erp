@@ -50,6 +50,10 @@ Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert da
 | Pointage | `/pointage`, `/pointage/tablette` | Pointer avec un code ; corriger ; valider la semaine |
 | Tâches | `/taches` | Créer la liste « Ouverture » et la cocher |
 | Annonces | `/annonces` | Publier une annonce importante, la lire avec un compte de serveur |
+| Formules | `/formules`, `/commandes/<id>/formules` | Créer un menu à deux étapes ; un plat épuisé dans une étape ; le commander, l'envoyer, l'annuler |
+| Comptabilité | `/comptabilite` | Le journal d'un mois ; un export ; clôturer un mois puis « Comparer avec aujourd'hui » ; un compte de comptable |
+| Avis | `/avis` | Répondre à un avis avec un modèle ; les réglages |
+| Abonnement | `/abonnement` | Passer d'un forfait aux apps à la carte ; résilier ; récupérer ses données |
 
 ### Clients (apps/public)
 
@@ -59,6 +63,8 @@ Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert da
 | File d'attente | `/r/<jeton>/file` | S'inscrire, recharger la page, « votre table est prête » |
 | Commander en ligne | `/c/<lien>` | Retrait puis livraison ; hors zone ; minimum non atteint ; paiement refusé puis réessayé |
 | Suivre sa commande | `/suivi/<jeton>` | Les étapes sans recharger ; une commande refusée |
+| Menus | `/t/<jeton>/formule/<id>`, `/c/<lien>/formule/<id>` | Composer un menu, le retirer ; en ligne, passer de retrait à livraison |
+| Donner son avis | `/avis/<jeton>` | Un lien neuf, puis le même lien déjà utilisé |
 
 ### Partout
 
@@ -79,7 +85,6 @@ Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert da
 
 ## Ce qui n'existe pas encore
 
-- Les écrans des menus et formules, de la comptabilité, des avis et de l'abonnement (le serveur est fait et testé).
 
 - La caisse (et sa certification), les plateformes de livraison.
 - Les sous-recettes, les dates limites et les lots.
