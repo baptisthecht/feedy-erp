@@ -1,0 +1,80 @@
+/* Feedy, app de l'équipe : les écrans de l'accueil (Réservations, File d'attente, Clients).
+   Comme dans app.css, tout ce qui suit est un « Ajout web » : de la mise en page et quelques variantes, construites sur les jetons --fd-*.
+   Le système lui-même (design/system/) n'est pas modifié. Préfixe « ac- ». */
+
+/* ---- Ajout web : petits utilitaires ---- */
+.ac-serre{ gap: calc(var(--fd-block-spacing) / 2); }
+.ac-nu{ margin: 0; }
+.ac-h-champ{ height: var(--fd-input-h); }
+.ac-w40{ width: 40%; } .ac-w60{ width: 60%; }
+.ac-texte{ margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.ac-liste{ margin: calc(var(--fd-block-spacing) / 4) 0 0; padding-left: 1.2em; color: var(--fd-ink-soft); }
+.ac-liste li + li{ margin-top: 2px; }
+.ac-lien-icone, a.st-lien.ac-lien-icone{ display: inline-flex; align-items: center; gap: 5px; text-decoration: none; min-height: var(--fd-btn-small-h); }
+.ac-lien-icone:hover{ text-decoration: underline; }
+[data-density="comfort"] .ac-lien-icone{ min-height: var(--fd-min-touch); }
+.ac-refus{ align-items: flex-start; }
+.ac-refus .fd-icon{ margin-top: .1em; }
+.fd-dialog-body .fd-banner-main span{ color: var(--fd-ink-soft); }
+.ac-day-haut{ padding-top: calc(var(--fd-block-spacing) / 2); }
+
+/* ---- Ajout web : une ligne de liste avec ses actions. Le texte passe à la ligne au lieu d'être coupé,
+   et les actions passent dessous quand la place manque (téléphone). ---- */
+.ac-ligne{ flex-wrap: wrap; }
+.ac-ligne > .fd-row-main{ flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; }
+.ac-souple{ flex-wrap: wrap; white-space: normal; overflow: visible; row-gap: 3px; }
+.ac-demande{ color: var(--fd-ink); }
+.ac-actions{ flex: none; flex-wrap: nowrap; margin-left: auto; }
+.ac-signaux{ display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.ac-tag-long{ white-space: normal; text-align: left; }
+.ac-tag-table{ background: var(--fd-bg); }
+a.ac-ligne:hover .fd-row-title{ text-decoration: underline; }
+
+/* ---- Ajout web : Réservations. La barre du jour (précédent, date, suivant) et les liens de l'écran ---- */
+.ac-barre{ justify-content: space-between; margin-top: var(--fd-block-spacing); }
+.ac-jours{ flex-wrap: nowrap; }
+.ac-date{ width: auto; min-width: 0; }
+.ac-liens{ gap: var(--fd-block-spacing); }
+/* Deux champs côte à côte dans une fenêtre, qui se replient sur un écran étroit */
+.ac-duo{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--fd-block-spacing); align-items: start; }
+@media (max-width: 480px){ .ac-duo{ grid-template-columns: minmax(0, 1fr); } }
+.fd-dialog .fd-stepper{ align-self: flex-start; }
+/* Les heures à réserver : une heure complète reste lisible, avec le mot « complet » */
+.ac-heures{ gap: 6px; }
+.ac-complet:not([aria-pressed="true"]){ background: none; box-shadow: inset 0 0 0 1px var(--fd-separator); }
+.ac-complet-mot{ font-weight: 500; font-size: var(--fd-tag-text); }
+.ac-sur-fond{ background: var(--fd-bg); color: var(--fd-ink); }
+.ac-case{ min-height: var(--fd-btn-small-h); }
+[data-density="comfort"] .ac-case{ min-height: var(--fd-min-touch); }
+.ac-case.is-off{ opacity: .5; cursor: not-allowed; }
+
+/* ---- Ajout web : réglages des réservations ---- */
+.ac-reglages{ margin-top: calc(var(--fd-block-spacing) * 1.5); }
+.ac-sous{ margin-bottom: 0; }
+.ac-section{ margin-top: calc(var(--fd-block-spacing) / 2); }
+.ac-unite{ min-width: 4.5em; }
+.ac-services{ justify-content: flex-end; }
+.ac-service{ flex-wrap: nowrap; }
+.ac-heure{ width: auto; min-width: 0; }
+.ac-ajout{ margin: calc(var(--fd-block-spacing) / 2) 0; }
+.ac-canaux{ padding-block: calc(var(--fd-block-spacing) / 2); }
+
+/* ---- Ajout web : File d'attente. La place dans la file est un chiffre dans la pastille ---- */
+.ac-file{ gap: 0; }
+.ac-place{ font: 800 var(--fd-card-title)/1 var(--fd-font-title); }
+
+/* ---- Ajout web : Clients ---- */
+@media (min-width: 901px){ .ac-search{ width: 280px; } }
+.st-search.ac-search-large{ width: 100%; }
+.ac-etiquette{ flex-wrap: nowrap; margin-top: calc(var(--fd-block-spacing) / 2); }
+.ac-etiquette .fd-input{ flex: 1; min-width: 0; }
+.ac-etiquette .fd-btn{ flex: none; }
+.ac-identite{ gap: var(--fd-block-spacing); flex-wrap: nowrap; }
+.ac-avatar{ width: calc(var(--fd-badge) * 1.6); height: calc(var(--fd-badge) * 1.6); font-size: calc(var(--fd-badge) * .6); }
+.ac-coordonnee{ display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.ac-coordonnee .fd-icon{ color: var(--fd-ink-soft); }
+.ac-adresse{ font-size: var(--fd-caption); color: var(--fd-ink-soft); overflow-wrap: anywhere; }
+.ac-accord{ cursor: pointer; padding-block: 4px; }
+.ac-details{ margin-top: calc(var(--fd-block-spacing) / 2); }
+.ac-details summary{ cursor: pointer; }
+.ac-details .ac-liste{ font-size: var(--fd-caption); }

@@ -47,3 +47,60 @@ export interface Recu { paiementId: string; montant: number; pourboire: number; 
 export class Refus extends Error {
   constructor(readonly statut: number, readonly code: string, message: string, readonly detail?: Record<string, unknown>) { super(message); }
 }
+
+// ---------- Réserver, la file d'attente (apps/api/src/apps/accueil/reservations.ts, file.ts)
+
+export interface Ouverture { ouvert: boolean; raison: string | null; jusqua: string | null }
+export interface Lieu { nom: string; adresse: string | null; codePostal: string | null; ville: string | null; telephone: string | null }
+export interface RestaurantVu extends Lieu { teinte: string; langue: string; monnaie: string; ouverture?: Ouverture | null }
+/** La règle de la garantie, annoncée avant de choisir un créneau. */
+export interface RegleGarantie { sorte: "acompte" | "empreinte"; aPartirDe: number; montantParCouvert: number; montantParCouvertEcrit: string; jours: number[] | null; annulationGratuiteHeures: number }
+export interface PageAccueil {
+  restaurant: RestaurantVu; aujourdhui: string;
+  /** Vide quand l'app n'est pas activée chez ce restaurant. */
+  reservations: { groupeMax: number; horizonJours: number; garantie: RegleGarantie | null } | null;
+  fileDAttente: { groupeMax: number } | null;
+}
+export interface GarantieDemandee { sorte: "acompte" | "empreinte"; montant: number; annulationGratuiteHeures: number; politique: string }
+export interface CreneauVu { heure: string; libre: boolean }
+export interface CreneauxVus { date: string; couverts: number; duree: number; creneaux: CreneauVu[]; message: string | null; garantie: GarantieDemandee | null }
+export type EtatReservation = "confirmee" | "en-attente" | "arrivee" | "absente" | "annulee";
+export interface ReservationVue {
+  nom: string; couverts: number; date: string; heure: string; etat: EtatReservation; demandes: string | null; modifiable: boolean;
+  garantie: { sorte: "acompte" | "empreinte"; montant: number; politique: string; etat: "a-demander" | "rendue" | "gardee" | string } | null;
+  restaurant: Lieu;
+}
+export interface ReservationPrise extends ReservationVue { lien: string; confirmationEnvoyee?: boolean }
+export interface AnnulationVue { etat: "annulee"; garantie: { sorte: "acompte" | "empreinte"; montant: number; etat: "rendue" | "gardee" } | null }
+
+export interface ApercuFile { restaurant: { nom: string; teinte: string }; groupes: number; couverts: number; groupeMax: number; attenteEstimee: number | null }
+export interface PlaceVue {
+  nom: string; couverts: number; etat: "en-attente" | "prevenue" | "installee" | "annulee" | "expiree";
+  position: number; devant: number; attenteEstimee: number | null; table: string | null; expireLe: string | null; delaiMinutes: number;
+  restaurant: { nom: string; teinte: string };
+}
+
+// ---------- Commander en ligne, suivre sa commande (apps/api/src/apps/vente/en-ligne.ts, vue.ts)
+
+export type Mode = "retrait" | "livraison";
+export interface CreneauEnLigne { date: string; heure: string; complet: boolean }
+export interface ZoneVue { nom: string; codesPostaux: string[]; frais: number; minimum: number }
+export interface BoutiqueVue {
+  restaurant: RestaurantVu;
+  commande: { ouverte: boolean; raison: string | null; message: string | null; retrait: boolean; livraison: boolean; minimum: number; delaiPreparation: number; delaiLivraison: number; zones: ZoneVue[]; prestataire: string };
+  creneaux: Record<Mode, CreneauEnLigne[]>;
+  categories: { id: string; nom: string }[];
+  langues?: string[];
+  plats: PlatVu[];
+}
+/** Une ligne du panier gardé sur le téléphone : il n'y a pas de panier côté serveur. */
+export interface LignePanier { cle: string; platId: string; /** Le nom au moment de l'ajout, pour le dire si le plat quitte la carte. */ nom: string; quantite: number; options: string[]; note: string }
+export interface PaiementDemande { paiementId: string; secret: string; prestataire: string }
+export interface CommandePassee { suivi: string; numero: number; mode: Mode; prevueLe: string | null; total: number; frais: number; aPayer: number; paiement: PaiementDemande }
+export type EtapeEnLigne = "a-payer" | "expiree" | "en-attente" | "acceptee" | "en-preparation" | "prete" | "partie" | "retiree" | "refusee";
+export interface SuiviVu {
+  restaurant: Lieu & { teinte: string; langue: string; monnaie: string };
+  numero: number; mode: Mode; etape: EtapeEnLigne; etapes: EtapeEnLigne[]; prevueLe: string | null; prenom: string; adresseLivraison: string | null; raisonRefus: string | null;
+  lignes: { nom: string; quantite: number; prix: number; options: string[]; note: string | null }[];
+  total: number; frais: number; aPayer: number; paiement: "rembourse" | "paye" | "a-payer";
+}

@@ -1,0 +1,48 @@
+/* Fiches techniques, Stocks, Achats : ce que le système de design et app.css ne fournissent pas encore.
+   Tout ce qui suit est un « Ajout web », construit sur les jetons --fd-*. Préfixe « sk- ». */
+
+/* ---- Ajout web : une quantité à saisir : le nombre, puis sa mesure (g ou kg, ml, cl ou l) ---- */
+.sk-quantite{ display: flex; align-items: center; gap: 6px; }
+.sk-quantite > input.fd-input{ flex: 1; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.sk-quantite > select.fd-input{ flex: none; width: auto; }
+.sk-mesure{ flex: none; font-size: var(--fd-label); font-weight: 600; color: var(--fd-ink-soft); }
+
+/* ---- Ajout web : deux champs côte à côte dans une fenêtre, qui se replient sur un écran étroit ---- */
+.sk-duo{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+@media (max-width: 600px){ .sk-duo{ grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Ajout web : une ligne de liste qui porte un champ à droite (quantité d'une recette, comptage, commande).
+   Le champ passe sous le nom quand la place manque. ---- */
+.sk-ligne{ flex-wrap: wrap; }
+.sk-ligne .fd-row-main{ flex: 1 1 200px; }
+.sk-ligne-champ{ flex: 0 1 200px; min-width: 0; }
+.sk-ligne-nombre{ flex: 0 0 96px; min-width: 0; }
+.sk-ligne-prix{ flex: 0 0 140px; min-width: 0; }
+.sk-ligne-nombre .fd-input, .sk-ligne-prix .fd-input{ text-align: right; font-variant-numeric: tabular-nums; }
+/* Le libellé d'un champ de ligne est déjà dit par la ligne : il reste lu par les lecteurs d'écran */
+.sk-champ-nu > label{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sk-montant{ flex: 0 0 84px; }
+.sk-quantite-lue{ font: 800 var(--fd-amount)/1.1 var(--fd-font-title); }
+.sk-droite{ text-align: right; }
+
+/* ---- Ajout web : un chiffre clé dans la page (valeur du stock, avancement de l'inventaire) ---- */
+.sk-total, .sk-avance{ margin-bottom: 0; }
+.sk-total .fd-caption, .sk-avance .fd-caption{ display: block; }
+.sk-etroit{ max-width: 420px; }
+.sk-filtres{ max-width: var(--fd-readable-width); }
+.sk-table td.is-wrap{ min-width: 220px; }
+
+/* ---- Ajout web : l'inventaire, au doigt : de l'air entre les lignes, des champs larges ---- */
+.sk-inventaire{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); max-width: var(--fd-readable-width); font-size: var(--fd-body); }
+.sk-inventaire .sk-ligne-champ{ flex-basis: 220px; }
+
+/* ---- Ajout web : les étapes d'une recette : le numéro, le texte, le bouton pour la retirer ---- */
+.sk-etapes{ list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sk-etapes > li{ display: flex; align-items: flex-start; gap: 10px; }
+.sk-etapes > li > .fd-field{ flex: 1; }
+.sk-etapes .fd-badge{ font: 700 var(--fd-label)/1 var(--fd-font); color: var(--fd-ink-soft); margin-top: 4px; }
+
+/* ---- Ajout web : le texte d'une commande à envoyer au fournisseur, tel qu'il sera collé ---- */
+.sk-objet{ margin: 0 0 8px; }
+.sk-texte{ margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sk-liste{ margin: 4px 0; padding-left: 18px; color: var(--fd-ink-soft); }

@@ -1,0 +1,97 @@
+/* Feedy, app de l'équipe : le lot « vente hors de la table » (Commandes en ligne, Écran du passe, Commandes prêtes, tables regroupées).
+   Tout ce qui suit est un « Ajout web » : de la mise en page et quelques variantes, construites sur les jetons --fd-*.
+   Le système (design/system/) et les fichiers communs ne sont pas modifiés. Préfixe « vt- ». */
+
+/* ---- Ajout web : une commande en ligne. Un bloc par commande, en grille : le numéro, où et quand, le client, les plats, puis ses gestes ---- */
+.vt-grille{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--fd-block-spacing); align-items: start; }
+.vt-attente{ height: 260px; border-radius: var(--fd-r-card); }
+.vt-commande{ display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.vt-commande-tete{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vt-numero{ font-size: var(--fd-amount); }
+.vt-commande-quand{ row-gap: 4px; }
+.vt-client{ display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.vt-ligne-icone{ display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.vt-ligne-icone .fd-icon{ color: var(--fd-ink-soft); }
+[data-density="comfort"] a.vt-ligne-icone{ min-height: var(--fd-min-touch); }
+.vt-allergie{ margin: 0; font-size: var(--fd-body); }
+.vt-plats{ list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--fd-separator); }
+.vt-plats li{ display: flex; gap: 8px; padding: 3px 0; font-weight: 600; }
+.vt-plats li > b{ flex: none; min-width: 18px; }
+.vt-plats small{ display: block; font-size: var(--fd-caption); font-weight: 500; color: var(--fd-ink-soft); }
+.vt-total{ padding-top: 8px; border-top: 1px solid var(--fd-separator); }
+.vt-total b{ color: var(--fd-ink); }
+.vt-suite{ margin: 0; }
+.vt-actions{ display: flex; gap: 8px; }
+.vt-actions > .fd-btn{ flex: 1; }
+/* Sur un bloc, le bouton secondaire au survol prend le fond de la feuille, pour rester visible */
+@media (hover: hover){ .vt-commande .fd-btn--secondary:hover{ background: var(--fd-bg); } }
+.vt-compte{ margin-left: 2px; }
+/* La pause se voit : le bandeau garde son bouton sur la même ligne, et passe dessous quand la place manque */
+.vt-pause{ flex-wrap: wrap; }
+.vt-pause .fd-banner-main{ flex-basis: 260px; }
+.vt-page{ margin-top: calc(var(--fd-block-spacing) * 2.5); padding-top: calc(var(--fd-block-spacing) * 1.5); border-top: 1px solid var(--fd-separator); }
+
+/* ---- Ajout web : une adresse à recopier (la page de commande, l'écran de la salle) ---- */
+.vt-adresse{ display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; min-width: 0; }
+.vt-adresse-texte{ max-width: 100%; padding: 8px var(--fd-input-pad); border-radius: var(--fd-r-row); background: var(--fd-card); font-weight: 600; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.fd-card .vt-adresse-texte{ background: var(--fd-bg); }
+a.fd-btn--small{ text-decoration: none; }
+
+/* ---- Ajout web : réglages de la commande en ligne ---- */
+.vt-zone .fd-row-title{ font-weight: 600; }
+.vt-ajout{ margin-top: 10px; }
+p.vt-ajout{ margin-bottom: 0; }
+/* Deux champs côte à côte dans une fenêtre, même sur téléphone (deux heures, deux montants) */
+.fd-form.vt-duo{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---- Ajout web : Écran du passe. Reprend l'écran cuisine (st-kds, fd-bon) ; s'y ajoute l'état du départ, lisible de loin ---- */
+.vt-passe-etat{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; font: 800 var(--fd-amount)/1.15 var(--fd-font-title); }
+.vt-passe-etat .fd-icon{ width: 1em; height: 1em; stroke-width: 2.6; }
+.vt-passe-etat .fd-tag{ margin-left: auto; font-size: var(--fd-label); }
+.vt-passe-etat .fd-tag .fd-icon{ width: 12px; height: 12px; }
+.vt-passe-etat--pret{ background: var(--fd-positive-bg); color: var(--fd-positive); }
+.vt-passe-etat--manque{ color: var(--fd-warning); padding-bottom: 0; }
+.vt-passe-section{ margin-top: 0; }
+.st-kds .fd-bon-lines li.vt-passe-ligne{ align-items: center; gap: 10px; min-height: var(--fd-min-touch); padding: 6px 0; }
+.vt-passe-ligne > span:not(.fd-tag){ flex: 1; min-width: 0; }
+.vt-passe-ligne .fd-tag{ flex: none; font-size: var(--fd-label); }
+/* Ce qui est prêt s'efface un peu : l'œil va d'abord à ce qui manque */
+.vt-passe-ligne:not(.vt-passe-ligne--manque) > b, .vt-passe-ligne:not(.vt-passe-ligne--manque) > span:not(.fd-tag){ color: var(--fd-ink-soft); }
+
+/* ---- Ajout web : tables regroupées ---- */
+.vt-tables{ margin-top: 0; }
+.vt-choix{ max-height: 40vh; overflow-y: auto; }
+.vt-choix-ligne{ gap: 10px; padding: 4px 0; }
+.vt-choix-ligne + .vt-choix-ligne{ border-top: 1px solid var(--fd-separator); }
+.vt-choix-detail{ display: block; }
+
+/* ---- Ajout web : l'affichage mural « commande prête ». Une télévision en salle, lue à plusieurs mètres : les tailles suivent la largeur
+   de l'écran (aucun jeton n'est assez grand), bornées par le plus grand titre du système en bas. La teinte est celle du restaurant. ---- */
+.vt-mur{
+  --vt-mur-numero: clamp(var(--fd-hero), 8.5vw, 11rem);
+  --vt-mur-titre: clamp(var(--fd-section-title), 3.4vw, 4.5rem);
+  --vt-mur-marge: clamp(var(--fd-screen-padding), 2.4vw, 3rem);
+  display: flex; flex-direction: column; min-height: 100%; background: var(--fd-tint); color: var(--fd-tint-ink);
+}
+.vt-mur[data-afficher="prenom"]{ --vt-mur-numero: clamp(var(--fd-hero), 5.5vw, 7rem); }
+.vt-mur-tete{ display: flex; align-items: center; justify-content: space-between; gap: var(--vt-mur-marge); flex-wrap: wrap; padding: calc(var(--vt-mur-marge) * .7) var(--vt-mur-marge); }
+.vt-mur-nom{ margin: 0; font: 800 var(--vt-mur-titre)/1.1 var(--fd-font-title); }
+.vt-mur-fin{ display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.vt-mur-heure{ font: 800 var(--vt-mur-titre)/1.1 var(--fd-font-title); font-variant-numeric: tabular-nums; }
+.vt-mur-colonnes{ flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--vt-mur-marge) * .6); padding: 0 calc(var(--vt-mur-marge) * .6); min-height: 0; }
+.vt-mur-colonne{ display: flex; flex-direction: column; gap: calc(var(--vt-mur-marge) * .6); min-width: 0; padding: var(--vt-mur-marge); border-radius: var(--fd-r-sheet); background: var(--fd-bg); color: var(--fd-ink); }
+.vt-mur-titre{ display: flex; align-items: center; gap: .4em; margin: 0; font: 800 var(--vt-mur-titre)/1.1 var(--fd-font-title); color: var(--fd-ink-soft); }
+.vt-mur-titre .fd-icon{ width: .9em; height: .9em; stroke-width: 2.4; }
+.vt-mur-liste{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: calc(var(--vt-mur-marge) * .5); }
+.vt-mur-liste li{ min-width: 0; padding: .12em .38em; border-radius: var(--fd-r-card); background: var(--fd-card); font: 800 var(--vt-mur-numero)/1.1 var(--fd-font-title); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* Prêtes : le mot, l'icône et le vert du statut. Les numéros restent à l'encre, pour le contraste. */
+.vt-mur-colonne--pretes{ background: var(--fd-positive-bg); }
+.vt-mur-colonne--pretes .vt-mur-titre{ color: var(--fd-positive); }
+.vt-mur-colonne--pretes .vt-mur-liste li{ background: var(--fd-bg); }
+.vt-mur-vide{ margin: 0; font-size: var(--fd-section-title); color: var(--fd-ink-soft); }
+.vt-mur-pied{ padding: calc(var(--vt-mur-marge) * .5) 0; color: var(--fd-tint-ink); }
+.vt-mur-attente{ border-radius: var(--fd-r-sheet); min-height: 50vh; }
+.vt-mur-attente-nom{ width: 30%; height: var(--vt-mur-titre); }
+.vt-mur-refus{ flex: 1; justify-content: center; margin: var(--vt-mur-marge); border-radius: var(--fd-r-sheet); background: var(--fd-bg); color: var(--fd-ink); }
+.vt-mur-refus p{ max-width: 46ch; }
+@media (max-width: 700px){ .vt-mur-colonnes{ grid-template-columns: minmax(0, 1fr); padding-bottom: 0; } }

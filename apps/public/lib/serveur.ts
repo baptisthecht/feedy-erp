@@ -28,3 +28,25 @@ export const premierAffichage = cache(async (jeton: string, langue?: string): Pr
     return { sorte: "panne" };
   }
 });
+
+// ---------- Réserver, la file d'attente, commander en ligne, suivre sa commande
+
+export type Lu<T> =
+  | { sorte: "ok"; donnees: T }
+  | { sorte: "inconnu"; message?: string }
+  /** L'API a refusé, et dit pourquoi : « app-coupee » quand le restaurant n'a pas activé cette page. */
+  | { sorte: "refus"; code: string; message: string }
+  | { sorte: "panne" };
+
+/** Une lecture publique pour le premier affichage. Une seule par requête et par adresse, même si le titre de la page la demande aussi. */
+export const lirePublic = cache(async (chemin: string): Promise<Lu<unknown>> => {
+  try {
+    const r = await lire<{ code?: string; message?: string }>(chemin);
+    if (r.statut === 200) return { sorte: "ok", donnees: r.corps };
+    if (r.statut === 404) return { sorte: "inconnu", message: r.corps?.code && r.corps.code !== "introuvable" ? r.corps.message : undefined };
+    return r.corps?.message ? { sorte: "refus", code: r.corps.code ?? "refus", message: r.corps.message } : { sorte: "panne" };
+  } catch {
+    return { sorte: "panne" };
+  }
+});
+export const lu = <T,>(chemin: string) => lirePublic(chemin) as Promise<Lu<T>>;

@@ -1,0 +1,21 @@
+/* Annonces : ce que le système de design ne fournit pas. Tout est un « Ajout web », construit sur les jetons --fd-*. Préfixe « eq- ». */
+
+/* ---- Ajout web : une annonce à lire : ses étiquettes, son titre, son texte, puis « J'ai lu » ---- */
+.eq-annonces{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); margin-top: var(--fd-block-spacing); }
+.eq-annonce{ display: flex; flex-direction: column; gap: 8px; padding: var(--fd-card-padding); border-radius: var(--fd-r-card); background: var(--fd-card); }
+/* Importante et pas encore lue : le fond d'attention, avec l'étiquette et l'icône (jamais la couleur seule) */
+.eq-annonce.is-importante{ background: var(--fd-warning-bg); }
+.eq-annonce.is-importante .fd-tag--warning{ background: var(--fd-bg); }
+.eq-annonce .fd-btn{ align-self: flex-start; }
+.eq-annonce-pied{ color: var(--fd-ink-soft); font-size: var(--fd-caption); }
+/* Les annonces déjà lues, repliées : un vrai <details> */
+.eq-lues{ margin-top: calc(var(--fd-block-spacing) * 1.5); }
+.eq-lues > summary{ display: inline-flex; align-items: center; min-height: var(--fd-min-touch); font-weight: 600; cursor: pointer; }
+.eq-lues .eq-annonces{ margin-top: 4px; }
+
+/* ---- Ajout web : qui a lu, qui non ---- */
+.eq-lecteurs{ list-style: none; margin: 0; padding: 0; }
+.eq-lecteurs li{ display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.eq-lecteurs li + li{ border-top: 1px solid var(--fd-separator); }
+.eq-lecteurs span{ color: var(--fd-ink-soft); font-variant-numeric: tabular-nums; }
+.eq-sous-titre{ margin: 8px 0 0; font-size: var(--fd-label); font-weight: 700; }

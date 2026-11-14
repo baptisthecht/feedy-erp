@@ -1,0 +1,33 @@
+/* Tâches et consignes, Annonces : ce que le système de design ne fournit pas. Tout est un « Ajout web », construit sur les jetons --fd-*. Préfixe « eq- ». */
+
+/* ---- Ajout web : une colonne de lecture. Sur PC, une liste à cocher ne s'étire pas sur toute la feuille ---- */
+.eq-colonne{ max-width: var(--fd-readable-width); }
+
+/* ---- Ajout web : une liste à cocher : sa pastille, son nom et son avancement, puis ses tâches ---- */
+.eq-liste{ margin-top: calc(var(--fd-block-spacing) * 1.5); }
+.eq-liste-tete{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 4px; }
+.eq-liste-tete .fd-row-main{ flex: 1 1 140px; }
+/* Une tâche : la case et son texte forment un seul libellé, qui se touche en entier (44 px au doigt) */
+.eq-tache{ flex-wrap: wrap; }
+.eq-tache-case{ flex: 1 1 200px; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+[data-density="comfort"] .eq-tache-case{ min-height: var(--fd-min-touch); }
+.eq-tache-case .fd-tick{ margin: 0; }
+.eq-tache-case .fd-tick:disabled{ cursor: progress; }
+.eq-tache.is-faite .fd-row-title{ color: var(--fd-ink-soft); font-weight: 500; text-decoration: line-through; }
+.fd-tag.eq-souple{ white-space: normal; }
+
+/* ---- Ajout web : un message du cahier de transmission ---- */
+.eq-message{ display: flex; flex-direction: column; gap: 6px; padding: var(--fd-card-padding); border-radius: var(--fd-r-row); background: var(--fd-card); }
+.eq-message-lu{ align-self: flex-start; }
+/* « À lire avant de commencer » : les messages sont posés sur le bandeau d'attention, en blanc */
+.eq-alire .fd-banner-main{ display: flex; flex-direction: column; gap: 8px; }
+.eq-alire .eq-message{ background: var(--fd-bg); }
+.eq-alire .eq-message span, .eq-alire .eq-message p{ color: var(--fd-ink); }
+.eq-alire .eq-message .fd-caption{ color: var(--fd-ink-soft); }
+.eq-alire .eq-message .fd-tag--warning{ color: var(--fd-warning); }
+.fd-btn.eq-alire-tout{ align-self: flex-start; }
+.eq-cahier-service{ flex: 0 1 180px; }
+
+/* ---- Ajout web : les tâches d'un modèle de liste, à lire avant de le reprendre ---- */
+.eq-modele{ margin: 8px 0 0; padding-left: 1.2em; }
+.eq-modele li{ padding: 2px 0; }

@@ -12,12 +12,12 @@ import { useTable } from "./Table";
 
 const ORDRE = Object.keys(ALLERGENES) as Allergene[];
 /** Ce que le groupe demande, en quelques mots. */
-function mention(g: GroupeVu): string {
+export function mention(g: GroupeVu): string {
   if (g.choixMin >= 1 && g.choixMax === 1) return "Un choix";
   if (g.choixMin >= 1) return g.choixMin === g.choixMax ? `${g.choixMin} choix` : `De ${g.choixMin} à ${g.choixMax} choix`;
   return g.choixMax > 1 && g.choixMax < g.options.length ? `Facultatif, ${g.choixMax} au plus` : "Facultatif";
 }
-const manque = (g: GroupeVu) => (g.choixMin === 1 ? "Choisissez-en un" : `Choisissez-en ${g.choixMin}`);
+export const manque = (g: GroupeVu) => (g.choixMin === 1 ? "Choisissez-en un" : `Choisissez-en ${g.choixMin}`);
 
 export function FichePlat({ id }: { id: string }) {
   const { carte, base, prix, ajouter } = useTable();

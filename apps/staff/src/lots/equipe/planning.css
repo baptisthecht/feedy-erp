@@ -1,0 +1,46 @@
+/* Planning : ce que le système de design ne fournit pas. Tout ce qui suit est un « Ajout web », construit sur les jetons --fd-* (préfixe « eq- »). */
+
+/* ---- Ajout web : la grille de la semaine (écran large). Une colonne pour la personne ou le poste, sept pour les jours.
+   Sobre : aucun trait vertical, un séparateur fin entre les lignes, les créneaux sur fond de bloc. ---- */
+.eq-grille{ margin-top: var(--fd-block-spacing); font-variant-numeric: tabular-nums; }
+.eq-grille-ligne{ display: grid; grid-template-columns: minmax(130px, 190px) repeat(7, minmax(0, 1fr)); gap: 0 6px; }
+.eq-grille-ligne + .eq-grille-ligne{ border-top: 1px solid var(--fd-separator); }
+.eq-grille-tete{ padding: 0 2px 6px; font-size: var(--fd-caption); font-weight: 700; color: var(--fd-ink-soft); white-space: nowrap; }
+/* Aujourd'hui : l'encre et un trait, et le mot pour les lecteurs d'écran */
+.eq-grille-tete.is-jour{ color: var(--fd-ink); box-shadow: inset 0 -2px 0 var(--fd-ink); }
+.eq-grille-nom{ display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 0; }
+.eq-grille-qui{ display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.eq-grille-qui b{ font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eq-case{ display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: var(--fd-row-h); padding: 6px 0; }
+
+/* ---- Ajout web : un créneau dans la grille. Un vrai bouton : ses heures, puis le poste ou la personne.
+   Un brouillon se lit au mot « Brouillon » et à son icône ; le contour en pointillé ne fait qu'aider. ---- */
+.eq-creneau{ display: flex; flex-direction: column; gap: 1px; width: 100%; min-width: 0; padding: 5px 7px; border: 1.200px solid transparent; border-radius: var(--fd-btn-small-r);
+  background: var(--fd-card); color: var(--fd-ink); font: 500 var(--fd-caption)/1.25 var(--fd-font); text-align: left; cursor: pointer; }
+.eq-creneau:hover{ background: var(--fd-neutral); }
+.eq-creneau b{ display: flex; align-items: center; justify-content: space-between; gap: 4px; font-weight: 700; white-space: nowrap; }
+.eq-creneau > span{ color: var(--fd-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eq-creneau.is-brouillon{ background: transparent; border-style: dashed; border-color: var(--fd-ink-soft); }
+.eq-creneau.is-brouillon:hover{ background: var(--fd-card); }
+.eq-creneau .eq-creneau-etat{ display: inline-flex; align-items: center; gap: 3px; font-size: var(--fd-tag-text); font-weight: 700; color: var(--fd-ink); }
+.eq-creneau-alerte{ display: inline-flex; color: var(--fd-warning); }
+/* Ajouter un créneau dans une case : discret tant qu'on n'y passe pas, toujours atteignable au clavier */
+.eq-ajout{ display: grid; place-items: center; width: 100%; min-height: 22px; padding: 0; border: 0; border-radius: var(--fd-btn-small-r); background: none; color: var(--fd-ink-soft); cursor: pointer; opacity: .3; }
+.eq-ajout:hover, .eq-ajout:focus-visible, .eq-grille-ligne:hover .eq-ajout{ opacity: 1; }
+.eq-ajout:hover, .eq-ajout:focus-visible{ background: var(--fd-card); color: var(--fd-ink); }
+.eq-ajout .fd-icon{ width: 14px; height: 14px; }
+
+/* ---- Ajout web : la semaine en liste, jour par jour (téléphone et tablette) ---- */
+.eq-ajout-jour{ margin: 6px 0 4px; }
+
+/* ---- Ajout web : le détail des alertes, dans leur bandeau ---- */
+.eq-alertes{ margin: 8px 0; padding-left: 18px; }
+.eq-alertes li + li{ margin-top: 3px; }
+
+/* ---- Ajout web : le coût de la semaine ---- */
+.eq-cout{ display: flex; flex-direction: column; gap: 12px; }
+.eq-cout-attente{ height: calc(var(--fd-row-h) * 2); margin-top: var(--fd-block-spacing); }
+.eq-cout-form{ display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.eq-cout-form .fd-field{ flex: 1 1 220px; max-width: 320px; }
+.eq-cout-form .fd-input{ background-color: var(--fd-bg); }
+[data-theme="dark"] .eq-cout-form .fd-input{ background-color: var(--fd-neutral); }

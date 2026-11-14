@@ -1,0 +1,74 @@
+/* Pointage : ce que le système de design ne fournit pas. Tout ce qui suit est un « Ajout web », construit sur les jetons --fd-*.
+   Préfixes « eq-kiosque » (l'écran de la tablette) et « eq-pt- » (l'écran Pointage). */
+
+/* ---- Ajout web : l'écran de pointage de la tablette. La teinte en haut porte l'heure, la feuille porte le pavé.
+   Tout est gros : on le lit debout, à un pas de la tablette, et on le touche du doigt. ---- */
+.eq-kiosque{ min-height: 100%; display: flex; flex-direction: column; }
+.eq-kiosque-haut{ display: flex; align-items: flex-end; justify-content: space-between; gap: var(--fd-block-spacing); flex-wrap: wrap; padding-top: calc(var(--fd-screen-padding) + env(safe-area-inset-top, 0px)); }
+.eq-kiosque-jour{ color: inherit; }
+.eq-kiosque-feuille{ flex: 1; display: flex; flex-direction: column; align-items: center; padding-bottom: calc(var(--fd-screen-padding) + env(safe-area-inset-bottom, 0px)); }
+.eq-kiosque-feuille > *{ width: 100%; max-width: 460px; }
+.eq-kiosque-saisie{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); }
+.eq-kiosque-titre{ text-align: center; margin: 8px 0 0; }
+/* Les points du code : pleins pour les chiffres saisis, plus pâles pour les deux derniers, qui sont facultatifs */
+.eq-kiosque-points{ display: flex; justify-content: center; gap: 12px; }
+.eq-kiosque-points span{ width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fd-ink); }
+.eq-kiosque-points span.is-option{ box-shadow: inset 0 0 0 2px var(--fd-neutral); }
+.eq-kiosque-points span.is-plein{ background: var(--fd-ink); box-shadow: none; }
+.eq-kiosque-pave{ gap: 8px; }
+.eq-kiosque-pave button{ min-height: 64px; }
+.eq-kiosque-pave button:disabled{ opacity: .35; cursor: not-allowed; }
+.eq-kiosque-actions{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.eq-kiosque-actions .fd-btn{ min-height: 64px; font-size: var(--fd-card-title); }
+.eq-kiosque-aide{ margin: 0; text-align: center; }
+.eq-kiosque-pied{ margin: auto 0 0; padding-top: calc(var(--fd-block-spacing) * 1.5); text-align: center; }
+/* La réponse du serveur, en grand */
+.eq-kiosque-reponse{ flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--fd-block-spacing); padding: calc(var(--fd-block-spacing) * 2) 0; text-align: center; }
+.eq-kiosque-signe{ display: grid; place-items: center; width: 84px; height: 84px; border-radius: 33%; font-size: 44px; }
+.eq-kiosque-signe.is-ok{ background: var(--fd-positive-bg); color: var(--fd-positive); }
+.eq-kiosque-signe.is-refus{ background: var(--fd-warning-bg); color: var(--fd-warning); }
+.eq-kiosque-message{ line-height: 1.2; overflow-wrap: anywhere; }
+@media (min-width: 700px) and (min-height: 700px){
+  .eq-kiosque-feuille > *{ max-width: 520px; }
+  .eq-kiosque-pave button{ min-height: 76px; font-size: var(--fd-balance); }
+  .eq-kiosque-actions{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .eq-kiosque-actions .fd-btn{ flex-direction: column; min-height: 88px; padding-inline: 6px; }
+  .eq-kiosque-message{ font-size: var(--fd-hero); }
+}
+
+/* ---- Ajout web : pointer pour soi ---- */
+.eq-pt-moi{ display: flex; align-items: center; gap: 12px; }
+.eq-pt-moi-texte{ display: flex; flex-direction: column; min-width: 0; }
+.eq-pt-actions{ display: flex; gap: 8px; flex-wrap: wrap; }
+.eq-pt-actions .fd-btn{ flex: 1 1 200px; }
+.eq-pt-mention{ margin: calc(var(--fd-block-spacing) * 2) 0 0; max-width: var(--fd-readable-width); }
+
+/* ---- Ajout web : pointer l'arrivée de quelqu'un : la liste et son bouton sur une ligne, l'un sous l'autre sur téléphone ---- */
+.eq-pt-pour{ display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.eq-pt-pour .fd-field{ flex: 1 1 220px; }
+.eq-pt-pour .fd-input{ background-color: var(--fd-bg); }
+.eq-pt-pour .fd-btn{ flex: 0 1 auto; }
+@media (max-width: 600px){ .eq-pt-pour .fd-btn{ flex: 1 1 100%; } }
+
+/* ---- Ajout web : les demandes de correction dans leur bandeau ---- */
+.eq-pt-demande{ display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; padding-top: 10px; }
+.eq-pt-demande + .eq-pt-demande{ margin-top: 10px; border-top: 1px solid color-mix(in srgb, var(--fd-warning) 25%, transparent); }
+.eq-pt-demande .eq-texte{ flex: 1 1 260px; color: var(--fd-ink); }
+
+/* ---- Ajout web : la feuille d'heures d'une personne, une ligne qui se déplie (élément natif <details>) ---- */
+.eq-pt-feuille{ border-top: 1px solid var(--fd-separator); }
+.eq-pt-feuille:first-child{ border-top: 0; }
+.eq-pt-feuille > summary{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: var(--fd-row-h); padding: var(--fd-row-pad) 0; cursor: pointer; list-style: none; }
+.eq-pt-feuille > summary::-webkit-details-marker{ display: none; }
+/* Le chevron dit que la ligne s'ouvre ; il tourne quand elle est ouverte */
+.eq-pt-feuille > summary::after{ content: ""; flex: none; width: 8px; height: 8px; margin: 0 6px; border-right: 2px solid var(--fd-ink-soft); border-bottom: 2px solid var(--fd-ink-soft); transform: rotate(45deg); transition: transform var(--fd-fast) var(--fd-ease); }
+.eq-pt-feuille[open] > summary::after{ transform: rotate(-135deg); }
+.eq-pt-feuille > summary .fd-row-main{ flex: 1 1 180px; }
+.eq-pt-etats{ margin-top: 0; justify-content: flex-end; }
+.eq-pt-feuille-corps{ margin: 0 0 12px; padding: 0 var(--fd-card-padding); border-radius: var(--fd-r-card); background: var(--fd-card); }
+.eq-pt-feuille-corps .fd-row + .fd-row{ border-top-color: var(--fd-neutral); }
+@media (prefers-reduced-motion: reduce){ .eq-pt-feuille > summary::after{ transition: none; } }
+
+/* ---- Ajout web : l'historique d'un pointage, dans sa fenêtre ---- */
+.eq-pt-historique{ margin-top: 6px; }
+.eq-pt-historique .fd-step-main small{ color: var(--fd-ink-soft); }

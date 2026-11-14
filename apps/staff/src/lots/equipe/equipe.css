@@ -1,0 +1,47 @@
+/* Famille Équipe (Équipe, Planning, Pointage, Tâches et consignes, Annonces) : ce que le système de design ne fournit pas.
+   Tout ce qui suit est un « Ajout web » : de la mise en page et quelques variantes, construites sur les jetons --fd-*.
+   Préfixe « eq- ». Chaque écran a aussi sa feuille (planning.css, pointage.css, taches.css). */
+
+/* ---- Ajout web : petites aides partagées ---- */
+.eq-serre{ gap: .5em; }
+.eq-w40{ width: 40%; } .eq-w60{ width: 60%; }
+.eq-fin{ margin-left: auto; }
+.eq-souple{ white-space: normal; }
+.eq-titre-section{ margin-top: calc(var(--fd-block-spacing) * 1.5); }
+.eq-tags{ display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.eq-texte{ margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+/* Bouton d'un geste sur lequel on ne revient pas : la couleur d'alerte, et toujours un verbe qui dit ce qu'il fait */
+.fd-btn.eq-btn-danger{ background: var(--fd-alert); color: var(--fd-bg); }
+/* Une ligne dont le texte passe à la ligne et dont les actions passent dessous quand la place manque */
+.eq-row{ flex-wrap: wrap; }
+.eq-row .fd-row-main{ flex: 1 1 200px; }
+.eq-row .fd-row-title, .eq-row .fd-row-sub{ white-space: normal; flex-wrap: wrap; }
+.eq-row-actions{ display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+a.fd-row:hover .fd-row-title{ text-decoration: underline; }
+
+/* ---- Ajout web : la semaine (précédente, son nom, suivante) ---- */
+.eq-semaine{ margin-top: var(--fd-block-spacing); }
+.eq-semaine-nom{ font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px){ .eq-semaine-nom{ flex: 1; text-align: center; } }
+
+/* ---- Ajout web : une paire libellé et valeur, pour lire une fiche ---- */
+.eq-infos{ display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 20px; margin: 0; }
+.eq-infos div{ min-width: 0; }
+.eq-infos dt{ font-size: var(--fd-caption); color: var(--fd-ink-soft); }
+.eq-infos dd{ margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---- Ajout web : chiffres clés dans la page (le fd-kpi du système est fait pour la teinte) ---- */
+.eq-kpis{ display: flex; gap: 28px; flex-wrap: wrap; }
+
+/* ---- Ajout web : deux champs d'heure ou de date côte à côte, même sur téléphone ---- */
+.eq-duo{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* ---- Ajout web : écran Équipe ---- */
+.eq-bloc{ display: block; }
+.eq-periode{ display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
+.eq-liste{ margin: 6px 0; padding-left: 18px; color: var(--fd-ink-soft); }
+.eq-liste li + li{ margin-top: 4px; }
+/* Un document attendu : toute la ligne se touche, la case est une vraie case à cocher */
+label.eq-doc{ cursor: pointer; }
+label.eq-doc .fd-tick{ margin: 0; }
+.fd-option .fd-radio:disabled{ opacity: .35; cursor: not-allowed; }

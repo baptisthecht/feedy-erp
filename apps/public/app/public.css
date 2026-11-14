@@ -141,3 +141,43 @@ a.fd-cartbar, a.fd-add, a.fd-btn{ text-decoration: none; }
 
 /* ---- Le reçu par e-mail (maquette 7) ---- */
 .pc-recu{ display: flex; flex-direction: column; gap: 10px; }
+
+/* ==== Réserver, la file d'attente, commander en ligne, suivre sa commande. Ajout web : il n'y a pas de maquette pour ces pages,
+   elles reprennent les dispositions des écrans de la table (maquettes 1 à 7). ==== */
+.pc-coupe{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-mention{ margin-top: 4px; }
+.pc-mention .fd-icon{ width: 15px; height: 15px; }
+.pc-form{ display: flex; flex-direction: column; gap: 14px; }
+.pc-bloc{ display: flex; flex-direction: column; gap: 10px; }
+/* Ajout web : le compteur dans un formulaire, avec des touches à la taille du doigt (celui du système fait 34 px) */
+.pc-compteur button{ width: var(--fd-min-touch); height: var(--fd-min-touch); }
+.pc-compteur output{ min-width: var(--fd-min-touch); font-size: var(--fd-body); }
+/* Ajout web : une date dans une rangée qui défile. Le jour en court, le numéro en gras ; le nom complet est lu par les lecteurs d'écran. */
+.pc-jours{ margin-top: 0; }
+.pc-jour{ flex: none; flex-direction: column; justify-content: center; gap: 3px; min-width: 56px; min-height: 56px; border-radius: var(--fd-r-row); padding: 0 8px; }
+.pc-jour b{ font-size: var(--fd-body); }
+.pc-jour span{ font-size: var(--fd-tag-text); font-weight: 500; }
+/* Ajout web : les heures d'un jour, en grille. Une heure complète garde sa place, avec le mot. */
+.pc-heures{ display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.pc-heure{ flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; border-radius: var(--fd-r-row); padding: 0 6px; font-variant-numeric: tabular-nums; }
+.pc-heure small{ font-size: var(--fd-tag-text); font-weight: 500; }
+.pc-heure.is-full b{ font-weight: 600; text-decoration: line-through; }
+.pc-sq-heure{ height: 48px; border-radius: var(--fd-r-row); }
+.pc-lien{ font-size: var(--fd-label); text-overflow: ellipsis; }
+/* Une case à cocher avec son explication : le texte passe à la ligne, la case reste en haut */
+.pc-accord{ align-items: flex-start; padding: 10px 0; }
+.pc-accord .fd-option-name small{ margin-top: 2px; }
+.pc-accord .fd-tick{ margin-top: 2px; }
+/* Une ligne d'information : une pastille, un titre et un détail qui peut passer à la ligne */
+.pc-info .fd-row-title, .pc-info .fd-row-sub{ white-space: normal; }
+.pc-info{ align-items: flex-start; }
+.pc-info a{ color: inherit; }
+/* Le résumé d'un choix, avec son bouton « Modifier » */
+.pc-resume{ display: flex; align-items: center; gap: 12px; }
+.pc-resume .fd-banner-main{ flex: 1; min-width: 0; }
+/* La file d'attente : le grand chiffre de la place */
+.pc-place{ display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 4px; text-align: center; }
+.pc-place .fd-hero{ font-size: calc(var(--fd-hero) * 1.6); }
+/* Squelettes des pages hors table */
+.pc-sq-ligne{ height: var(--fd-input-h); border-radius: var(--fd-r-row); }
+.pc-sq-bloc{ height: 96px; border-radius: var(--fd-r-card); }

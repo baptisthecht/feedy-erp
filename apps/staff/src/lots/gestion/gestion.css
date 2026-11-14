@@ -1,0 +1,105 @@
+/* Feedy, app de l'équipe : les écrans de gestion (Chiffres, Contrôle, Analyse de la carte, Brief du jour, Factures).
+   Comme dans app.css, tout ce qui suit est un « Ajout web » : de la mise en page et quelques briques, construites sur les jetons --fd-*.
+   Le système lui-même (design/system/) n'est pas modifié. Préfixe « gs- ». */
+
+/* ---- Ajout web : petits utilitaires ---- */
+.gs-serre{ margin: 6px 0 0; }
+.gs-apres{ margin-top: 10px; }
+.gs-attente{ gap: .5em; }
+.gs-w40{ width: 40%; } .gs-w60{ width: 60%; } .gs-w10{ width: 10%; }
+.gs-texte{ display: block; white-space: normal; font-size: var(--fd-label); font-weight: 500; }
+.gs-lien-nu{ color: inherit; text-decoration: none; }
+.gs-lien-nu:hover{ text-decoration: underline; }
+.gs-pager-ou{ margin-right: 0; }
+.gs-duo{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
+.gs-champ-court .fd-input{ max-width: calc(var(--fd-input-h) * 3); }
+
+/* ---- Ajout web : le choix de la période. Des raccourcis, deux dates quand on veut autre chose, et la comparaison à droite. ---- */
+.gs-periode{ display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-top: var(--fd-block-spacing); }
+.gs-dates{ display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gs-date{ display: inline-flex; align-items: center; gap: 6px; font-size: var(--fd-label); font-weight: 600; }
+.gs-date .fd-input, .gs-select{ width: auto; max-width: 100%; }
+.gs-comparer{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+@media (min-width: 1024px){ .gs-comparer{ margin-left: auto; } }
+
+/* ---- Ajout web : le résumé. Le chiffre d'abord, en grand ; les autres chiffres dessous, sur une grille. ---- */
+.gs-resume{ margin-top: calc(var(--fd-block-spacing) * 1.5); }
+.gs-total{ display: flex; flex-direction: column; gap: 2px; align-items: flex-start; color: inherit; text-decoration: none; }
+.gs-total .fd-label{ color: var(--fd-ink-soft); }
+.gs-chiffres{ display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--fd-block-spacing) calc(var(--fd-block-spacing) * 2); margin-top: calc(var(--fd-block-spacing) * 1.25); }
+.gs-chiffre{ gap: 2px; min-width: 0; color: inherit; text-decoration: none; }
+.gs-chiffre > span{ color: var(--fd-ink-soft); font-weight: 600; }
+.gs-chiffre small{ font-size: var(--fd-caption); font-weight: 500; color: var(--fd-ink-soft); }
+/* Un chiffre qui s'explique est un lien : un trait discret sous la valeur le dit, sans couleur */
+a.gs-chiffre b, a.gs-total .fd-hero{ text-decoration: underline; text-decoration-color: var(--fd-neutral); text-decoration-thickness: 2px; text-underline-offset: .18em; }
+a.gs-chiffre:hover b, a.gs-total:hover .fd-hero{ text-decoration-color: var(--fd-ink); }
+.gs-ecart{ display: inline-flex; align-items: center; gap: 6px; font-size: var(--fd-label); font-weight: 600; }
+.gs-jour{ max-width: var(--fd-readable-width); }
+.gs-jour > section + section, .gs-jour > .gs-chiffres, .gs-jour > .gs-figure, .gs-jour > .gs-chiffres + section, .gs-jour > .gs-figure + section{ margin-top: calc(var(--fd-block-spacing) * 1.5); }
+.gs-jauge{ display: flex; flex-direction: column; gap: 6px; margin-top: var(--fd-block-spacing); max-width: calc(var(--fd-readable-width) * .6); }
+/* La jauge d'un objectif n'a pas de repère « où l'on devrait être » */
+.gs-pace::after{ display: none; }
+
+/* ---- Ajout web : les barres. Dessinées en SVG, à l'encre : lisibles en clair comme en sombre, et chaque barre porte sa valeur écrite. ---- */
+.gs-figure{ margin: var(--fd-block-spacing) 0 0; }
+.gs-barres{ display: block; width: 100%; overflow: visible; margin-top: 4px; }
+.gs-barre{ fill: var(--fd-ink); rx: calc(var(--fd-tag-r) / 2); }
+.gs-barres-sol{ stroke: var(--fd-separator); stroke-width: 1; }
+.gs-barres-valeur{ fill: var(--fd-ink); font: 700 var(--fd-tag-text) var(--fd-font); font-variant-numeric: tabular-nums; }
+.gs-barres-nom{ fill: var(--fd-ink-soft); font: 500 var(--fd-tag-text) var(--fd-font); font-variant-numeric: tabular-nums; }
+/* Une barre dans une ligne : la part de la ligne dans la plus grande. La valeur est écrite à côté. */
+.gs-trait{ display: block; width: 100%; height: 6px; border-radius: 999px; }
+.gs-trait-fond{ fill: var(--fd-neutral); }
+.gs-trait .gs-barre{ rx: 0; }
+.gs-cell-trait{ width: 20%; min-width: 72px; }
+.fd-row-main > .gs-trait{ margin: 5px 0 4px; max-width: 240px; }
+
+/* ---- Ajout web : tableaux et lignes de ce lot ---- */
+.gs-table{ margin-top: var(--fd-block-spacing); }
+.gs-table th{ white-space: normal; }
+.gs-table--haute td{ vertical-align: top; height: auto; padding-block: 6px; }
+.gs-sous{ display: block; font-size: var(--fd-caption); font-weight: 500; }
+.gs-sous:not(.fd-status){ color: var(--fd-ink-soft); }
+.fd-status.gs-sous{ display: flex; font-weight: 700; }
+.gs-geste{ display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.gs-count{ margin-left: 2px; }
+/* Une ligne dont le texte passe à la ligne au lieu d'être coupé */
+.gs-row{ padding-block: calc(var(--fd-row-pad) + 4px); }
+.gs-row > .fd-icon{ flex: none; color: var(--fd-ink-soft); }
+.gs-row .fd-row-main > .fd-btn--small, .gs-row .fd-row-main > .st-line{ margin-top: 6px; }
+.gs-row-unite{ display: block; font-size: var(--fd-caption); font-weight: 500; color: var(--fd-ink-soft); }
+[role="listitem"] + [role="listitem"] > .gs-row{ border-top: 1px solid var(--fd-separator); }
+/* Bandeau dans une page : de l'air au-dessus, et le bouton passe dessous quand la place manque */
+.gs-alerte{ margin-top: var(--fd-block-spacing); align-items: center; flex-wrap: wrap; }
+.st-col > .gs-alerte{ margin-top: 0; }
+.gs-alerte > .fd-btn{ flex: none; }
+.gs-alerte .fd-banner-main{ flex: 1 1 220px; }
+.gs-alerte--colonne{ margin-top: 8px; }
+
+/* ---- Ajout web : Contrôle, la fiche d'un serveur sur écran étroit ---- */
+.gs-dl{ display: grid; gap: 10px; margin: 10px 0 0; }
+.gs-dl > div{ display: flex; justify-content: space-between; gap: 12px; }
+.gs-dl dt{ font-size: var(--fd-label); font-weight: 600; color: var(--fd-ink-soft); }
+.gs-dl dd{ margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.gs-dl .fd-status.gs-sous{ justify-content: flex-end; }
+
+/* ---- Ajout web : Analyse de la carte. Un plat, sa raison, sa suggestion ; le bouton à droite, dessous sur un écran étroit. ---- */
+.gs-plat{ align-items: flex-start; }
+.gs-plat .gs-texte{ margin-top: 3px; color: var(--fd-ink-soft); }
+.gs-plat .gs-conseil{ display: flex; align-items: flex-start; gap: 6px; color: var(--fd-ink); font-weight: 600; }
+.gs-conseil .fd-icon{ margin-top: .1em; }
+.gs-plat-fin{ flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+@media (max-width: 700px){
+  .gs-plat{ flex-wrap: wrap; }
+  .gs-plat .fd-row-main{ flex: 1 1 60%; }
+  .gs-plat-fin{ flex: 1 1 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+  .gs-plat-fin .fd-row-end{ text-align: left; }
+}
+
+/* ---- Ajout web : Brief du jour, les réglages : le libellé, l'heure, l'interrupteur ---- */
+.gs-setting{ gap: 10px; }
+.gs-setting .st-setting-texte{ flex: 1; min-width: 0; }
+.gs-heure{ width: auto; flex: none; }
+
+/* ---- Ajout web : Factures. Le texte de la facture, tel qu'il part au client, dans la police du système ---- */
+.gs-facture{ margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 var(--fd-body)/1.55 var(--fd-font); }
