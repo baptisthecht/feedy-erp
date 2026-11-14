@@ -69,11 +69,19 @@ export class Avis {
    * Une visite n'est examinée qu'une fois (règle A14-R3) ; si elle est écartée, la raison est notée.
    */
   async tour(maintenant = new Date()): Promise<{ demandes: number; ecartees: number }> {
-    const r = await this.base.horsCompte((tx) => tx.execute(sql`SELECT compte_id, commande_id FROM avis_visites_a_examiner()`));
-    let preparees = 0, ecartees = 0;
-    for (const x of r.rows as { compte_id: string; commande_id: string }[]) {
-      const issue = await this.base.pourCompte(x.compte_id, (tx) => this.examiner(tx, x.commande_id, maintenant));
-      if (issue === "demande") preparees++; else if (issue === "ecartee") ecartees++;
+    let preparees = 0, ecartees = 0, apres: { le: string; id: string } | null = null;
+    // par pages : les visites pas encore dues restent dans la file, et ne doivent pas cacher celles qui suivent
+    for (;;) {
+      const curseur: { le: string; id: string } | null = apres;
+      const r = await this.base.horsCompte((tx) => tx.execute(sql`SELECT compte_id, commande_id, fermee_le::text AS fermee_le FROM avis_visites_a_examiner(${curseur?.le ?? null}::timestamptz, ${curseur?.id ?? null}::uuid)`));
+      const page = r.rows as { compte_id: string; commande_id: string; fermee_le: string }[];
+      for (const x of page) {
+        const issue = await this.base.pourCompte(x.compte_id, (tx) => this.examiner(tx, x.commande_id, maintenant));
+        if (issue === "demande") preparees++; else if (issue === "ecartee") ecartees++;
+      }
+      if (page.length < 500) break;
+      const dernier = page[page.length - 1]!;
+      apres = { le: dernier.fermee_le, id: dernier.commande_id };
     }
     return { demandes: preparees, ecartees };
   }
