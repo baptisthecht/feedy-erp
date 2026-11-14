@@ -22,7 +22,14 @@ En développement, les e-mails s'affichent dans la console du serveur, et le pai
 - **Le serveur** : chaque règle codée a un test, joué contre une vraie base. `pnpm test` à la racine.
 - **Les écrans de la phase 1**, vus dans un navigateur : connexion, carte, établissement, équipe et droits, service, plan de salle, cuisine, prise de commande ; côté clients : carte, addition, suivi.
 
-## Ce qui n'a jamais été vu à l'écran
+- **Caisse et phase 3, passées dans un navigateur sans fenêtre le 14 nov. 2026** (compte et liens : `docs/COMPTE-DEMO.md`) :
+  - tous les écrans de l'équipe et tous leurs onglets s'ouvrent, sans erreur ni débordement, sur PC et à 390 px ;
+  - parcours joués jusqu'au bout : caisse (ouvrir une session, vendre au comptoir, payer en espèces avec monnaie rendue, ticket, fermer avec un écart, clôturer la journée) ; addition (« Encaisser à la caisse », « Porter sur une chambre » avec un mauvais nom) ; soirée côté client (réserver, paiement simulé, code du billet) ; devis (lire, accepter) ; borne (commander, payer, numéro, retour à l'accueil) ; chambre d'hôtel (commander, porter sur la chambre avec un mauvais puis le bon nom).
+  - Ce passage est fait par un script : il dit que ça marche, pas que c'est beau. Quelques captures ont été regardées (caisse, vente au comptoir, dépenses, campagne, hygiène, billet).
+
+## Ce qui n'a pas été essayé, ou seulement ouvert
+
+Pour la caisse et la phase 3, les écrans ci-dessous ont été ouverts, mais leurs formulaires n'ont pas été remplis, sauf les parcours cités plus haut : fidélité, campagnes, événements (côté équipe), mise en place, hygiène, anti-gaspillage, dépenses, prévisions, paie, groupe, plateformes, marques, connexions, livraison, bornes, hôtel et site (côté équipe). Côté clients, jamais ouverts avec un vrai lien : carte de fidélité, désinscription, site publié, suivi de livraison.
 
 Tous les écrans de la phase 2, de la caisse et de la phase 3 compilent, mais presque aucun n'a été ouvert dans un navigateur. Ils ont été écrits sans maquette, d'après le système de design et les écrans de la phase 1.
 
@@ -139,3 +146,6 @@ Tous les écrans de la phase 2, de la caisse et de la phase 3 compilent, mais pr
 - Un ticket de caisse ne dit pas s'il a déjà été annulé ou remboursé : c'est le refus du serveur qui l'explique.
 - « Mes courses » s'affiche dans le menu de tout le monde.
 - La trésorerie utilise le tableau (`fd-table`), qui n'est pas encore validé.
+- Le menu de gauche devient long : la famille « Salle » compte 14 entrées quand tout est activé. À revoir avec Baptist.
+- Sur PC, le formulaire d'une campagne finit par deux boutons sur toute la largeur.
+- Une vente au comptoir laissée sans paiement reste une commande ouverte, déjà partie en cuisine.

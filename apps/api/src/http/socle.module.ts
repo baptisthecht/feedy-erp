@@ -6,7 +6,7 @@ import {
 import { APP_FILTER } from "@nestjs/core";
 import { z } from "zod";
 import type { Contexte } from "../socle/contexte.js";
-import { invalide, nonConnecte, Refus } from "../socle/erreurs.js";
+import { codePg, invalide, nonConnecte, Refus } from "../socle/erreurs.js";
 import type { Socle } from "../socle/index.js";
 
 export const SOCLE = Symbol("SOCLE");
@@ -30,6 +30,8 @@ class FiltreErreurs implements ExceptionFilter {
     const rep = hote.switchToHttp().getResponse();
     if (e instanceof Refus) return rep.status(e.statut).json({ code: e.code, message: e.message, ...(e.detail && { detail: e.detail }) });
     if (e instanceof HttpException) return rep.status(e.getStatus()).json({ code: "requete-refusee", message: e.message });
+    // un identifiant mal formé dans l'adresse (pas un uuid) : la base le refuse, et pour l'utilisateur c'est une page qui n'existe pas
+    if (codePg(e) === "22P02") return rep.status(404).json({ code: "introuvable", message: "Cette page n'existe pas ou n'existe plus. Revenez à la liste et rouvrez-la." });
     console.error(e);
     return rep.status(500).json({ code: "erreur", message: "Une erreur est survenue de notre côté. Rien n'a été enregistré. Réessayez dans un instant." });
   }

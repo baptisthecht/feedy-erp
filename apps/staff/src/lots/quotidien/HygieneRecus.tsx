@@ -68,7 +68,7 @@ function Reception({ onFait }: { onFait: () => Promise<void> }) {
   const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const [refus, setRefus] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
-  const [ingredients] = useCharge(async () => { try { return await api<IngredientCarte[]>("GET", `${base}/ingredients`); } catch { return [] as IngredientCarte[]; } }, [base]);
+  const [ingredients] = useCharge(async () => { try { return await api<IngredientCarte[]>("GET", `${base}/carte/ingredients`); } catch { return [] as IngredientCarte[]; } }, [base]);
 
   const champ = (k: keyof typeof vide) => (x: string) => { setV({ ...v, [k]: x }); setErreurs({}); };
   const valider = async () => {

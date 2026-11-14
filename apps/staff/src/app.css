@@ -196,3 +196,6 @@ textarea.st-import-texte{ min-height: calc(var(--fd-input-h) * 6); }
 .st-side-famille{ display: flex; flex-direction: column; gap: 1px; }
 .st-side-titre{ font-size: var(--fd-caption); font-weight: 600; color: var(--fd-tint-ink); opacity: .7; padding: 0 10px; }
 @media (max-width: 900px){ .st-side-menu{ display: none; } }
+
+/* Ajout web : la seconde ligne d'une ligne de liste, écrite dans un <span>, doit se comporter en bloc pour se couper proprement (« … ») au lieu de déborder. */
+.fd-row-main > span.fd-row-sub{ display: block; }

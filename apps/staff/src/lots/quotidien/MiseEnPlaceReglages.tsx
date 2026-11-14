@@ -19,7 +19,7 @@ export function MiseEnPlaceReglages() {
   const [etat, recharger] = useCharge<Donnees>(async () => {
     const reglages = await api<ReglagesMep>("GET", `${base}/mise-en-place/reglages`);
     let ingredients: IngredientCarte[] = [];
-    try { ingredients = await api<IngredientCarte[]>("GET", `${base}/ingredients`); } catch { /* sans la Carte, les noms manquent : on montre « Ingrédient » */ }
+    try { ingredients = await api<IngredientCarte[]>("GET", `${base}/carte/ingredients`); } catch { /* sans la Carte, les noms manquent : on montre « Ingrédient » */ }
     return { reglages, ingredients };
   }, [base]);
   const [fenetre, setFenetre] = useState<{ ingredientId: string | null } | null>(null);
