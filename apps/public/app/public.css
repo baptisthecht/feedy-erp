@@ -193,6 +193,10 @@ a.fd-cartbar, a.fd-add, a.fd-btn{ text-decoration: none; }
 /* Ajout web : le logo du restaurant à la place de ses initiales. L'image tient entière dans le rond, sur fond blanc. */
 .pc-logo{ object-fit: contain; background: var(--fd-bg); }
 
+/* ---- Ajout web : la carte de la commande en ligne tient dans une colonne, pour que la commande puisse se poser à côté sur grand écran. ---- */
+.pc-carte-col{ display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pc-panier{ display: none; }
+
 /* ---- Ajout web : grand écran (PC, tablette couchée). Les pages des clients ne sont plus une colonne de téléphone au milieu d'un écran vide :
    la teinte occupe toute la largeur, la feuille blanche s'élargit (lecture et formulaires : 720 px ; cartes : 1120 px, plats sur deux colonnes),
    l'action flottante reste centrée. Sous 900 px, rien ne change. ---- */
@@ -209,4 +213,24 @@ a.fd-cartbar, a.fd-add, a.fd-btn{ text-decoration: none; }
   /* sur deux colonnes, la première ligne de plats n'a pas de trait au-dessus, les suivantes en ont un des deux côtés */
   .pc-section > .fd-dish{ border-top: 1px solid var(--fd-separator); }
   .pc-section > .fd-section-title + .fd-dish, .pc-section > .fd-section-title + .fd-dish + .fd-dish{ border-top: 0; }
+}
+
+/* ---- Ajout web : sur PC, la commande en ligne montre la commande dans une colonne à droite de la carte, qui reste en place quand la carte défile.
+   La barre flottante du bas ne sert alors plus. Les plats repassent sur deux colonnes dès que la place le permet. ---- */
+@media (min-width: 1100px){
+  .pc-app:has(.pc-panier){ --pc-large: 1280px; }
+  .pc-app > .fd-sheet:has(> .pc-panier){ display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: var(--pc-marge); align-items: start; padding-bottom: var(--pc-marge); }
+  .pc-carte-col{ gap: 18px; }
+  .pc-panier{ display: flex; flex-direction: column; gap: 12px; position: sticky; top: 0; padding: var(--fd-screen-padding); border-radius: var(--fd-r-card); background: var(--fd-card); max-height: calc(100dvh - 240px); overflow-y: auto; overscroll-behavior: contain; }
+  .pc-panier .fd-section-header{ margin: 0; }
+  .pc-panier .fd-cart-side{ display: flex; align-items: center; gap: 6px; }
+  .pc-panier-retirer{ width: 32px; height: 32px; background: var(--fd-bg); color: var(--fd-ink-soft); }
+  .pc-app:has(.pc-panier) > .pc-pied{ display: none; }
+  .pc-app:has(.pc-panier) .pc-toasts{ bottom: 24px; }
+  .pc-app:has(.pc-panier) .pc-section{ grid-template-columns: minmax(0, 1fr); }
+  .pc-app:has(.pc-panier) .pc-section > .fd-section-title + .fd-dish + .fd-dish{ border-top: 1px solid var(--fd-separator); }
+}
+@media (min-width: 1300px){
+  .pc-app:has(.pc-panier) .pc-section{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pc-app:has(.pc-panier) .pc-section > .fd-section-title + .fd-dish + .fd-dish{ border-top: 0; }
 }

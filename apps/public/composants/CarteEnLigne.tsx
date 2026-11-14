@@ -1,7 +1,7 @@
 "use client";
 /** Commander en ligne (A12) : la carte du restaurant, à emporter ou en livraison. Reprend la carte de la table (maquettes 1 et 21), avec un panier gardé sur le téléphone. */
 import { ALLERGENES, type Allergene } from "@/lib/core";
-import { Bike, ChevronRight, Info, PauseCircle, Plus, Receipt, ShoppingBag, SlidersHorizontal, X } from "lucide-react";
+import { Bike, ChevronRight, Info, PauseCircle, Plus, Receipt, ShoppingBag, SlidersHorizontal, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,7 +19,7 @@ const TOUS = Object.keys(ALLERGENES) as Allergene[];
 const sans = (a: Allergene) => `Sans ${ALLERGENES[a].toLowerCase()}`;
 
 export function CarteEnLigne() {
-  const { boutique, base, lien, prix, prixDe, prixFormule, ajouter, panier, articles, total, enLigne, recharger, pret } = useBoutique();
+  const { boutique, base, lien, prix, prixDe, prixFormule, ajouter, panier, articles, total, enLigne, recharger, pret, lignes, formulesResolues, retirer, retirerFormule } = useBoutique();
   const routeur = useRouter(), dire = useDire();
   const [allergies, setAllergies] = useState<Allergene[]>([]);
   const [panneau, setPanneau] = useState(false);
@@ -107,6 +107,7 @@ export function CarteEnLigne() {
       </HautResto>
 
       <main className="fd-sheet" ref={feuille} onScroll={suivre}>
+        <div className="pc-carte-col">
         <Coupure enLigne={enLigne} reessayer={() => void recharger()} />
         {derniere && (
           <div className="fd-banner pc-resume"><Receipt className="fd-icon" aria-hidden="true" /><div className="fd-banner-main"><b>Votre commande n°{NB}{derniere.numero}</b><span>Vous l’avez passée depuis ce téléphone.</span></div>
@@ -144,6 +145,46 @@ export function CarteEnLigne() {
         ))}
         {!boutique.plats.length && !boutique.formules?.length && <div className="fd-empty pc-vide-haut"><b className="pc-vide-titre">La carte est vide pour l’instant</b><p>Le restaurant n’a pas encore mis de plat en vente en ligne.</p></div>}
         <Propulse />
+        </div>
+
+        {/* Sur grand écran, la commande tient dans une colonne à droite de la carte ; sur téléphone, c'est la barre du bas qui y mène. */}
+        {ouverte && pret && (
+          <aside className="pc-panier" aria-label="Ma commande">
+            <div className="fd-section-header"><h2>Ma commande</h2>{articles > 0 && <span className="fd-caption">{compter(articles, "article")}</span>}</div>
+            {articles === 0 ? <p className="fd-caption pc-m0">Ajoutez un plat ou un menu : il apparaît ici, avec le total.</p> : (
+              <>
+                <div>
+                  {lignes.map((l) => (
+                    <div className={`fd-cart-line${l.dispo ? "" : " is-out"}`} key={l.cle}>
+                      <span className="fd-cart-name pc-qte">{l.quantite}</span>
+                      <div className="fd-cart-main">
+                        <div className="fd-cart-name">{l.nom}</div>
+                        {(l.options.length > 0 || l.note) && <div className="fd-cart-opt">{[l.options.map((o) => o.nom).join(", "), l.note].filter(Boolean).join(". ")}</div>}
+                        {!l.dispo && <div className="fd-cart-opt">Indisponible depuis votre ajout</div>}
+                      </div>
+                      <div className="fd-cart-side"><span className="fd-cart-price">{l.dispo ? prix(l.prix) : ""}</span>
+                        <button className="fd-round pc-panier-retirer" type="button" aria-label={`Retirer ${l.nom}`} onClick={() => { retirer(l.cle); dire(`${l.nom} est retiré de la commande.`); }}><Trash2 className="fd-icon" aria-hidden="true" /></button></div>
+                    </div>
+                  ))}
+                  {formulesResolues.map((f) => (
+                    <div className={`fd-cart-line${f.dispo ? "" : " is-out"}`} key={f.cle}>
+                      <span className="fd-cart-name pc-qte">{f.quantite}</span>
+                      <div className="fd-cart-main">
+                        <div className="fd-cart-name">{f.nom}</div>
+                        {f.plats.map((x, i) => <div className="fd-cart-opt" key={i}>{x.nom}</div>)}
+                        {!f.dispo && <div className="fd-cart-opt">Indisponible depuis votre ajout</div>}
+                      </div>
+                      <div className="fd-cart-side"><span className="fd-cart-price">{f.dispo ? prix(f.prix) : ""}</span>
+                        <button className="fd-round pc-panier-retirer" type="button" aria-label={`Retirer ${f.nom}`} onClick={() => { retirerFormule(f.cle); dire(`${f.nom} est retiré de la commande.`); }}><Trash2 className="fd-icon" aria-hidden="true" /></button></div>
+                    </div>
+                  ))}
+                </div>
+                <div className="fd-sum fd-sum--total"><span>Total</span><b>{prix(total)}</b></div>
+                <Link className="fd-btn" href={`${base}/commande`}>Passer la commande</Link>
+              </>
+            )}
+          </aside>
+        )}
       </main>
 
       {ouverte && pret && articles > 0 && (
