@@ -192,3 +192,21 @@ a.fd-cartbar, a.fd-add, a.fd-btn{ text-decoration: none; }
 
 /* Ajout web : le logo du restaurant à la place de ses initiales. L'image tient entière dans le rond, sur fond blanc. */
 .pc-logo{ object-fit: contain; background: var(--fd-bg); }
+
+/* ---- Ajout web : grand écran (PC, tablette couchée). Les pages des clients ne sont plus une colonne de téléphone au milieu d'un écran vide :
+   la teinte occupe toute la largeur, la feuille blanche s'élargit (lecture et formulaires : 720 px ; cartes : 1120 px, plats sur deux colonnes),
+   l'action flottante reste centrée. Sous 900 px, rien ne change. ---- */
+@media (min-width: 900px){
+  .pc-app{ max-width: none; --pc-large: 720px; --pc-marge: 40px; }
+  .pc-app:has(.pc-section){ --pc-large: 1120px; }
+  .pc-app > .fd-screen-top{ padding: 28px max(var(--fd-screen-padding), calc((100% - var(--pc-large)) / 2 + var(--pc-marge))) 26px; }
+  .pc-app > .fd-sheet{ width: min(100% - 48px, var(--pc-large)); margin-inline: auto; padding: 32px var(--pc-marge) max(var(--pc-marge), env(safe-area-inset-bottom, 0px)); gap: 18px; }
+  .pc-app:has(> .pc-pied) > .fd-sheet{ padding-bottom: 120px; }
+  .pc-pied{ left: 50%; right: auto; width: min(100% - 32px, 440px); transform: translateX(-50%); bottom: 24px; }
+  .pc-toasts{ left: 50%; width: min(100% - 32px, 440px); transform: translateX(-50%); bottom: 96px; }
+  .pc-section{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; align-items: start; }
+  .pc-section > .fd-section-title{ grid-column: 1 / -1; }
+  /* sur deux colonnes, la première ligne de plats n'a pas de trait au-dessus, les suivantes en ont un des deux côtés */
+  .pc-section > .fd-dish{ border-top: 1px solid var(--fd-separator); }
+  .pc-section > .fd-section-title + .fd-dish, .pc-section > .fd-section-title + .fd-dish + .fd-dish{ border-top: 0; }
+}
