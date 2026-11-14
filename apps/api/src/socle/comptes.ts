@@ -10,6 +10,7 @@ import type { Evenements } from "./evenements.js";
 import { noter } from "./journal.js";
 import type { Registre } from "./registre.js";
 import { hacher } from "./securite.js";
+import { verifierHoraires } from "@feedy/core";
 
 /** Ce que le pays fixe d'office. Seuls les pays qui ont un pack sont acceptés (Belgique d'abord, France ensuite). */
 export const PAYS: Record<string, { nom: string; fuseau: string; monnaie: string; langue: string }> = {
@@ -89,6 +90,9 @@ export class Comptes {
     if (!ctx.etablissements.has(etablissementId)) throw introuvable("Cet établissement");
     for (const t of [r.teinteClients, r.teinteEquipe]) if (t !== undefined && !TEINTES.includes(t)) throw invalide("teinte-inconnue", `Cette teinte n'existe pas. Teintes proposées : ${TEINTES.join(", ")}.`);
     if (r.nom !== undefined && !r.nom.trim()) throw invalide("nom-manquant", "Donnez un nom à l'établissement.");
+    // les horaires et les fermetures se rangent dans les réglages : { horaires: { "2": [["12:00","14:30"]] }, fermetures: [{ du, au, raison }] }
+    const souci = r.reglages ? verifierHoraires(r.reglages.horaires, r.reglages.fermetures) : null;
+    if (souci) throw invalide("horaires-invalides", souci);
     return this.base.pourCompte(ctx.compteId, async (tx) => {
       const [avant] = await tx.select().from(etablissements).where(eq(etablissements.id, etablissementId));
       if (!avant) throw introuvable("Cet établissement");

@@ -327,6 +327,16 @@ describe("reçu et ouverture de la table", () => {
     expect(m.corps).toContain("Total payé : 32,45\u00a0€");
     expect(m.corps).not.toContain("Feedy");
   });
+  it("le client voit si le restaurant est ouvert, d'après les horaires et les fermetures saisis", async () => {
+    const r = await restaurant();
+    expect((await f.clients.carteDe(r.t12.jeton)).restaurant.ouverture).toBeNull(); // pas d'horaires : on ne dit rien
+    const tousLesJours = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((j) => [String(j), [["00:00", "23:59"]]]));
+    await f.socle.comptes.regler(r.ctx, r.e, { reglages: { horaires: tousLesJours } });
+    expect((await f.clients.carteDe(r.t12.jeton)).restaurant.ouverture).toMatchObject({ ouvert: true, jusqua: "23:59" });
+    await f.socle.comptes.regler(r.ctx, r.e, { reglages: { fermetures: [{ du: "2000-01-01", au: "2999-12-31", raison: "Travaux" }] } });
+    expect((await f.clients.carteDe(r.t12.jeton)).restaurant.ouverture).toEqual({ ouvert: false, raison: "Travaux", jusqua: "2999-12-31" });
+    expect((await refus(f.socle.comptes.regler(r.ctx, r.e, { reglages: { horaires: { "2": [["14:00", "12:00"]] } } }))).code).toBe("horaires-invalides");
+  });
   it("selon le réglage du restaurant, le client ne peut pas ouvrir lui-même sa table", async () => {
     const r = await restaurant();
     await f.socle.comptes.regler(r.ctx, r.e, { reglages: { clientOuvreLaTable: false } });

@@ -9,7 +9,7 @@ import { appsActives } from "../../socle/base/schema.js";
 import { conflit, introuvable, invalide } from "../../socle/erreurs.js";
 import type { Evenements } from "../../socle/evenements.js";
 import type { Messagerie } from "../../socle/messagerie.js";
-import { ecrireMontant } from "@feedy/core";
+import { ecrireMontant, type Fermeture, type Horaires, ouverture } from "@feedy/core";
 import type { Carte } from "../carte/carte.js";
 import { pourClients } from "../carte/vue.js";
 import type { Addition } from "./addition.js";
@@ -27,6 +27,10 @@ interface Table { compteId: string; etablissementId: string; tableId: string; ta
 export class Clients {
   constructor(private readonly base: Base, private readonly evenements: Evenements, private readonly carte: Carte, private readonly moteur: Commandes, private readonly addition: Addition, private readonly prestataire: Prestataire, private readonly messagerie: Messagerie) {}
 
+  private async moment(tx: Tx, etablissementId: string): Promise<{ date: string; jour: number; heure: string }> {
+    const x = await tx.execute(sql`SELECT (now() AT TIME ZONE fuseau)::date::text AS date, extract(isodow FROM now() AT TIME ZONE fuseau)::int AS jour, to_char(now() AT TIME ZONE fuseau, 'HH24:MI') AS heure FROM etablissements WHERE id = ${etablissementId}::uuid`);
+    return x.rows[0] as { date: string; jour: number; heure: string };
+  }
   /** La table que désigne un jeton. Un jeton inconnu ne dit rien de plus. */
   private async table(jeton: string): Promise<Table> {
     const r = await this.base.horsCompte((tx) => tx.execute(sql`SELECT compte_id, etablissement_id, table_id, table_nom FROM table_du_jeton(${jeton})`));
@@ -91,7 +95,10 @@ export class Clients {
       const actives = new Set((await tx.select({ app: appsActives.app }).from(appsActives).where(eq(appsActives.etablissementId, t.etablissementId))).map((a) => a.app));
       const r = e.reglages;
       return {
-        restaurant: { nom: e.nom, teinte: e.teinteClients, langue: e.langue, monnaie: e.monnaie }, table: t.table,
+        restaurant: { nom: e.nom, teinte: e.teinteClients, langue: e.langue, monnaie: e.monnaie,
+          // ouvert ou fermé d'après les horaires saisis ; null tant que le restaurant n'a pas saisi ses horaires
+          ouverture: ouverture(r.horaires as Horaires | undefined, r.fermetures as Fermeture[] | undefined, await this.moment(tx, t.etablissementId)) },
+        table: t.table,
         peut: { commander: actives.has("commande-a-table"), payer: actives.has("paiement-a-table") },
         montre: { tempsEstime: r.tempsEstime !== false, suiviParPlat: r.suiviParPlat !== false, pourboires: Array.isArray(r.pourboires) ? r.pourboires : [5, 10, 15], pourboireParDefaut: typeof r.pourboireParDefaut === "number" ? r.pourboireParDefaut : null },
         ...(await this.carte.categoriesDans(tx, t.etablissementId, langue)),
