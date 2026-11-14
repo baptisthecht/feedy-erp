@@ -237,18 +237,19 @@ export class Carte {
   }
 
   /** L'ingrédient est de retour : les plats reviennent en vente tout seuls, et les messages de remplacement disparaissent. */
-  async declarerRetour(ctx: Contexte, etablissementId: string, ingredientId: string): Promise<{ remis: string[] }> {
+  async declarerRetour(ctx: Contexte, etablissementId: string, ingredientId: string): Promise<{ remis: string[]; message: string }> {
     return this.dans(ctx, etablissementId, "carte.epuiser", async (tx) => {
       const [i] = await tx.select().from(ingredients).where(and(eq(ingredients.id, ingredientId), eq(ingredients.etablissementId, etablissementId)));
       if (!i) throw introuvable("Cet ingrédient");
-      if (!i.enRupture) return { remis: [] };
+      if (!i.enRupture) return { remis: [], message: `${i.nom} n'était pas en rupture.` };
       const avant = new Set((await this.calculer(tx, etablissementId)).filter((p) => p.etat === "desactive").map((p) => p.id));
       await tx.update(ingredients).set({ enRupture: false, ruptureLe: null, rupturePar: null }).where(eq(ingredients.id, ingredientId));
       await tx.delete(reactivations).where(eq(reactivations.ingredientId, ingredientId));
       const remis = (await this.calculer(tx, etablissementId)).filter((p) => avant.has(p.id) && p.etat !== "desactive").map((p) => p.nom);
       await noter(tx, ctx, "carte.ingredient.retour", { etablissementId, cible: i.nom });
-      await this.publier(tx, ctx, etablissementId, "carte.ingredient.retour", { ingredientId, ingredient: i.nom, message: `${i.nom} est de retour.${remis.length ? ` De nouveau en vente : ${remis.join(", ")}.` : ""}`, remis });
-      return { remis };
+      const message = `${i.nom} est de retour.${remis.length ? ` De nouveau en vente : ${remis.map((x) => x.charAt(0).toLowerCase() + x.slice(1)).join(", ")}.` : ""}`;
+      await this.publier(tx, ctx, etablissementId, "carte.ingredient.retour", { ingredientId, ingredient: i.nom, message, remis });
+      return { remis, message };
     });
   }
 
@@ -289,6 +290,51 @@ export class Carte {
       await tx.delete(reactivations).where(and(eq(reactivations.platId, platId), eq(reactivations.ingredientId, ingredientId)));
       await noter(tx, ctx, "carte.plat.reactivation-annulee", { etablissementId, cible: p.nom });
       await this.publier(tx, ctx, etablissementId, "carte.plat.modifie", { platId });
+    });
+  }
+
+  /** Un seul plat, tel que l'équipe le voit. */
+  async platVu(ctx: Contexte, etablissementId: string, platId: string): Promise<PlatVu> {
+    return this.dans(ctx, etablissementId, null, async (tx) => {
+      const p = (await this.calculer(tx, etablissementId)).find((x) => x.id === platId);
+      if (!p) throw introuvable("Ce plat");
+      return p;
+    });
+  }
+  async renommerCategorie(ctx: Contexte, etablissementId: string, categorieId: string, nom: string): Promise<void> {
+    if (!nom.trim()) throw invalide("nom-manquant", "Donnez un nom à la catégorie.", { champ: "nom" });
+    try {
+      await this.dans(ctx, etablissementId, "carte.modifier", async (tx) => {
+        const r = await tx.update(categories).set({ nom: nom.trim() }).where(and(eq(categories.id, categorieId), eq(categories.etablissementId, etablissementId))).returning({ id: categories.id });
+        if (!r.length) throw introuvable("Cette catégorie");
+      });
+    } catch (e) { if (codePg(e) === "23505") throw conflit("nom-pris", "Une catégorie porte déjà ce nom."); throw e; }
+  }
+  /** Supprime une catégorie. Ses plats restent sur la carte, sans catégorie. */
+  async supprimerCategorie(ctx: Contexte, etablissementId: string, categorieId: string): Promise<void> {
+    await this.dans(ctx, etablissementId, "carte.modifier", async (tx) => {
+      await tx.update(plats).set({ categorieId: null }).where(and(eq(plats.categorieId, categorieId), eq(plats.etablissementId, etablissementId)));
+      const r = await tx.delete(categories).where(and(eq(categories.id, categorieId), eq(categories.etablissementId, etablissementId))).returning({ id: categories.id });
+      if (!r.length) throw introuvable("Cette catégorie");
+    });
+  }
+  async renommerIngredient(ctx: Contexte, etablissementId: string, ingredientId: string, nom: string): Promise<void> {
+    if (!nom.trim()) throw invalide("nom-manquant", "Donnez un nom à l'ingrédient.", { champ: "nom" });
+    try {
+      await this.dans(ctx, etablissementId, "carte.modifier", async (tx) => {
+        const r = await tx.update(ingredients).set({ nom: nom.trim() }).where(and(eq(ingredients.id, ingredientId), eq(ingredients.etablissementId, etablissementId))).returning({ id: ingredients.id });
+        if (!r.length) throw introuvable("Cet ingrédient");
+      });
+    } catch (e) { if (codePg(e) === "23505") throw conflit("nom-pris", "Un ingrédient porte déjà ce nom."); throw e; }
+  }
+  /** Supprime un ingrédient qui ne sert plus. On refuse tant qu'un plat ou une option en contient, en disant lesquels. */
+  async supprimerIngredient(ctx: Contexte, etablissementId: string, ingredientId: string): Promise<void> {
+    await this.dans(ctx, etablissementId, "carte.modifier", async (tx) => {
+      const dans = await tx.select({ nom: plats.nom }).from(platIngredients).innerJoin(plats, eq(plats.id, platIngredients.platId)).where(eq(platIngredients.ingredientId, ingredientId));
+      const enOption = await tx.select({ nom: options.nom }).from(options).where(eq(options.ingredientId, ingredientId));
+      if (dans.length || enOption.length) throw conflit("ingredient-utilise", `Cet ingrédient sert encore à : ${[...dans, ...enOption].map((x) => x.nom).join(", ")}. Retirez-le d'abord de ces plats.`, { plats: dans.map((x) => x.nom) });
+      const r = await tx.delete(ingredients).where(and(eq(ingredients.id, ingredientId), eq(ingredients.etablissementId, etablissementId))).returning({ id: ingredients.id });
+      if (!r.length) throw introuvable("Cet ingrédient");
     });
   }
 

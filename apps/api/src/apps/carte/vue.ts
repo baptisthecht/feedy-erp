@@ -19,6 +19,13 @@ export type Etat = "en-vente" | "masque" | "epuise" | "desactive";
 export interface PlatVu {
   id: string; categorieId: string | null; nom: string; description: string; photo: string | null; poste: string | null; familleTva: string; ordre: number;
   prix: { surPlace: number; emporter: number; livraison: number };
+  /** Les prix tels que le gérant les a saisis : vide quand le plat reprend le prix sur place. */
+  prixSaisis: { emporter: number | null; livraison: number | null };
+  /** Vrai quand le plat est marqué « épuisé aujourd'hui », même s'il est aussi masqué ou désactivé. */
+  epuise: boolean;
+  enVente: boolean;
+  /** Les remplacements en cours : pour chaque ingrédient en rupture compensé, son message et son remplaçant. */
+  reactivations: { ingredientId: string; remplacantId: string | null; message: string }[];
   etat: Etat;
   commandable: boolean;
   /** Les ingrédients en rupture qui désactivent le plat. Vide si le plat est en vente. */
@@ -75,6 +82,8 @@ export function calculerCarte(d: DonneesCarte): PlatVu[] {
     return {
       id: p.id, categorieId: p.categorieId, nom: p.nom, description: p.description, photo: p.photo, poste: p.poste, familleTva: p.familleTva, ordre: p.ordre,
       prix: { surPlace: p.prixSurPlace, emporter: p.prixEmporter ?? p.prixSurPlace, livraison: p.prixLivraison ?? p.prixSurPlace },
+      prixSaisis: { emporter: p.prixEmporter, livraison: p.prixLivraison }, epuise: p.epuiseLe === d.aujourdhui, enVente: p.enVente,
+      reactivations: reacts.map((r) => ({ ingredientId: r.ingredientId, remplacantId: r.remplacantId, message: r.message })),
       etat, commandable: etat === "en-vente", ruptures, message: etat === "en-vente" && messages.length ? [...new Set(messages)].join(" ") : null,
       ingredients, allergenes: trier(allergenes), allergenesRenseignes: liens.length > 0, allergenesIncertains: incertains, groupes,
     };

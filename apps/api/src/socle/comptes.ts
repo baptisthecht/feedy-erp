@@ -31,10 +31,10 @@ export class Comptes {
   /** Crée un compte, son premier établissement, ses cinq rôles et son gérant. Tout ou rien. */
   async inscrire(i: Inscription): Promise<{ compteId: string; etablissementId: string; utilisateurId: string; membreId: string }> {
     const nom = i.compte.trim(), email = i.gerant.email.trim().toLowerCase();
-    if (!nom) throw invalide("nom-manquant", "Donnez un nom à votre compte.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw invalide("email-invalide", "Cette adresse e-mail n'est pas valide. Vérifiez-la.");
-    if (i.gerant.motDePasse.length < 10) throw invalide("mot-de-passe-court", "Choisissez un mot de passe d'au moins 10 caractères.");
-    if (!i.gerant.nom.trim()) throw invalide("nom-manquant", "Indiquez votre nom.");
+    if (!nom) throw invalide("nom-manquant", "Donnez un nom à votre compte.", { champ: "compte" });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw invalide("email-invalide", "Cette adresse e-mail n'est pas valide. Vérifiez-la.", { champ: "gerant.email" });
+    if (i.gerant.motDePasse.length < 10) throw invalide("mot-de-passe-court", "Choisissez un mot de passe d'au moins 10 caractères.", { champ: "gerant.motDePasse" });
+    if (!i.gerant.nom.trim()) throw invalide("nom-manquant", "Indiquez votre nom.", { champ: "gerant.nom" });
     const motDePasse = await hacher(i.gerant.motDePasse);
     const compteId = randomUUID();
     try {
@@ -70,7 +70,7 @@ export class Comptes {
   private async ajouterEtablissement(tx: Tx, compteId: string, membreId: string, e: { nom: string; pays: string }): Promise<string> {
     const pays = PAYS[e.pays.toUpperCase()];
     if (!pays) throw invalide("pays-indisponible", `Feedy n'est pas encore disponible dans ce pays. Pays ouverts : ${Object.values(PAYS).map((p) => p.nom).join(", ")}.`);
-    if (!e.nom.trim()) throw invalide("nom-manquant", "Donnez un nom à l'établissement.");
+    if (!e.nom.trim()) throw invalide("nom-manquant", "Donnez un nom à l'établissement.", { champ: "etablissement.nom" });
     const [x] = await tx.insert(etablissements).values({ compteId, nom: e.nom.trim(), pays: e.pays.toUpperCase(), fuseau: pays.fuseau, monnaie: pays.monnaie, langue: pays.langue }).returning({ id: etablissements.id });
     await tx.insert(membreEtablissements).values({ compteId, membreId, etablissementId: x!.id });
     await tx.insert(appsActives).values(this.registre.toutes().filter((m) => m.toujoursActive).map((m) => ({ compteId, etablissementId: x!.id, app: m.cle })));
@@ -84,7 +84,7 @@ export class Comptes {
   }
 
   /** Modifie les réglages d'un établissement. Le pays ne se change pas ici (règle A49-R1). */
-  async regler(ctx: Contexte, etablissementId: string, r: { nom?: string; teinteClients?: string; teinteEquipe?: string; reglages?: Record<string, unknown> }) {
+  async regler(ctx: Contexte, etablissementId: string, r: { nom?: string; teinteClients?: string; teinteEquipe?: string; reglages?: Record<string, unknown>; adresse?: string; codePostal?: string; ville?: string; telephone?: string; email?: string; numeroEntreprise?: string }) {
     if (!ctx.droits.has("etablissements.modifier")) throw interdit("etablissements.modifier");
     if (!ctx.etablissements.has(etablissementId)) throw introuvable("Cet établissement");
     for (const t of [r.teinteClients, r.teinteEquipe]) if (t !== undefined && !TEINTES.includes(t)) throw invalide("teinte-inconnue", `Cette teinte n'existe pas. Teintes proposées : ${TEINTES.join(", ")}.`);
@@ -95,6 +95,8 @@ export class Comptes {
       const [apres] = await tx.update(etablissements).set({
         ...(r.nom !== undefined && { nom: r.nom.trim() }), ...(r.teinteClients && { teinteClients: r.teinteClients }), ...(r.teinteEquipe && { teinteEquipe: r.teinteEquipe }),
         ...(r.reglages && { reglages: { ...avant.reglages, ...r.reglages } }),
+        ...(r.adresse !== undefined && { adresse: r.adresse.trim() }), ...(r.codePostal !== undefined && { codePostal: r.codePostal.trim() }), ...(r.ville !== undefined && { ville: r.ville.trim() }),
+        ...(r.telephone !== undefined && { telephone: r.telephone.trim() }), ...(r.email !== undefined && { email: r.email.trim() }), ...(r.numeroEntreprise !== undefined && { numeroEntreprise: r.numeroEntreprise.trim() }),
       }).where(eq(etablissements.id, etablissementId)).returning();
       await noter(tx, ctx, "etablissement.regle", { etablissementId, donnees: r as Record<string, unknown> });
       return apres!;

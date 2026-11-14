@@ -7,6 +7,9 @@ import { Clients } from "./apps/salle/clients.js";
 import { Commandes } from "./apps/salle/commandes.js";
 import { Plan } from "./apps/salle/plan.js";
 import { type Prestataire, PrestataireSimule } from "./apps/salle/prestataire.js";
+import { Import } from "./apps/reglages/import.js";
+import { Materiel } from "./apps/reglages/materiel.js";
+import { ReglagesModule } from "./apps/reglages/reglages.http.js";
 import { SalleModule } from "./apps/salle/salle.http.js";
 import { Service } from "./apps/salle/service.js";
 import { SocleModule } from "./http/socle.module.js";
@@ -23,8 +26,9 @@ export function creerFeedy(urlBase: string, o: { prestataire?: Prestataire; tran
   const prestataire = o.prestataire ?? new PrestataireSimule();
   const clients = new Clients(base, evenements, carte, commandes, addition, prestataire), service = new Service(base, plan);
   const salle = { plan, commandes, addition, clients, service, flux };
-  @Module({ imports: [SocleModule.avec(socle), CarteModule.avec(carte), SalleModule.avec(salle)] })
+  const reglages = { materiel: new Materiel(base, evenements), import: new Import(base, evenements) };
+  @Module({ imports: [SocleModule.avec(socle), CarteModule.avec(carte), SalleModule.avec(salle), ReglagesModule.avec(reglages)] })
   class Feedy {}
-  return { socle, carte, ...salle, prestataire, module: Feedy };
+  return { socle, carte, ...salle, ...reglages, prestataire, module: Feedy };
 }
 export type Feedy = ReturnType<typeof creerFeedy>;

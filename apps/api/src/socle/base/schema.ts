@@ -33,6 +33,7 @@ export const etablissements = pgTable("etablissements", {
   teinteClients: text("teinte_clients").notNull().default("sapin"),
   teinteEquipe: text("teinte_equipe").notNull().default("brique"),
   reglages: jsonb("reglages").$type<Record<string, unknown>>().notNull().default({}),
+  adresse: text("adresse"), codePostal: text("code_postal"), ville: text("ville"), telephone: text("telephone"), email: text("email"), numeroEntreprise: text("numero_entreprise"),
   creeLe: le("cree_le").notNull().defaultNow(),
 });
 export const roles = pgTable("roles", {

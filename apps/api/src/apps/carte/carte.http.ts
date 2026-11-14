@@ -34,6 +34,11 @@ class CarteHttp {
   @Post("ingredients/:i/rupture") @HttpCode(200) rupture(@Ctx() c: Contexte, @Param("e") e: string, @Param("i") i: string) { return this.carte.declarerRupture(c, e, i); }
   @Delete("ingredients/:i/rupture") @HttpCode(200) retour(@Ctx() c: Contexte, @Param("e") e: string, @Param("i") i: string) { return this.carte.declarerRetour(c, e, i); }
 
+  @Patch("categories/:k") @HttpCode(204) async renommerCategorie(@Ctx() c: Contexte, @Param("e") e: string, @Param("k") k: string, @Body() b: unknown) { await this.carte.renommerCategorie(c, e, k, lire(z.object({ nom: z.string() }), b).nom); }
+  @Delete("categories/:k") @HttpCode(204) async supprimerCategorie(@Ctx() c: Contexte, @Param("e") e: string, @Param("k") k: string) { await this.carte.supprimerCategorie(c, e, k); }
+  @Patch("ingredients/:i") @HttpCode(204) async renommerIngredient(@Ctx() c: Contexte, @Param("e") e: string, @Param("i") i: string, @Body() b: unknown) { await this.carte.renommerIngredient(c, e, i, lire(z.object({ nom: z.string() }), b).nom); }
+  @Delete("ingredients/:i") @HttpCode(204) async supprimerIngredient(@Ctx() c: Contexte, @Param("e") e: string, @Param("i") i: string) { await this.carte.supprimerIngredient(c, e, i); }
+  @Get("plats/:p") platVu(@Ctx() c: Contexte, @Param("e") e: string, @Param("p") p: string) { return this.carte.platVu(c, e, p); }
   @Post("plats") async creerPlat(@Ctx() c: Contexte, @Param("e") e: string, @Body() b: unknown) { return { id: await this.carte.creerPlat(c, e, lire(plat, b)) }; }
   @Patch("plats/:p") @HttpCode(204) async modifierPlat(@Ctx() c: Contexte, @Param("e") e: string, @Param("p") p: string, @Body() b: unknown) { await this.carte.modifierPlat(c, e, p, lire(plat.partial(), b)); }
   @Delete("plats/:p") @HttpCode(204) async supprimerPlat(@Ctx() c: Contexte, @Param("e") e: string, @Param("p") p: string) { await this.carte.supprimerPlat(c, e, p); }

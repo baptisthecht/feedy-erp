@@ -101,7 +101,7 @@ class Compte {
 
   @Patch("etablissements/:id")
   regler(@Ctx() ctx: Contexte, @Param("id") id: string, @Body() corps: unknown) {
-    return this.s.comptes.regler(ctx, id, lire(z.object({ nom: z.string().optional(), teinteClients: z.string().optional(), teinteEquipe: z.string().optional(), reglages: z.record(z.string(), z.unknown()).optional() }), corps));
+    return this.s.comptes.regler(ctx, id, lire(z.object({ nom: z.string().optional(), teinteClients: z.string().optional(), teinteEquipe: z.string().optional(), reglages: z.record(z.string(), z.unknown()).optional(), adresse: z.string().optional(), codePostal: z.string().optional(), ville: z.string().optional(), telephone: z.string().optional(), email: z.string().optional(), numeroEntreprise: z.string().optional() }), corps));
   }
 
   @Get("etablissements/:id/apps")

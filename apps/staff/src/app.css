@@ -1,0 +1,122 @@
+/* Feedy, app de l'équipe : ce que le système de design ne fournit pas encore.
+   Tout ce qui suit est un « Ajout web » : de la mise en page et quelques variantes, construites sur les jetons --fd-*.
+   Le système lui-même (design/system/) n'est pas modifié. Préfixe « st- » pour ne rien confondre avec ses classes. */
+
+html, body, #root{ height: 100%; }
+body{ background: var(--fd-tint); }
+[hidden]{ display: none !important; }
+
+/* ---- Ajout web : mise en page (reprise des classes d'habillage des maquettes : .line, .cols, .col) ---- */
+.st-line{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.st-line--serre{ gap: 6px; }
+.st-col{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); min-width: 0; }
+.st-col--large{ gap: calc(var(--fd-block-spacing) * 1.5); }
+.st-cols{ display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--fd-block-spacing) * 2); margin-top: calc(var(--fd-block-spacing) * 1.5); align-items: start; }
+@media (min-width: 1024px){ .st-cols{ grid-template-columns: minmax(0, 1fr) 300px; } }
+.st-bloc{ margin-top: var(--fd-block-spacing); }
+.st-bloc-titre{ margin-bottom: 8px; }
+.st-note{ margin: 6px 0 0; }
+.st-debut{ align-self: flex-start; }
+.st-etroit{ max-width: var(--fd-readable-width); }
+/* Lien dans une page : encre et gras, comme dans les maquettes */
+.st-lien{ color: var(--fd-ink); font-weight: 600; font-size: var(--fd-label); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-family: var(--fd-font); }
+.st-fil a{ color: inherit; }
+
+/* ---- Ajout web : l'entrée (connexion, inscription). Large : la feuille au centre sur la teinte (maquette 20, PC).
+   Étroit : le titre sur la teinte, la feuille dessous (maquette 20, téléphone). ---- */
+.st-entree{ min-height: 100%; background: var(--fd-tint); display: grid; place-items: center; padding: 28px; }
+.st-entree-in{ width: 400px; max-width: 100%; display: flex; flex-direction: column; gap: 18px; }
+.st-entree-logo{ height: 30px; align-self: flex-start; display: block; }
+.st-entree-feuille{ background: var(--fd-bg); border-radius: var(--fd-r-sheet); padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; }
+.st-entree-form{ gap: 14px; }
+.st-entree-sous{ margin: 4px 0 0; color: var(--fd-ink-soft); }
+.st-entree-pied{ margin: 0; font-size: var(--fd-caption); color: var(--fd-tint-ink); }
+.st-entree-pied a{ color: inherit; font-weight: 700; }
+.st-entree-tel{ min-height: 100%; display: flex; flex-direction: column; }
+.st-entree-tel .fd-screen-top{ padding-top: calc(var(--fd-screen-padding) + env(safe-area-inset-top, 0px)); padding-bottom: 34px; }
+.st-entree-tel .fd-screen-title{ margin-top: 26px; }
+.st-entree-tel .fd-sheet{ flex: 1; display: flex; flex-direction: column; gap: 14px; padding-bottom: calc(var(--fd-screen-padding) + env(safe-area-inset-bottom, 0px)); }
+.st-entree-tel .st-entree-pied{ color: var(--fd-ink-soft); text-align: center; }
+
+/* ---- Ajout web : la structure sur écran étroit. Le menu de gauche laisse la place à la barre flottante de Moni
+   (fd-tabbar), en bas, à portée de pouce. Les entrées sont des liens : l'entrée en cours porte aria-current. ---- */
+.st-app{ min-height: 100%; }
+.st-tabbar{ display: none; }
+.fd-tab[aria-current="page"]{ color: var(--fd-ink); background: color-mix(in srgb, var(--fd-neutral) 75%, transparent); }
+.fd-tab[aria-current="page"] .fd-icon{ stroke-width: 2.300; }
+a.fd-tab{ text-decoration: none; min-height: var(--fd-min-touch); justify-content: center; }
+.st-side-nom{ display: none; }
+@media (max-width: 900px){
+  .st-app > .fd-side{ flex-wrap: nowrap; justify-content: space-between; padding: calc(14px + env(safe-area-inset-top, 0px)) var(--fd-screen-padding) 14px; }
+  .st-app > .fd-side .fd-nav-item{ display: none; }
+  .st-app > .fd-side .fd-side-logo{ margin: 0; height: 24px; }
+  .st-side-nom{ display: block; font-size: var(--fd-label); font-weight: 600; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st-app > .fd-app-sheet{ flex: 1; padding: var(--fd-screen-padding) var(--fd-screen-padding) calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .st-tabbar{ display: flex; position: fixed; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 10; justify-content: center; }
+  .st-tabbar .fd-tabbar-items{ max-width: 420px; }
+  .fd-toasts{ bottom: calc(92px + env(safe-area-inset-bottom, 0px)); width: calc(100vw - 32px); }
+}
+
+/* ---- Ajout web : champ de recherche (maquette 13) : une icône et un champ sur fond de bloc ---- */
+.st-search{ display: flex; align-items: center; gap: 6px; min-height: var(--fd-input-h); padding: 0 var(--fd-input-pad); border-radius: var(--fd-r-row); background: var(--fd-card); color: var(--fd-ink-soft); width: 240px; max-width: 100%; }
+.st-search input{ flex: 1; min-width: 0; align-self: stretch; border: 0; background: none; outline: none; font: 500 var(--fd-body) var(--fd-font); color: var(--fd-ink); }
+.st-search:focus-within{ outline: 2px solid var(--fd-ink); }
+@media (max-width: 900px){ .st-search{ width: 100%; } .st-tete-actions{ width: 100%; } .st-tete-actions .fd-btn--inline{ flex: 1; } }
+
+/* ---- Ajout web : tableau des plats ---- */
+.st-table{ margin-top: 6px; }
+.st-table .st-cell-vignette{ width: calc(var(--fd-cell-h) + 10px); }
+.st-table a{ color: inherit; text-decoration: none; }
+.st-table a:hover{ text-decoration: underline; }
+.st-sous{ font-size: var(--fd-caption); }
+/* Vignette d'un plat sans photo : une icône sur le fond neutre */
+span.fd-thumb{ display: grid; place-items: center; color: var(--fd-ink-soft); }
+.st-thumb-doigt{ width: var(--fd-badge); height: var(--fd-badge); border-radius: var(--fd-r-row); flex: none; }
+/* Bouton d'actions d'une ligne : le petit bouton, sans contour */
+.fd-btn--small.st-btn-nu{ box-shadow: none; padding: 0 6px; min-width: var(--fd-btn-small-h); }
+/* Menu aligné à droite de son bouton (dernière colonne d'un tableau) */
+.fd-menu-anchor.st-fin > .fd-menu{ left: auto; right: 0; }
+.fd-menu-item:disabled{ opacity: .4; cursor: not-allowed; }
+/* Ligne de liste cliquable : le lien ou le bouton prend toute la ligne */
+button.fd-row{ width: 100%; border: 0; border-radius: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.st-row-etat{ display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.st-pager{ margin-top: 12px; }
+.st-onglets{ margin-top: var(--fd-block-spacing); }
+
+/* ---- Ajout web : états de page (vide, erreur) : plus d'air qu'un état vide dans un bloc ---- */
+.st-vide{ padding-top: 60px; max-width: 560px; margin: 0 auto; }
+.st-vide b{ font-size: var(--fd-card-title); }
+.st-vide .st-line{ margin-top: 10px; justify-content: center; }
+.st-vide .st-line .fd-btn{ margin-top: 0; }
+
+/* ---- Ajout web : fiche d'un plat ---- */
+.st-prix{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 600px){ .fd-form, .st-prix{ grid-template-columns: minmax(0, 1fr); } }
+.st-ingredient{ flex-wrap: wrap; }
+.st-ingredient .fd-row-title{ flex-wrap: wrap; white-space: normal; }
+@media (max-width: 600px){ .st-ingredient .fd-row-main{ flex-basis: 100%; } .st-ingredient .fd-pills{ margin-right: auto; } }
+.st-ingredient .fd-pills{ flex-wrap: nowrap; gap: 4px; }
+.st-setting-texte b{ font-weight: 600; display: block; }
+.fd-card > label.fd-setting{ cursor: pointer; }
+.st-banner{ margin-top: var(--fd-block-spacing); flex-wrap: wrap; }
+.st-banner .fd-banner-main{ flex-basis: 220px; }
+.st-danger{ color: var(--fd-alert); box-shadow: inset 0 0 0 1.200px var(--fd-alert); }
+/* En confort (au doigt), les petits boutons et les pilules gardent une cible de 44 px */
+[data-density="comfort"] .fd-btn--small, [data-density="comfort"] .st-cible{ min-height: var(--fd-min-touch); }
+
+/* ---- Ajout web : cases à cocher des allergènes (une vraie case dans son libellé), en grille ---- */
+.st-cases{ border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.st-cases legend{ padding: 0 0 4px; font-size: var(--fd-label); font-weight: 600; }
+.st-case{ display: flex; align-items: center; gap: 8px; min-height: var(--fd-min-touch); cursor: pointer; }
+[data-density="dense"] .st-case{ min-height: var(--fd-nav-h); }
+.st-case .fd-tick{ margin: 0; }
+
+/* ---- Ajout web : ligne d'un ingrédient : le nom et ses plats, puis ses actions (qui passent dessous sur un écran étroit) ---- */
+.st-ing{ flex-wrap: wrap; }
+.st-ing .fd-row-main{ flex: 1 1 220px; }
+.st-ing .fd-row-sub{ white-space: normal; }
+.st-ing-tags{ display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+.st-swatches{ display: flex; gap: 10px; flex-wrap: wrap; }
+[data-density="comfort"] .fd-swatch{ width: 36px; height: 36px; margin: 4px; }
+.fd-setting > .fd-btn{ flex: none; white-space: nowrap; }
+.fd-card > .fd-setting{ padding-block: 4px; }
