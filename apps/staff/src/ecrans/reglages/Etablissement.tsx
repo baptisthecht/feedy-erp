@@ -1,15 +1,15 @@
 /** Écran 16 : l'établissement. Ses coordonnées, ses deux teintes et ce qu'il montre à ses clients. Un seul bouton « Enregistrer ». */
 import { ecrireMontant } from "@feedy/core";
-import { CircleX, Info, Plus } from "lucide-react";
-import { type FormEvent, useEffect, useState } from "react";
-import { api, adressePhoto, type Etablissement as Etab, messageDe, type Plat } from "../../api";
+import { CircleX, Info, Plus, Trash2, Upload } from "lucide-react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { api, adressePhoto, deposerPhoto, type Etablissement as Etab, messageDe, type Plat } from "../../api";
 import { Bouton, Champ, ErreurChamp, Ic, useDire } from "../../outils";
 import { useEtablissement, useSession } from "../../session";
 import { Cadre, TEINTES } from "./commun";
 
 interface Saisie {
   nom: string; adresse: string; codePostal: string; ville: string; telephone: string; email: string; numeroEntreprise: string;
-  teinteClients: string; teinteEquipe: string;
+  teinteClients: string; teinteEquipe: string; logo: string;
   tempsEstime: boolean; suiviParPlat: boolean; platsIndisponibles: "masques" | "gris"; pourboireParDefaut: number | null;
   commandeClient: "directe" | "validation"; tempsViseCuisine: string;
 }
@@ -20,7 +20,7 @@ const depuis = (e: Etab): Saisie => {
   const r = e.reglages;
   return {
     nom: e.nom, adresse: e.adresse ?? "", codePostal: e.codePostal ?? "", ville: e.ville ?? "", telephone: e.telephone ?? "", email: e.email ?? "", numeroEntreprise: e.numeroEntreprise ?? "",
-    teinteClients: e.teinteClients, teinteEquipe: e.teinteEquipe,
+    teinteClients: e.teinteClients, teinteEquipe: e.teinteEquipe, logo: e.logo ?? "",
     tempsEstime: r.tempsEstime !== false, suiviParPlat: r.suiviParPlat !== false, platsIndisponibles: r.platsIndisponibles === "gris" ? "gris" : "masques",
     pourboireParDefaut: typeof r.pourboireParDefaut === "number" ? r.pourboireParDefaut : null,
     commandeClient: r.commandeClient === "validation" ? "validation" : "directe",
@@ -37,6 +37,8 @@ export function Etablissement() {
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [refus, setRefus] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
+  const refLogo = useRef<HTMLInputElement>(null);
+  const [depot, setDepot] = useState(false);
   const [exemple, setExemple] = useState<Plat | null>(null);
   const peutModifier = peut("etablissements.modifier");
   // on change d'établissement : la saisie repart de ses valeurs
@@ -51,6 +53,12 @@ export function Etablissement() {
   const regler = <K extends keyof Saisie>(cle: K, valeur: Saisie[K]) => {
     setS((x) => ({ ...x, [cle]: valeur }));
     if (cle in erreurs) setErreurs(({ [cle as keyof Erreurs]: _corrigee, ...reste }) => reste);
+  };
+  const deposerLogo = async (f: File | undefined) => {
+    if (!f) return;
+    setDepot(true);
+    try { regler("logo", (await deposerPhoto(etablissement.id, f)).adresse); dire("Le logo est prêt. Enregistrez pour l’afficher à vos clients."); }
+    catch (e2) { dire(messageDe(e2), { alerte: true }); } finally { setDepot(false); if (refLogo.current) refLogo.current.value = ""; }
   };
 
   const enregistrer = async (e: FormEvent) => {
@@ -70,7 +78,7 @@ export function Etablissement() {
     try {
       await api("PATCH", base, {
         nom: s.nom.trim(), adresse: s.adresse, codePostal: s.codePostal, ville: s.ville, telephone: s.telephone, email: s.email, numeroEntreprise: s.numeroEntreprise,
-        teinteClients: s.teinteClients, teinteEquipe: s.teinteEquipe,
+        teinteClients: s.teinteClients, teinteEquipe: s.teinteEquipe, logo: s.logo || null,
         reglages: { tempsEstime: s.tempsEstime, suiviParPlat: s.suiviParPlat, platsIndisponibles: s.platsIndisponibles, pourboireParDefaut: s.pourboireParDefaut, commandeClient: s.commandeClient, tempsViseCuisine: minutes },
       });
       await rafraichir();
@@ -121,6 +129,16 @@ export function Etablissement() {
 
             <div className="st-col">
               <div><h2 className="fd-section-title">Ce que voient vos clients</h2><p className="st-entree-sous">Sur la carte, la commande et le paiement, c’est votre restaurant qui s’affiche, pas Feedy.</p></div>
+              <div>
+                <div className="fd-label st-bloc-titre">Votre logo</div>
+                <div className="st-line st-logo-ligne">
+                  {s.logo ? <img className="fd-avatar st-logo" src={adressePhoto(s.logo)} alt="Logo du restaurant" /> : <span className="fd-avatar st-logo st-logo--vide" aria-hidden="true">{initiales(s.nom || etablissement.nom)}</span>}
+                  <input ref={refLogo} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(ev) => void deposerLogo(ev.target.files?.[0])} />
+                  <Bouton classe="fd-btn--secondary fd-btn--small" occupe={depot} onClick={() => refLogo.current?.click()}><Ic i={Upload} />{s.logo ? "Changer le logo" : "Ajouter un logo"}</Bouton>
+                  {s.logo && <Bouton classe="fd-btn--secondary fd-btn--small" onClick={() => regler("logo", "")}><Ic i={Trash2} />Retirer</Bouton>}
+                </div>
+                <p className="fd-caption st-note">{s.logo ? "Il remplace vos initiales en haut des écrans de vos clients, après l’enregistrement." : "Sans logo, vos clients voient les initiales du restaurant."} Une image carrée rend le mieux.</p>
+              </div>
               <div>
                 <div className="fd-label st-bloc-titre">Votre teinte</div>
                 {nuancier("teinteClients", "Teinte de vos clients")}
@@ -174,7 +192,7 @@ export function Etablissement() {
             {/* Une image de l'écran du client, pas un écran : rien n'y est cliquable, et les lecteurs d'écran le passent. */}
             <div className="st-apercu" data-tint={s.teinteClients} data-density="comfort" aria-hidden="true">
               <div className="fd-screen-top">
-                <div className="st-line st-apercu-tete"><span className="fd-avatar st-apercu-avatar">{initiales(s.nom || etablissement.nom)}</span><div><div className="fd-card-title">{s.nom || etablissement.nom}</div><div className="fd-label">Table 12</div></div></div>
+                <div className="st-line st-apercu-tete">{s.logo ? <img className="fd-avatar st-apercu-avatar st-logo" src={adressePhoto(s.logo)} alt="" /> : <span className="fd-avatar st-apercu-avatar">{initiales(s.nom || etablissement.nom)}</span>}<div><div className="fd-card-title">{s.nom || etablissement.nom}</div><div className="fd-label">Table 12</div></div></div>
                 <div className="fd-pills st-apercu-pills"><span className="fd-pill fd-pill--tint" aria-pressed="true">Entrées</span><span className="fd-pill fd-pill--tint">Plats</span><span className="fd-pill fd-pill--tint">Desserts</span></div>
               </div>
               <div className="fd-sheet">

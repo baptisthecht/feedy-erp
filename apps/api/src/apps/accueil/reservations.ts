@@ -357,7 +357,7 @@ export class Reservations {
       const actives = new Set((await tx.select({ app: appsActives.app }).from(appsActives).where(eq(appsActives.etablissementId, e.id))).map((a) => a.app));
       const m = await momentDans(tx, e.id);
       return {
-        restaurant: { nom: e.nom, teinte: e.teinteClients, langue: e.langue, monnaie: e.monnaie, adresse: e.adresse, codePostal: e.codePostal, ville: e.ville, telephone: e.telephone,
+        restaurant: { nom: e.nom, teinte: e.teinteClients, logo: e.logo, langue: e.langue, monnaie: e.monnaie, adresse: e.adresse, codePostal: e.codePostal, ville: e.ville, telephone: e.telephone,
           ouverture: ouverture(e.reglages.horaires as Horaires | undefined, e.reglages.fermetures as Fermeture[] | undefined, { date: m.aujourdhui, jour: m.jour, heure: m.heure }) },
         aujourdhui: m.aujourdhui,
         reservations: actives.has("reservations") ? { groupeMax: r.groupeMaxEnLigne, horizonJours: r.horizonJours,
@@ -382,7 +382,7 @@ export class Reservations {
     const l = local(r!.debut, e.fuseau);
     return { nom: r!.nom, couverts: r!.couverts, date: l.date, heure: l.heure, etat: r!.etat, demandes: r!.demandes, modifiable: (r!.etat === "confirmee" || r!.etat === "en-attente") && r!.debut.getTime() > Date.now(),
       garantie: r!.garantieSorte ? { sorte: r!.garantieSorte, montant: r!.garantieMontant!, politique: r!.garantiePolitique!, etat: r!.garantieEtat! } : null,
-      restaurant: { nom: e.nom, adresse: e.adresse, codePostal: e.codePostal, ville: e.ville, telephone: e.telephone } };
+      restaurant: { nom: e.nom, logo: e.logo, adresse: e.adresse, codePostal: e.codePostal, ville: e.ville, telephone: e.telephone } };
   }
   /** La réservation que désigne un lien. Un lien inconnu, déjà utilisé ou d'un autre établissement ne dit rien de plus. */
   private async parLien(tx: Tx, l: Lieu, lien: string): Promise<Reservation> {

@@ -229,7 +229,7 @@ export class Soirees {
       await this.libererRetenues(tx, o.soireeId);
       const s = await this.chargerDans(tx, o.etablissementId, o.soireeId), etab = await etablissement(tx, o.etablissementId), fermee = venteFermee(s, new Date());
       const restantes = Math.max(0, s.places - s.placesVendues);
-      return { restaurant: { nom: etab.nom, teinte: etab.teinteClients }, titre: s.titre, description: s.description, debut: s.debut, menu: s.menu, prix: s.prix, options: s.options, placesRestantes: restantes, complet: restantes === 0,
+      return { restaurant: { nom: etab.nom, teinte: etab.teinteClients, logo: etab.logo }, titre: s.titre, description: s.description, debut: s.debut, menu: s.menu, prix: s.prix, options: s.options, placesRestantes: restantes, complet: restantes === 0,
         venteOuverte: !fermee && restantes > 0, raisonFermeture: fermee ? fermee.message : restantes === 0 ? "Cette soirée est complète." : null, finVentes: s.finVentes, regle: s.regle, limiteAnnulation: s.limiteAnnulation, regleAnnoncee: this.regleDite(s, etab.fuseau), placesMaxParBillet: PLACES_MAX_PAR_BILLET };
     });
   }

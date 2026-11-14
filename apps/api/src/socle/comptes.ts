@@ -85,11 +85,13 @@ export class Comptes {
   }
 
   /** Modifie les réglages d'un établissement. Le pays ne se change pas ici (règle A49-R1). */
-  async regler(ctx: Contexte, etablissementId: string, r: { nom?: string; teinteClients?: string; teinteEquipe?: string; reglages?: Record<string, unknown>; adresse?: string; codePostal?: string; ville?: string; telephone?: string; email?: string; numeroEntreprise?: string }) {
+  async regler(ctx: Contexte, etablissementId: string, r: { nom?: string; teinteClients?: string; teinteEquipe?: string; logo?: string | null; reglages?: Record<string, unknown>; adresse?: string; codePostal?: string; ville?: string; telephone?: string; email?: string; numeroEntreprise?: string }) {
     if (!ctx.droits.has("etablissements.modifier")) throw interdit("etablissements.modifier");
     if (!ctx.etablissements.has(etablissementId)) throw introuvable("Cet établissement");
     for (const t of [r.teinteClients, r.teinteEquipe]) if (t !== undefined && !TEINTES.includes(t)) throw invalide("teinte-inconnue", `Cette teinte n'existe pas. Teintes proposées : ${TEINTES.join(", ")}.`);
     if (r.nom !== undefined && !r.nom.trim()) throw invalide("nom-manquant", "Donnez un nom à l'établissement.");
+    // le logo est un fichier déposé chez Feedy, jamais une adresse extérieure
+    if (r.logo && !/^\/(fichiers|photos)\/[\w.-]+$/.test(r.logo)) throw invalide("logo-invalide", "Ce logo ne peut pas être utilisé. Déposez une image depuis les réglages de l'établissement.");
     // les horaires et les fermetures se rangent dans les réglages : { horaires: { "2": [["12:00","14:30"]] }, fermetures: [{ du, au, raison }] }
     const souci = r.reglages ? verifierHoraires(r.reglages.horaires, r.reglages.fermetures) : null;
     if (souci) throw invalide("horaires-invalides", souci);
@@ -97,7 +99,7 @@ export class Comptes {
       const [avant] = await tx.select().from(etablissements).where(eq(etablissements.id, etablissementId));
       if (!avant) throw introuvable("Cet établissement");
       const [apres] = await tx.update(etablissements).set({
-        ...(r.nom !== undefined && { nom: r.nom.trim() }), ...(r.teinteClients && { teinteClients: r.teinteClients }), ...(r.teinteEquipe && { teinteEquipe: r.teinteEquipe }),
+        ...(r.nom !== undefined && { nom: r.nom.trim() }), ...(r.teinteClients && { teinteClients: r.teinteClients }), ...(r.teinteEquipe && { teinteEquipe: r.teinteEquipe }), ...(r.logo !== undefined && { logo: r.logo || null }),
         ...(r.reglages && { reglages: { ...avant.reglages, ...r.reglages } }),
         ...(r.adresse !== undefined && { adresse: r.adresse.trim() }), ...(r.codePostal !== undefined && { codePostal: r.codePostal.trim() }), ...(r.ville !== undefined && { ville: r.ville.trim() }),
         ...(r.telephone !== undefined && { telephone: r.telephone.trim() }), ...(r.email !== undefined && { email: r.email.trim() }), ...(r.numeroEntreprise !== undefined && { numeroEntreprise: r.numeroEntreprise.trim() }),

@@ -98,7 +98,7 @@ export class Clients {
       const actives = new Set((await tx.select({ app: appsActives.app }).from(appsActives).where(eq(appsActives.etablissementId, t.etablissementId))).map((a) => a.app));
       const r = e.reglages;
       return {
-        restaurant: { nom: e.nom, teinte: e.teinteClients, langue: e.langue, monnaie: e.monnaie,
+        restaurant: { nom: e.nom, teinte: e.teinteClients, logo: e.logo, langue: e.langue, monnaie: e.monnaie,
           // ouvert ou fermé d'après les horaires saisis ; null tant que le restaurant n'a pas saisi ses horaires
           ouverture: ouverture(r.horaires as Horaires | undefined, r.fermetures as Fermeture[] | undefined, await this.moment(tx, t.etablissementId)) },
         table: t.table,

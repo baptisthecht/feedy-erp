@@ -61,6 +61,7 @@ Tous les écrans de la phase 2, de la caisse et de la phase 3 compilent, mais pr
 | Comptabilité | `/comptabilite` | Le journal d'un mois ; un export ; clôturer un mois puis « Comparer avec aujourd'hui » ; un compte de comptable |
 | Avis | `/avis` | Répondre à un avis avec un modèle ; les réglages |
 | Abonnement | `/abonnement` | Passer d'un forfait aux apps à la carte ; résilier ; récupérer ses données |
+| Logo | `/reglages` | Déposer un logo, enregistrer, ouvrir une page de client : il remplace les initiales ; un logo large ou sombre |
 | Caisse | `/caisse` | Ouvrir une session avec 100 €, la fermer en comptant 98 € : « 2,00 € manquants » |
 | Vente au comptoir | `/caisse/vente` | Vendre un plat, payer en espèces avec 20 €, vérifier la monnaie rendue ; le panier part en cuisine avant le paiement |
 | Tickets de caisse | `/caisse/tickets` | Annuler un ticket, ouvrir le ticket d'annulation ; un remboursement partiel |

@@ -185,7 +185,7 @@ export class EvenementsPrives {
       const [d] = await tx.select().from(devis).where(eq(devis.id, o.devisId));
       if (d!.etat === "remplace") throw conflit("devis-remplace", "Ce devis a été remplacé par une nouvelle version. Utilisez le lien du dernier e-mail reçu, ou appelez le restaurant.");
       const x = await this.charger(tx, o.etablissementId, d!.evenementId), etab = await etablissement(tx, o.etablissementId);
-      return { restaurant: { nom: etab.nom, teinte: etab.teinteClients }, evenement: { sorte: x.sorte, date: x.dateEvenement, heure: x.heure, convives: x.convives }, lignes: d!.lignes.map(({ libelle, quantite, prixUnitaire, taux }) => ({ libelle, quantite, prixUnitaire, taux })), tva: d!.tva, totalHt: d!.totalHt, totalTtc: d!.totalTtc,
+      return { restaurant: { nom: etab.nom, teinte: etab.teinteClients, logo: etab.logo }, evenement: { sorte: x.sorte, date: x.dateEvenement, heure: x.heure, convives: x.convives }, lignes: d!.lignes.map(({ libelle, quantite, prixUnitaire, taux }) => ({ libelle, quantite, prixUnitaire, taux })), tva: d!.tva, totalHt: d!.totalHt, totalTtc: d!.totalTtc,
         acompte: acompteDe(d!.totalTtc, d!.acomptePourcent), conditions: d!.conditions, etat: d!.etat, valableJusquAu: d!.valableJusquAu, expire: !!d!.valableJusquAu && d!.valableJusquAu <= new Date() && d!.etat === "envoye", accepteLe: d!.accepteLe };
     });
   }

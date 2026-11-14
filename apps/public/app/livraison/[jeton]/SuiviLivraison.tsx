@@ -33,7 +33,7 @@ export function SuiviLivraison({ jeton, initial }: { jeton: string; initial: Liv
   );
   return (
     <Ecran teinte={v.restaurant.teinte}>
-      <HautResto nom={v.restaurant.nom} sous={`Commande n°${NB}${v.numero}`} titre={TITRES[v.etape]} mention={v.etape === "partie" && arrivee ? <><Clock className="fd-icon" aria-hidden="true" /> Arrivée estimée vers {arrivee}</> : undefined} />
+      <HautResto nom={v.restaurant.nom} logo={v.restaurant.logo} sous={`Commande n°${NB}${v.numero}`} titre={TITRES[v.etape]} mention={v.etape === "partie" && arrivee ? <><Clock className="fd-icon" aria-hidden="true" /> Arrivée estimée vers {arrivee}</> : undefined} />
       <main className="fd-sheet">
         <Coupure enLigne={enLigne && !coupe} reessayer={() => void relire()} />
         {erreur && !coupe && <Alerte titre="Cette page n’est pas à jour.">{erreur}</Alerte>}

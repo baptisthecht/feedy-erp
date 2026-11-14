@@ -7,7 +7,7 @@ import { CalendarX, Check, ChevronLeft, Copy, Link2Off, Minus, Plus, RefreshCw, 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useId, useState } from "react";
-import { initiales } from "@/lib/texte";
+import { adressePhoto, initiales } from "@/lib/texte";
 
 // ---------- L'écran : la teinte du restaurant, et le court message du bas
 
@@ -36,7 +36,13 @@ export function Ecran({ teinte, children }: { teinte?: string; children: ReactNo
 }
 
 /** Le haut teinté : le rond du restaurant (ou un retour), son nom, une mention, puis un titre. Sans titre, le nom du restaurant est le titre de la page. */
-export function HautResto({ nom, sous, retour, retourNom, droite, titre, grand, mention, children }: { nom: string; sous?: ReactNode; retour?: string | (() => void); retourNom?: string; droite?: ReactNode; titre?: string; grand?: string; mention?: ReactNode; children?: ReactNode }) {
+/** Le rond du restaurant : son logo s'il en a un, sinon ses initiales à l'encre de sa teinte. */
+export function Rond({ nom, logo, classe = "" }: { nom: string; logo?: string | null; classe?: string }) {
+  return logo ? <img className={`fd-avatar pc-enseigne pc-logo ${classe}`.trim()} src={adressePhoto(logo)} alt="" />
+    : <span className={`fd-avatar pc-enseigne ${classe}`.trim()} aria-hidden="true">{initiales(nom)}</span>;
+}
+
+export function HautResto({ nom, logo, sous, retour, retourNom, droite, titre, grand, mention, children }: { nom: string; logo?: string | null; sous?: ReactNode; retour?: string | (() => void); retourNom?: string; droite?: ReactNode; titre?: string; grand?: string; mention?: ReactNode; children?: ReactNode }) {
   const Nom = titre || grand ? "p" : "h1";
   return (
     <header className="fd-screen-top">
@@ -44,7 +50,7 @@ export function HautResto({ nom, sous, retour, retourNom, droite, titre, grand, 
         <div className="pc-line pc-serre">
           {typeof retour === "string" ? <Link className="fd-round pc-retour" href={retour} aria-label={retourNom}><ChevronLeft className="fd-icon" aria-hidden="true" /></Link>
             : retour ? <button className="fd-round pc-retour" type="button" aria-label={retourNom} onClick={retour}><ChevronLeft className="fd-icon" aria-hidden="true" /></button>
-            : <span className="fd-avatar pc-enseigne" aria-hidden="true">{initiales(nom)}</span>}
+            : <Rond nom={nom} logo={logo} />}
           <div className="pc-min0"><Nom className="fd-card-title pc-resto-nom pc-m0">{nom}</Nom>{sous && <div className="fd-label pc-coupe">{sous}</div>}</div>
         </div>
         {droite}

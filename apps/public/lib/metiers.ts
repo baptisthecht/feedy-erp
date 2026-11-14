@@ -8,10 +8,10 @@ import type { FormuleVue, LignePanier, Ouverture, PlatVu } from "./types";
 // ---------- La borne de commande (A46)
 
 export type LieuBorne = "sur-place" | "emporter";
-export interface BorneIndisponible { disponible: false; message: string; restaurant: { nom: string; teinte: string; langue: string; monnaie: string }; borne: { nom: string } }
+export interface BorneIndisponible { disponible: false; message: string; restaurant: { nom: string; teinte: string; logo?: string | null; langue: string; monnaie: string }; borne: { nom: string } }
 export interface BorneDisponible {
   disponible: true; message: null;
-  restaurant: { nom: string; teinte: string; langue: string; monnaie: string; ouverture: Ouverture | null };
+  restaurant: { nom: string; teinte: string; logo?: string | null; langue: string; monnaie: string; ouverture: Ouverture | null };
   borne: { nom: string };
   choix: { surPlace: boolean; aEmporter: boolean };
   suggestions: boolean; inactiviteSecondes: number;
@@ -28,7 +28,7 @@ export type LieuChambre = "chambre" | "restaurant";
 export type Repas = "petit-dejeuner" | "dejeuner" | "diner";
 export const REPAS: { cle: Repas; libelle: string }[] = [{ cle: "petit-dejeuner", libelle: "Petit-déjeuner" }, { cle: "dejeuner", libelle: "Déjeuner" }, { cle: "diner", libelle: "Dîner" }];
 export interface ChambrePage {
-  restaurant: { nom: string; teinte: string; langue: string; monnaie: string; ouverture: Ouverture | null };
+  restaurant: { nom: string; teinte: string; logo?: string | null; langue: string; monnaie: string; ouverture: Ouverture | null };
   chambre: string; peutCommander: boolean;
   sejour: { formule: string; formuleLibelle: string; repasCompris: Repas[]; repasDejaPris: (Repas | null)[] } | null;
   categories: { id: string; nom: string }[]; plats: PlatVu[]; formules: FormuleVue[];
@@ -57,7 +57,7 @@ export interface SitePage {
 
 export type EtapeCourse = "attribuee" | "partie" | "livree" | "echec";
 export interface LivraisonVue {
-  restaurant: { nom: string; teinte: string; telephone: string | null };
+  restaurant: { nom: string; teinte: string; logo?: string | null; telephone: string | null };
   numero: number; etape: EtapeCourse; message: string;
   etapes: { cle: EtapeCourse | "en-cuisine"; libelle: string }[];
   adresse: string | null; livreur: string | null; arriveeEstimee: string | null; livreeLe: string | null;

@@ -4,7 +4,8 @@ import { Utensils } from "lucide-react";
 import { ChevronLeft, RefreshCw, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { type ReactNode, useEffect, useId, useRef } from "react";
-import { heure, initiales, pastelDe } from "@/lib/texte";
+import { heure, pastelDe } from "@/lib/texte";
+import { Rond } from "./communs";
 import { useTable } from "./Table";
 
 /** Une fenêtre qui monte du bas : l'élément natif <dialog>, donc Échap et le piège du focus marchent tout seuls. */
@@ -43,7 +44,7 @@ export function Avatar({ nom, moi }: { nom: string | null; moi?: boolean }) {
 /** Le rond du restaurant : ses initiales, à l'encre de sa teinte. */
 export function Enseigne() {
   const { carte } = useTable();
-  return <span className="fd-avatar pc-enseigne" aria-hidden="true">{initiales(carte.restaurant.nom)}</span>;
+  return <Rond nom={carte.restaurant.nom} logo={carte.restaurant.logo} />;
 }
 
 /** Le haut teinté d'un écran : un retour, une mention à droite, puis un titre ou un grand montant. */

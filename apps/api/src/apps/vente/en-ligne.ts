@@ -130,7 +130,7 @@ export class EnLigne {
       const raison = enPause(rg) ? "pause" as const : !h || !Object.keys(h).length ? "horaires-manquants" as const : ![...retrait, ...livraison].some((c) => !c.complet) ? "aucun-creneau" as const : null;
       const messages = { pause: "Le restaurant ne prend pas de commande en ligne pour le moment. Revenez un peu plus tard.", "horaires-manquants": "Le restaurant n'a pas encore ouvert la commande en ligne.", "aucun-creneau": "Il n'y a plus de créneau disponible pour le moment. Revenez un peu plus tard." };
       return {
-        restaurant: { nom: e.nom, teinte: e.teinteClients, langue: e.langue, monnaie: e.monnaie, adresse: e.adresse, codePostal: e.codePostal, ville: e.ville, telephone: e.telephone,
+        restaurant: { nom: e.nom, teinte: e.teinteClients, logo: e.logo, langue: e.langue, monnaie: e.monnaie, adresse: e.adresse, codePostal: e.codePostal, ville: e.ville, telephone: e.telephone,
           ouverture: ouverture(h, e.reglages.fermetures as Fermeture[] | undefined, await moment(tx, e.id)) },
         commande: { ouverte: raison === null, raison, message: raison ? messages[raison] : null, retrait: r.retrait, livraison: r.livraison, minimum: r.minimum, delaiPreparation: r.delaiPreparation, delaiLivraison: r.delaiLivraison,
           zones: r.livraison ? r.zones.map((z) => ({ nom: z.nom, codesPostaux: z.codesPostaux, frais: z.frais, minimum: z.minimum ?? r.minimum })) : [], prestataire: this.prestataire.nom },
@@ -266,7 +266,7 @@ export class EnLigne {
       const ls = await tx.select().from(lignes).where(eq(lignes.commandeId, c.id)).orderBy(lignes.creeLe), total = await this.totalDe(tx, c.id), mode = modeDe(c.canal);
       const ps = await tx.select({ statut: paiements.statut }).from(paiements).where(eq(paiements.commandeId, c.id));
       return {
-        restaurant: { nom: e.nom, teinte: e.teinteClients, langue: e.langue, monnaie: e.monnaie, adresse: e.adresse, codePostal: e.codePostal, ville: e.ville, telephone: e.telephone },
+        restaurant: { nom: e.nom, teinte: e.teinteClients, logo: e.logo, langue: e.langue, monnaie: e.monnaie, adresse: e.adresse, codePostal: e.codePostal, ville: e.ville, telephone: e.telephone },
         numero: c.numero, mode, etape: etapeDe(c, ls), etapes: etapesDe(mode), prevueLe: c.prevueLe, prenom: prenomDe(c.clientNom), adresseLivraison: c.adresseLivraison, raisonRefus: c.raisonRefus,
         lignes: ls.filter((l) => l.etat !== "annulee").map((l) => ({ nom: l.nom, quantite: l.quantite, prix: l.prixUnitaire * l.quantite, options: l.options.map((x) => x.nom), note: l.note })),
         total, frais: c.fraisLivraison, aPayer: total + c.fraisLivraison,

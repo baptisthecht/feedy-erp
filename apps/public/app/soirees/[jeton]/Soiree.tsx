@@ -55,7 +55,7 @@ export function Soiree({ jeton, page }: { jeton: string; page: SoireePage }) {
   const ouverte = page.venteOuverte;
   return (
     <Ecran teinte={page.restaurant.teinte}>
-      <HautResto nom={page.restaurant.nom} titre={page.titre} mention={<span className="pc-line pc-serre"><CalendarDays className="fd-icon" aria-hidden="true" />{quand(page.debut)}</span>} />
+      <HautResto nom={page.restaurant.nom} logo={page.restaurant.logo} titre={page.titre} mention={<span className="pc-line pc-serre"><CalendarDays className="fd-icon" aria-hidden="true" />{quand(page.debut)}</span>} />
       <main className="fd-sheet">
         {refus && <Alerte titre="Vos places ne sont pas réservées">{refus}</Alerte>}
         {!ouverte && <div className="fd-banner fd-banner--warning" role="status"><Info className="fd-icon" aria-hidden="true" /><div className="fd-banner-main"><b>La vente est fermée</b><span>{page.raisonFermeture ?? "Cette soirée n’est plus en vente."} Pour une place, appelez le restaurant.</span></div></div>}

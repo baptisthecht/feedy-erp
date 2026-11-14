@@ -54,6 +54,21 @@ describe("inscription", () => {
   });
 });
 
+describe("logo de l'établissement", () => {
+  it("se règle avec un fichier déposé, se retire, et refuse une adresse extérieure", async () => {
+    const r = await restaurant();
+    expect((await s.comptes.etablissements(r.ctx))[0]!.logo).toBeNull();
+    await s.comptes.regler(r.ctx, r.etablissementId, { logo: "/fichiers/3f0c1f4e-1111-4222-8333-444455556666" });
+    expect((await s.comptes.etablissements(r.ctx))[0]!.logo).toBe("/fichiers/3f0c1f4e-1111-4222-8333-444455556666");
+    await s.comptes.regler(r.ctx, r.etablissementId, { nom: "Le Comptoir" }); // sans parler du logo, il reste
+    expect((await s.comptes.etablissements(r.ctx))[0]!.logo).toBe("/fichiers/3f0c1f4e-1111-4222-8333-444455556666");
+    for (const mauvais of ["https://ailleurs.exemple/logo.png", "javascript:alert(1)", "/fichiers/../secret"])
+      expect((await refus(s.comptes.regler(r.ctx, r.etablissementId, { logo: mauvais }))).code).toBe("logo-invalide");
+    await s.comptes.regler(r.ctx, r.etablissementId, { logo: null });
+    expect((await s.comptes.etablissements(r.ctx))[0]!.logo).toBeNull();
+  });
+});
+
 describe("séparation des restaurants", () => {
   it("un compte ne voit jamais les données d'un autre, même avec une requête sans filtre", async () => {
     const a = await restaurant("Chez A"), b = await restaurant("Chez B");

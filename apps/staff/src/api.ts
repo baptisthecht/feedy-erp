@@ -79,7 +79,7 @@ export interface CompteDe { compteId: string; nom: string; membreId: string }
 export interface Connexion { jeton: string; nom: string; comptes: CompteDe[] }
 export interface Moi { nom: string; email: string; comptes: CompteDe[] }
 export interface ContexteVu { membreId: string; role: string; droits: string[]; etablissements: string[] }
-export interface Etablissement { id: string; nom: string; pays: string; teinteClients: string; teinteEquipe: string; reglages: Record<string, unknown>;
+export interface Etablissement { id: string; nom: string; pays: string; teinteClients: string; teinteEquipe: string; logo?: string | null; reglages: Record<string, unknown>;
   adresse: string | null; codePostal: string | null; ville: string | null; telephone: string | null; email: string | null; numeroEntreprise: string | null }
 export interface AppVue { cle: string; nom: string; numero: string; phase: number; besoinDe: string[]; active: boolean; toujoursActive: boolean }
 

@@ -36,7 +36,7 @@ export function FicheEnLigne({ id }: { id: string }) {
 
   if (!plat) return (
     <>
-      <HautResto nom={boutique.restaurant.nom} retour={base} retourNom="Revenir à la carte" />
+      <HautResto nom={boutique.restaurant.nom} logo={boutique.restaurant.logo} retour={base} retourNom="Revenir à la carte" />
       <main className="fd-sheet"><div className="fd-empty pc-vide-haut"><b className="pc-vide-titre">Ce plat n’est plus à la carte</b><p>Le restaurant vient peut-être de le retirer. Il reste d’autres plats.</p><Link className="fd-btn fd-btn--inline" href={base}>Voir la carte</Link></div></main>
     </>
   );
@@ -130,7 +130,7 @@ export function FicheEnLigne({ id }: { id: string }) {
         </div>
       ) : (
         <>
-          <HautResto nom={boutique.restaurant.nom} retour={base} retourNom="Revenir à la carte" />
+          <HautResto nom={boutique.restaurant.nom} logo={boutique.restaurant.logo} retour={base} retourNom="Revenir à la carte" />
           <main className="fd-sheet">{corps}</main>
         </>
       )}

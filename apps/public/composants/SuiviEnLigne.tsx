@@ -128,7 +128,7 @@ export function SuiviEnLigne({ jeton, initial }: { jeton: string; initial: Suivi
 
   return (
     <Ecran teinte={s.restaurant.teinte}>
-      <HautResto nom={s.restaurant.nom} sous={`Commande n°${NB}${s.numero}`} titre={s.etape === "a-payer" ? undefined : titre} grand={s.etape === "a-payer" ? prix(s.aPayer) : undefined} mention={s.etape === "a-payer" && phase === "attente" ? "Paiement en cours" : sousTitre} />
+      <HautResto nom={s.restaurant.nom} logo={s.restaurant.logo} sous={`Commande n°${NB}${s.numero}`} titre={s.etape === "a-payer" ? undefined : titre} grand={s.etape === "a-payer" ? prix(s.aPayer) : undefined} mention={s.etape === "a-payer" && phase === "attente" ? "Paiement en cours" : sousTitre} />
       <main className="fd-sheet">
         <Coupure enLigne={enLigne && !coupe} reessayer={() => void relire()} />
 

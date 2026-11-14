@@ -40,7 +40,7 @@ export class Ecrans {
     return this.parJeton(jeton, async (tx, o) => {
       const e = await etablissement(tx, o.etablissementId), r = lireEcran((await reglagesDe(tx, o.compteId, o.etablissementId)).ecran);
       const c = await this.colonnesDans(tx, o.etablissementId, r.afficher);
-      return { restaurant: { nom: e.nom, teinte: e.teinteClients, langue: e.langue }, afficher: r.afficher, son: r.son,
+      return { restaurant: { nom: e.nom, teinte: e.teinteClients, logo: e.logo, langue: e.langue }, afficher: r.afficher, son: r.son,
         enPreparation: c.enPreparation.map((x) => ({ affiche: x.affiche })), pretes: c.pretes.map((x) => ({ affiche: x.affiche, depuis: x.depuis })) };
     });
   }

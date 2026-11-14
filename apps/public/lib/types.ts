@@ -20,7 +20,7 @@ export interface FormuleVue { id: string; nom: string; description: string; prix
 /** Ce que le client a choisi à une étape, tel que l'API l'attend. */
 export interface ChoixEnvoye { etapeId: string; platId: string; options?: string[] }
 export interface CarteVue {
-  restaurant: { nom: string; teinte: string; langue: string; monnaie: string };
+  restaurant: { nom: string; teinte: string; logo?: string | null; langue: string; monnaie: string };
   table: string;
   peut: { commander: boolean; payer: boolean };
   montre: { tempsEstime: boolean; suiviParPlat: boolean; pourboires: number[]; pourboireParDefaut: number | null };
@@ -66,8 +66,8 @@ export class Refus extends Error {
 // ---------- Réserver, la file d'attente (apps/api/src/apps/accueil/reservations.ts, file.ts)
 
 export interface Ouverture { ouvert: boolean; raison: string | null; jusqua: string | null }
-export interface Lieu { nom: string; adresse: string | null; codePostal: string | null; ville: string | null; telephone: string | null }
-export interface RestaurantVu extends Lieu { teinte: string; langue: string; monnaie: string; ouverture?: Ouverture | null }
+export interface Lieu { nom: string; logo?: string | null; adresse: string | null; codePostal: string | null; ville: string | null; telephone: string | null }
+export interface RestaurantVu extends Lieu { teinte: string; logo?: string | null; langue: string; monnaie: string; ouverture?: Ouverture | null }
 /** La règle de la garantie, annoncée avant de choisir un créneau. */
 export interface RegleGarantie { sorte: "acompte" | "empreinte"; aPartirDe: number; montantParCouvert: number; montantParCouvertEcrit: string; jours: number[] | null; annulationGratuiteHeures: number }
 export interface PageAccueil {
@@ -117,7 +117,7 @@ export interface PaiementDemande { paiementId: string; secret: string; prestatai
 export interface CommandePassee { suivi: string; numero: number; mode: Mode; prevueLe: string | null; total: number; frais: number; aPayer: number; paiement: PaiementDemande }
 export type EtapeEnLigne = "a-payer" | "expiree" | "en-attente" | "acceptee" | "en-preparation" | "prete" | "partie" | "retiree" | "refusee";
 export interface SuiviVu {
-  restaurant: Lieu & { teinte: string; langue: string; monnaie: string };
+  restaurant: Lieu & { teinte: string; logo?: string | null; langue: string; monnaie: string };
   numero: number; mode: Mode; etape: EtapeEnLigne; etapes: EtapeEnLigne[]; prevueLe: string | null; prenom: string; adresseLivraison: string | null; raisonRefus: string | null;
   lignes: { nom: string; quantite: number; prix: number; options: string[]; note: string | null }[];
   total: number; frais: number; aPayer: number; paiement: "rembourse" | "paye" | "a-payer";

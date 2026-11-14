@@ -7,7 +7,7 @@ import { CircleX, FlaskConical, Hand, Languages, ShoppingBag, Store, Utensils } 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Fenetre } from "@/composants/briques";
-import { Alerte } from "@/composants/communs";
+import { Alerte, Rond } from "@/composants/communs";
 import { appelApi, messageDe } from "@/lib/client";
 import { type BorneCommandee, type BorneConfirmee, type BorneDisponible, type LieuBorne, lignesEnvoyees, montant, nomLieuBorne, resoudreLignes } from "@/lib/metiers";
 import { initiales, nomLangue, NB } from "@/lib/texte";
@@ -105,7 +105,7 @@ export function Borne({ jeton, page, langue }: { jeton: string; page: BorneDispo
   };
 
   const monnaie = resto.monnaie;
-  const enseigne = <span className="fd-avatar pc-enseigne mt-enseigne" aria-hidden="true">{initiales(resto.nom)}</span>;
+  const enseigne = <Rond nom={resto.nom} logo={resto.logo} classe="mt-enseigne" />;
   const entete = (titre?: string) => (
     <header className="fd-screen-top mt-haut">
       <div className="pc-line pc-entre">

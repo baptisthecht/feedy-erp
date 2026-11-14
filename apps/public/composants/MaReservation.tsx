@@ -59,7 +59,7 @@ export function MaReservation({ lienInitial, initiale }: { lienInitial: string; 
 
   if (perime) return (
     <>
-      <HautResto nom={page.restaurant.nom} titre="Ce lien n’est plus valable" />
+      <HautResto nom={page.restaurant.nom} logo={page.restaurant.logo} titre="Ce lien n’est plus valable" />
       <main className="fd-sheet"><div className="fd-empty pc-vide-haut"><span className="fd-badge" data-pastel="5" aria-hidden="true"><CalendarX className="fd-icon" /></span>
         <p>{perime}</p>{page.reservations && <Link className="fd-btn fd-btn--inline" href={base}>Réserver une table</Link>}</div><Propulse /></main>
     </>
@@ -84,7 +84,7 @@ export function MaReservation({ lienInitial, initiale }: { lienInitial: string; 
   const adresse = adresseDe(r.restaurant);
   return (
     <>
-      <HautResto nom={r.restaurant.nom} titre={e.titre} mention={`${majuscule(jourFr(r.date))} à ${heureFr(r.heure)}, pour ${compter(r.couverts, "personne")}`} />
+      <HautResto nom={r.restaurant.nom} logo={r.restaurant.logo} titre={e.titre} mention={`${majuscule(jourFr(r.date))} à ${heureFr(r.heure)}, pour ${compter(r.couverts, "personne")}`} />
       <main className="fd-sheet" ref={feuille}>
         {refus && <Alerte titre="Rien n’a changé.">{refus}</Alerte>}
         {annulation ? (
@@ -184,7 +184,7 @@ function Modifier({ r, lien, fermer, fait, perime }: { r: ReservationVue; lien: 
 
   return (
     <>
-      <HautResto nom={r.restaurant.nom} retour={fermer} retourNom="Revenir à ma réservation sans rien changer" titre="Modifier la réservation" mention={`Pour l’instant${NB}: ${jourFr(r.date)} à ${heureFr(r.heure)}, pour ${compter(r.couverts, "personne")}`} />
+      <HautResto nom={r.restaurant.nom} logo={r.restaurant.logo} retour={fermer} retourNom="Revenir à ma réservation sans rien changer" titre="Modifier la réservation" mention={`Pour l’instant${NB}: ${jourFr(r.date)} à ${heureFr(r.heure)}, pour ${compter(r.couverts, "personne")}`} />
       <main className="fd-sheet">
         {refus && <Alerte titre="Votre réservation n’a pas changé.">{refus}</Alerte>}
         <ChoixCreneau aujourdhui={page.aujourdhui} groupeMax={Math.max(regles.groupeMax, r.couverts)} horizonJours={regles.horizonJours} telephone={r.restaurant.telephone} sansHoraires={page.restaurant.ouverture === null}

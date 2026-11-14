@@ -32,6 +32,7 @@ export const etablissements = pgTable("etablissements", {
   monnaie: char("monnaie", { length: 3 }).notNull(),
   langue: text("langue").notNull(),
   teinteClients: text("teinte_clients").notNull().default("sapin"),
+  logo: text("logo"),
   teinteEquipe: text("teinte_equipe").notNull().default("brique"),
   reglages: jsonb("reglages").$type<Record<string, unknown>>().notNull().default({}),
   adresse: text("adresse"), codePostal: text("code_postal"), ville: text("ville"), telephone: text("telephone"), email: text("email"), numeroEntreprise: text("numero_entreprise"),

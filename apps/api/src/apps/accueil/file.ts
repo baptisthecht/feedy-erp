@@ -207,7 +207,7 @@ export class FileAttente {
       const e = await etablissement(tx, l.etablissementId);
       await this.expirerDans(tx, e);
       const s = await this.situation(tx, e), n = Number.isInteger(couverts) && couverts >= 1 ? couverts : 2;
-      return { restaurant: { nom: e.nom, teinte: e.teinteClients }, groupes: s.enAttente.length, couverts: n, groupeMax: lireReglagesFile(e.reglages.fileAttente).groupeMax,
+      return { restaurant: { nom: e.nom, teinte: e.teinteClients, logo: e.logo }, groupes: s.enAttente.length, couverts: n, groupeMax: lireReglagesFile(e.reglages.fileAttente).groupeMax,
         attenteEstimee: attenteEstimee({ couverts: n, devant: s.enAttente.map((i) => i.couverts), tables: s.tables, dureesReelles: s.durees }) };
     });
   }
@@ -223,7 +223,7 @@ export class FileAttente {
     const rang = this.rang(s, i);
     return { nom: i.nom, couverts: i.couverts, etat: i.etat, position: rang.position, devant: Math.max(0, rang.position - 1), attenteEstimee: rang.attenteEstimee,
       table: i.etat === "prevenue" ? s.tables.find((t) => t.id === i.tableId)?.nom ?? null : null, expireLe: i.etat === "prevenue" ? i.expireLe : null,
-      delaiMinutes: lireReglagesFile(e.reglages.fileAttente).delaiMinutes, restaurant: { nom: e.nom, teinte: e.teinteClients } };
+      delaiMinutes: lireReglagesFile(e.reglages.fileAttente).delaiMinutes, restaurant: { nom: e.nom, teinte: e.teinteClients, logo: e.logo } };
   }
   private async parSuivi(tx: Tx, l: Lieu, suivi: string): Promise<Inscription> {
     const [i] = await tx.select().from(inscriptions).where(and(eq(inscriptions.suiviEmpreinte, empreinte(suivi)), eq(inscriptions.etablissementId, l.etablissementId))).for("update");

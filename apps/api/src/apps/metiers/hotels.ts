@@ -220,7 +220,7 @@ export class Hotels {
       const e = await etablissement(tx, ch.etablissementId), m = await moment(tx, e.id), s = sejourEnCours(await this.sejoursDe(tx, e.id, ch.id), ch.id, m.date);
       const pris = s ? await tx.select({ repas: portees.repas }).from(portees).where(and(eq(portees.sejourId, s.id), eq(portees.jour, m.date), eq(portees.sorte, "compris"))) : [];
       return {
-        restaurant: { nom: e.nom, teinte: e.teinteClients, langue: e.langue, monnaie: e.monnaie, ouverture: ouverture(e.reglages.horaires as Horaires | undefined, e.reglages.fermetures as Fermeture[] | undefined, m) },
+        restaurant: { nom: e.nom, teinte: e.teinteClients, logo: e.logo, langue: e.langue, monnaie: e.monnaie, ouverture: ouverture(e.reglages.horaires as Horaires | undefined, e.reglages.fermetures as Fermeture[] | undefined, m) },
         chambre: ch.numero, peutCommander: !!s,
         sejour: s ? { formule: s.formule, formuleLibelle: FORMULES.find((f) => f.cle === s.formule)!.libelle, repasCompris: repasCompris(s.formule), repasDejaPris: pris.map((p) => p.repas) } : null,
         ...(await this.carte.categoriesDans(tx, e.id, langue)), plats: pourClients(await this.carte.calculer(tx, e.id), e.reglages.platsIndisponibles === "gris" ? "gris" : "masques", langue), formules: await this.formules.pourClients(tx, e.id),

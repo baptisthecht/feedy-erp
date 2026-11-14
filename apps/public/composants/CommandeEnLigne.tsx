@@ -72,7 +72,7 @@ export function CommandeEnLigne() {
 
   if (pret && !panier.length && !formulesPanier.length) return (
     <>
-      <HautResto nom={boutique.restaurant.nom} retour={base} retourNom="Revenir à la carte" titre="Ma commande" />
+      <HautResto nom={boutique.restaurant.nom} logo={boutique.restaurant.logo} retour={base} retourNom="Revenir à la carte" titre="Ma commande" />
       <main className="fd-sheet">
         <div className="fd-empty pc-vide-haut"><span className="fd-badge" data-pastel="7" aria-hidden="true"><ShoppingBag className="fd-icon" /></span>
           <b className="pc-vide-titre">Votre commande est vide</b><p>Ajoutez des plats depuis la carte.</p><Link className="fd-btn fd-btn--inline" href={base}>Voir la carte</Link></div>
@@ -93,7 +93,7 @@ export function CommandeEnLigne() {
 
   return (
     <>
-      <HautResto nom={boutique.restaurant.nom} retour={base} retourNom="Revenir à la carte" titre="Ma commande" mention={`${compter(articles, mot)}, ${livraison ? "en livraison" : "à retirer sur place"}`} />
+      <HautResto nom={boutique.restaurant.nom} logo={boutique.restaurant.logo} retour={base} retourNom="Revenir à la carte" titre="Ma commande" mention={`${compter(articles, mot)}, ${livraison ? "en livraison" : "à retirer sur place"}`} />
       <main className="fd-sheet" aria-busy={!pret}>
         <Coupure enLigne={enLigne} reessayer={() => void recharger()} />
         {refus && <Alerte titre="La commande n’est pas partie.">{refus}</Alerte>}

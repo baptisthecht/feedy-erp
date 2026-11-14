@@ -144,7 +144,7 @@ export class SiteDuRestaurant {
     const seo = referencement({ nom: etab.nom, ville: etab.ville, presentation: t.description ?? presentation, cuisine: s.cuisine });
     const ann = annoncesActives((await tx.select().from(annonces).where(eq(annonces.etablissementId, e)).orderBy(desc(annonces.creeLe))).map((a) => ({ id: a.id, sorte: a.sorte, titre: a.titre, texte: a.texte, debut: a.debut, fin: a.fin })), m.date);
     return {
-      restaurant: { nom: etab.nom, teinte: etab.teinteClients, langue: etab.langue, monnaie: etab.monnaie, logo: s.logo, cuisine: s.cuisine, adresse: etab.adresse, codePostal: etab.codePostal, ville: etab.ville, pays: etab.pays, telephone: etab.telephone, email: etab.email },
+      restaurant: { nom: etab.nom, teinte: etab.teinteClients, langue: etab.langue, monnaie: etab.monnaie, logo: s.logo ?? etab.logo, cuisine: s.cuisine, adresse: etab.adresse, codePostal: etab.codePostal, ville: etab.ville, pays: etab.pays, telephone: etab.telephone, email: etab.email },
       pages: s.pages, langue: l ?? etab.langue, langues: [etab.langue, ...s.langues.filter((x) => x !== etab.langue)],
       presentation, histoire, equipe: s.equipe, photos: s.photos,
       // venus de Feedy, jamais saisis sur le site

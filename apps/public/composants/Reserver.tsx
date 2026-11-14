@@ -98,7 +98,7 @@ export function Reserver() {
     const enAttente = prise.etat === "en-attente", adresse = monte ? `${location.origin}${base}/reservation/${prise.lien}` : "";
     return (
       <>
-        <HautResto nom={resto.nom} titre={enAttente ? "Vous êtes sur la liste d’attente" : "C’est réservé"} mention={`${majuscule(jourFr(prise.date))} à ${heureFr(prise.heure)}, pour ${compter(prise.couverts, "personne")}`} />
+        <HautResto nom={resto.nom} logo={resto.logo} titre={enAttente ? "Vous êtes sur la liste d’attente" : "C’est réservé"} mention={`${majuscule(jourFr(prise.date))} à ${heureFr(prise.heure)}, pour ${compter(prise.couverts, "personne")}`} />
         <main className="fd-sheet" ref={feuille}>
           {enAttente ? (
             <div className="fd-banner fd-banner--warning" role="status"><Hourglass className="fd-icon" aria-hidden="true" /><div className="fd-banner-main"><b>Votre table n’est pas encore réservée.</b>
@@ -141,7 +141,7 @@ export function Reserver() {
   if (etape === "coordonnees" && heure) {
     return (
       <>
-        <HautResto nom={resto.nom} retour={rechoisir} retourNom="Revenir au choix de l’heure" titre={attente ? "S’inscrire sur la liste d’attente" : "Vos coordonnées"} mention={quand} />
+        <HautResto nom={resto.nom} logo={resto.logo} retour={rechoisir} retourNom="Revenir au choix de l’heure" titre={attente ? "S’inscrire sur la liste d’attente" : "Vos coordonnées"} mention={quand} />
         <main className="fd-sheet" ref={feuille}>
           {refus && <Alerte titre="La réservation n’est pas faite." action={refus.rechoisir ? <button className="fd-btn fd-btn--small" type="button" onClick={rechoisir}>Choisir une autre heure</button> : undefined}>{refus.message}</Alerte>}
           {attente && (
@@ -211,7 +211,7 @@ export function Reserver() {
   // ---------- Les personnes, le jour, l'heure
   return (
     <>
-      <HautResto nom={resto.nom} sous="Réserver une table" mention={<MentionOuverture restaurant={resto} />} />
+      <HautResto nom={resto.nom} logo={resto.logo} sous="Réserver une table" mention={<MentionOuverture restaurant={resto} />} />
       <main className="fd-sheet" ref={feuille}>
         {gardee && (
           <div className="fd-banner pc-resume"><CalendarCheck className="fd-icon" aria-hidden="true" /><div className="fd-banner-main"><b>Vous avez une réservation.</b><span>{majuscule(jourFr(gardee.date))} à {heureFr(gardee.heure)}.</span></div>

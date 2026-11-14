@@ -189,3 +189,6 @@ a.fd-cartbar, a.fd-add, a.fd-btn{ text-decoration: none; }
 .pc-etoiles .fd-icon.is-on{ fill: currentColor; color: var(--fd-ink); }
 .pc-note-merci{ display: flex; align-items: center; gap: 10px; }
 .pc-note-merci .pc-etoiles .fd-icon{ width: 20px; height: 20px; }
+
+/* Ajout web : le logo du restaurant à la place de ses initiales. L'image tient entière dans le rond, sur fond blanc. */
+.pc-logo{ object-fit: contain; background: var(--fd-bg); }

@@ -380,7 +380,7 @@ describe("écran commande prête (A17)", () => {
     await f.commandes.ajouter(r.ctx, r.e, table, { platId: r.p.salade });
     await f.commandes.envoyer(r.ctx, r.e, table);
     const ecran = await f.ecrans.ecran(jeton);
-    expect(ecran).toEqual({ restaurant: { nom: "Le Comptoir des Halles", teinte: "sapin", langue: expect.any(String) }, afficher: "numero", son: false,
+    expect(ecran).toEqual({ restaurant: { nom: "Le Comptoir des Halles", teinte: "sapin", logo: null, langue: expect.any(String) }, afficher: "numero", son: false,
       enPreparation: [{ affiche: String(un.numero) }, { affiche: String(deux.numero) }], pretes: [] });
     // la cuisine marque la première prête : elle change de colonne
     const bons = await f.commandes.bons(r.ctx, r.e), bon = bons.find((b) => b.numero === un.numero)!;

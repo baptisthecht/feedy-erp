@@ -229,7 +229,7 @@ export class Fidelite {
       await exigerAppActive(tx, x.etablissement_id, APP.cle, APP.nom);
       const etab = await etablissement(tx, x.etablissement_id), [f] = await tx.select({ nom: fiches.nom }).from(fiches).where(eq(fiches.id, x.fiche_id));
       const c = await this.carteDans(tx, x.etablissement_id, x.fiche_id);
-      return { restaurant: { nom: etab.nom, teinte: etab.teinteClients }, prenom: (f?.nom ?? "").split(/\s+/)[0] ?? "", mode: c.mode, solde: c.solde, periment: c.periment, recompenses: c.recompenses.map(({ nom, cout, disponible }) => ({ nom, cout, disponible })), historique: c.historique };
+      return { restaurant: { nom: etab.nom, teinte: etab.teinteClients, logo: etab.logo }, prenom: (f?.nom ?? "").split(/\s+/)[0] ?? "", mode: c.mode, solde: c.solde, periment: c.periment, recompenses: c.recompenses.map(({ nom, cout, disponible }) => ({ nom, cout, disponible })), historique: c.historique };
     });
   }
 

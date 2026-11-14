@@ -338,7 +338,7 @@ export class Livraison {
       const etape: Etape = c!.etape, termine = etape === "livree" || etape === "echec";
       const a = (await additionDe(tx, cmd!.id)).addition;
       return {
-        restaurant: { nom: etab.nom, teinte: etab.teinteClients, telephone: etab.telephone }, numero: cmd!.numero, etape, message: LIBELLE_ETAPE[etape], etapes: ETAPES, adresse: cmd!.adresseLivraison,
+        restaurant: { nom: etab.nom, teinte: etab.teinteClients, logo: etab.logo, telephone: etab.telephone }, numero: cmd!.numero, etape, message: LIBELLE_ETAPE[etape], etapes: ETAPES, adresse: cmd!.adresseLivraison,
         livreur: l.nom.split(/\s+/)[0], arriveeEstimee: termine ? null : c!.arriveeEstimee, livreeLe: c!.livreeLe,
         // le code est celui que le client donne au livreur à la remise
         codeRemise: etape === "partie" ? c!.code : null, aPayer: aEncaisser({ reste: a.reste, fraisLivraison: cmd!.fraisLivraison, payeeEnLigne: !!cmd!.payeeLe }).total,

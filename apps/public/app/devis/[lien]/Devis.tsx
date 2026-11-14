@@ -42,7 +42,7 @@ export function Devis({ lien, devis: d }: { lien: string; devis: DevisVu }) {
   const ev = d.evenement;
   return (
     <Ecran teinte={d.restaurant.teinte}>
-      <HautResto nom={d.restaurant.nom} titre="Votre devis" mention={SORTES[ev.sorte]} />
+      <HautResto nom={d.restaurant.nom} logo={d.restaurant.logo} titre="Votre devis" mention={SORTES[ev.sorte]} />
       <main className="fd-sheet">
         {refus && <Alerte titre="Votre réponse n’a pas été enregistrée">{refus}</Alerte>}
         {fait?.sorte === "accepte" || d.etat === "accepte" ? (

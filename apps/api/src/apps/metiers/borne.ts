@@ -74,7 +74,7 @@ export class BorneDeCommande {
   async page(jeton: string, langue?: string) {
     return this.parBorne(jeton, async (tx, b, s) => {
       const e = await etablissement(tx, b.etablissementId), r = await this.lue(tx, b.compteId, e.id);
-      const restaurant = { nom: e.nom, teinte: e.teinteClients, langue: e.langue, monnaie: e.monnaie };
+      const restaurant = { nom: e.nom, teinte: e.teinteClients, logo: e.logo, langue: e.langue, monnaie: e.monnaie };
       if (s.horsService) return { disponible: false as const, message: s.message?.trim() || PANNE, restaurant, borne: { nom: b.nom } };
       const m = await moment(tx, e.id), l = langue && r.langues.includes(langue) ? langue : undefined;
       return {

@@ -237,7 +237,7 @@ export function FormuleEnLigne({ id }: { id: string }) {
   const { boutique, base, prix, prixFormule, ajouterFormule, enLigne, recharger } = useBoutique();
   const routeur = useRouter(), dire = useDire();
   const f = boutique.formules?.find((x) => x.id === id);
-  const haut = <HautResto nom={boutique.restaurant.nom} retour={base} retourNom="Revenir à la carte" />;
+  const haut = <HautResto nom={boutique.restaurant.nom} logo={boutique.restaurant.logo} retour={base} retourNom="Revenir à la carte" />;
   if (!f) return <FormuleAbsente haut={haut} base={base} />;
   return (
     <ChoixFormule formule={f} prixBase={prixFormule(f)} prix={prix} commander={boutique.commande.ouverte} base={base} avecNote={false} haut={haut} bandeau={<Coupure enLigne={enLigne} reessayer={() => void recharger()} />}

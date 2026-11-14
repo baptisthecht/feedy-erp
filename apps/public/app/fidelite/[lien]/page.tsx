@@ -27,7 +27,7 @@ export default async function Page({ params }: Props) {
   const prochaine = c.recompenses.find((r) => !r.disponible);
   return (
     <Ecran teinte={c.restaurant.teinte}>
-      <HautResto nom={c.restaurant.nom} titre={c.prenom ? `Bonjour ${c.prenom}` : "Ma carte de fidélité"} />
+      <HautResto nom={c.restaurant.nom} logo={c.restaurant.logo} titre={c.prenom ? `Bonjour ${c.prenom}` : "Ma carte de fidélité"} />
       <main className="fd-sheet">
         <div className="pc-solde" role="status">
           <span className="fd-label">{points ? "Vos points" : "Vos tampons"}</span>

@@ -84,7 +84,7 @@ export function FileAttente({ apercuInitial }: { apercuInitial: ApercuFile }) {
   // ---------- Avant d'avoir regardé ce que le téléphone garde : un squelette, pas le formulaire
   if (suivi === undefined || (suivi && !place)) return (
     <>
-      <HautResto nom={resto.nom} sous="File d’attente" />
+      <HautResto nom={resto.nom} logo={resto.logo} sous="File d’attente" />
       <main className="fd-sheet" aria-busy="true" aria-label="Chargement de votre place">{bandeau}<span className="fd-skeleton pc-sq-bloc" /><span className="fd-skeleton pc-sq-ligne" /><span className="fd-skeleton pc-sq-ligne" /></main>
     </>
   );
@@ -94,7 +94,7 @@ export function FileAttente({ apercuInitial }: { apercuInitial: ApercuFile }) {
     const estime = attente(place.attenteEstimee);
     if (place.etat === "prevenue") return (
       <>
-        <HautResto nom={resto.nom} sous="File d’attente" titre="Votre table est prête" mention={monte && place.expireLe ? `Présentez-vous à l’accueil avant ${heure(new Date(place.expireLe))}` : "Présentez-vous à l’accueil"} />
+        <HautResto nom={resto.nom} logo={resto.logo} sous="File d’attente" titre="Votre table est prête" mention={monte && place.expireLe ? `Présentez-vous à l’accueil avant ${heure(new Date(place.expireLe))}` : "Présentez-vous à l’accueil"} />
         <main className="fd-sheet">
           {bandeau}
           <div className="fd-banner fd-banner--positive" role="alert"><BellRing className="fd-icon" aria-hidden="true" /><div className="fd-banner-main"><b>{place.nom}, votre table est prête.</b>
@@ -108,7 +108,7 @@ export function FileAttente({ apercuInitial }: { apercuInitial: ApercuFile }) {
     );
     if (place.etat === "en-attente") return (
       <>
-        <HautResto nom={resto.nom} sous="File d’attente" titre={place.devant === 0 ? "Vous êtes le prochain groupe" : `${compter(place.devant, "groupe")} devant vous`} mention={`${place.nom}, ${compter(place.couverts, "personne")}`} />
+        <HautResto nom={resto.nom} logo={resto.logo} sous="File d’attente" titre={place.devant === 0 ? "Vous êtes le prochain groupe" : `${compter(place.devant, "groupe")} devant vous`} mention={`${place.nom}, ${compter(place.couverts, "personne")}`} />
         <main className="fd-sheet">
           {bandeau}
           <div className="fd-card pc-place" role="status" aria-live="polite">
@@ -131,7 +131,7 @@ export function FileAttente({ apercuInitial }: { apercuInitial: ApercuFile }) {
       : { titre: "Votre place est annulée", texte: "Vous n’êtes plus dans la file. Vous pouvez vous réinscrire quand vous le souhaitez.", icone: <UserX className="fd-icon" />, pastel: 5 };
     return (
       <>
-        <HautResto nom={resto.nom} sous="File d’attente" titre={fin.titre} />
+        <HautResto nom={resto.nom} logo={resto.logo} sous="File d’attente" titre={fin.titre} />
         <main className="fd-sheet">
           <div className="fd-empty pc-vide-haut" role="status"><span className="fd-badge" data-pastel={fin.pastel} aria-hidden="true">{fin.icone}</span><p>{fin.texte}</p>
             {place.etat !== "installee" && <button className="fd-btn fd-btn--inline" type="button" onClick={recommencer}>M’inscrire à nouveau</button>}</div>
@@ -145,7 +145,7 @@ export function FileAttente({ apercuInitial }: { apercuInitial: ApercuFile }) {
   const ferme = resto.ouverture?.ouvert === false, estime = attente(apercu.attenteEstimee);
   return (
     <>
-      <HautResto nom={resto.nom} sous="File d’attente" mention={<MentionOuverture restaurant={resto} />} />
+      <HautResto nom={resto.nom} logo={resto.logo} sous="File d’attente" mention={<MentionOuverture restaurant={resto} />} />
       <main className="fd-sheet">
         {bandeau}
         {refus && <Alerte titre="Vous n’êtes pas inscrit.">{refus}</Alerte>}

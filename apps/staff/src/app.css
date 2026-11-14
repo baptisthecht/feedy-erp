@@ -205,3 +205,8 @@ textarea.st-import-texte{ min-height: calc(var(--fd-input-h) * 6); }
   .st-app > .fd-side{ position: sticky; top: 0; align-self: flex-start; height: 100dvh; box-sizing: border-box; }
   .st-side-menu{ overscroll-behavior: contain; scrollbar-width: thin; }
 }
+
+/* Ajout web : le logo du restaurant, dans les réglages de l'établissement et son aperçu. L'image tient entière dans la pastille ronde. */
+.st-logo-ligne{ gap: var(--fd-row-gap, 12px); align-items: center; }
+.st-logo{ object-fit: contain; background: var(--fd-bg); box-shadow: inset 0 0 0 1px var(--fd-separator); }
+.st-logo--vide{ background: var(--fd-card); color: var(--fd-ink-soft); }

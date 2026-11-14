@@ -98,7 +98,7 @@ export function CarteEnLigne() {
   const resteraient = boutique.plats.filter((p) => convient(p, brouillon)).length;
   return (
     <>
-      <HautResto nom={resto.nom} sous={adresseDe(resto) || "Commande en ligne"}>
+      <HautResto nom={resto.nom} logo={resto.logo} sous={adresseDe(resto) || "Commande en ligne"}>
         {sections.length > 1 && (
           <div className="pc-defile" role="group" aria-label="Catégories">
             {sections.map((s) => <button className="fd-pill fd-pill--tint" type="button" key={s.id} aria-pressed={s.id === actif} onClick={() => aller(s.id)}>{s.nom}</button>)}

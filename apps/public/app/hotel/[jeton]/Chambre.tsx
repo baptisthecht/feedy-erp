@@ -50,7 +50,7 @@ export function Chambre({ jeton, page }: { jeton: string; page: ChambrePage }) {
   const autre = () => { ecrireLocal(cleGardee, null); setGardee(null); setErreur(null); setVue("carte"); };
 
   const haut = (titre?: string, retour?: () => void) => (
-    <HautResto nom={resto.nom} sous={<><BedDouble className="fd-icon" aria-hidden="true" /> Chambre {page.chambre}</>} titre={titre} retour={retour} retourNom="Revenir à la carte" />
+    <HautResto nom={resto.nom} logo={resto.logo} sous={<><BedDouble className="fd-icon" aria-hidden="true" /> Chambre {page.chambre}</>} titre={titre} retour={retour} retourNom="Revenir à la carte" />
   );
 
   if (vue === "suivi" && gardee) return <Suivi api={api} gardee={gardee} resto={resto} chambre={page.chambre} autre={autre} oublier={() => { ecrireLocal(cleGardee, null); setGardee(null); setVue("carte"); }} actualiser={(g) => { ecrireLocal(cleGardee, g); setGardee(g); }} />;
@@ -146,7 +146,7 @@ function Suivi({ api, gardee, resto, chambre, autre, oublier, actualiser }: { ap
   const reglee = etat ? etat.reglee || etat.reste <= 0 : gardee.aPayer <= 0;
   return (
     <Ecran teinte={resto.teinte}>
-      <HautResto nom={resto.nom} sous={<><BedDouble className="fd-icon" aria-hidden="true" /> Chambre {chambre}</>} titre={etat?.servie ? "Votre commande est servie" : "Votre commande est envoyée"} mention={`Commande n°${NB}${gardee.numero}`} />
+      <HautResto nom={resto.nom} logo={resto.logo} sous={<><BedDouble className="fd-icon" aria-hidden="true" /> Chambre {chambre}</>} titre={etat?.servie ? "Votre commande est servie" : "Votre commande est envoyée"} mention={`Commande n°${NB}${gardee.numero}`} />
       <main className="fd-sheet">
         <Coupure enLigne={enLigne && !coupe} reessayer={() => void relire()} />
         {etat?.servie ? <div className="fd-banner fd-banner--positive" role="status"><CircleCheck className="fd-icon" aria-hidden="true" /><div className="fd-banner-main"><b>Bon appétit.</b><span>Votre commande a été servie.</span></div></div>

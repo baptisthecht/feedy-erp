@@ -1,7 +1,7 @@
 /** Ce que les pages de fidélisation lisent à l'API publique (apps/api/src/apps/fidelisation) : soirées à billets, désinscription, carte de fidélité, devis. */
 import { NB } from "./texte";
 
-export interface RestoVu { nom: string; teinte?: string }
+export interface RestoVu { nom: string; teinte?: string; logo?: string | null }
 
 export interface OptionSoiree { nom: string; supplement: number }
 export interface SoireePage {
