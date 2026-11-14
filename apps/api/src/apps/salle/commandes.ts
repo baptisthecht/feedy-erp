@@ -1,5 +1,5 @@
 /** La Prise de commande (A03) et l'Écran cuisine (A19), sur le moteur de commande commun (M2). */
-import { type FamilleTva, tauxTva } from "@feedy/core";
+import { type FamilleTva, type Lieu, tauxTva } from "@feedy/core";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { exiger } from "../../socle/auth.js";
 import type { Base, Tx } from "../../socle/base/base.js";
@@ -29,8 +29,9 @@ export class Commandes {
   /**
    * Ajoute un plat à une commande. C'est le seul endroit où une ligne naît, que la saisie vienne d'un serveur ou d'un client :
    * le plat doit être en vente, les choix obligatoires faits, et le prix et la TVA sont recopiés à cet instant.
+   * Le prix et la TVA sont ceux du canal de la commande (règle A12-R2) : à emporter et en livraison, le prix du plat pour ce canal et la TVA du lieu de consommation ; sinon, sur place.
    */
-  async ajouterDans(tx: Tx, c: { id: string; compteId: string; etablissementId: string }, l: LigneSaisie, qui: { origine: "serveur" | "client"; auteurId?: string; convive?: string }): Promise<string> {
+  async ajouterDans(tx: Tx, c: { id: string; compteId: string; etablissementId: string; canal?: string }, l: LigneSaisie, qui: { origine: "serveur" | "client"; auteurId?: string; convive?: string }): Promise<string> {
     const quantite = l.quantite ?? 1;
     if (!Number.isInteger(quantite) || quantite < 1 || quantite > 99) throw invalide("quantite-invalide", "Indiquez une quantité entre 1 et 99.");
     if (l.cle) {
@@ -52,10 +53,13 @@ export class Commandes {
     }
     if (voulues.size) throw invalide("option-inconnue", "Une des options ne fait pas partie de ce plat.");
     const e = await etablissement(tx, c.etablissementId);
+    const canal = c.canal ?? (await tx.select({ canal: commandes.canal }).from(commandes).where(eq(commandes.id, c.id)))[0]?.canal;
+    const lieu: Lieu = canal === "emporter" || canal === "livraison" ? canal : "sur-place";
+    const prix = lieu === "emporter" ? plat.prix.emporter : lieu === "livraison" ? plat.prix.livraison : plat.prix.surPlace;
     const [cat] = plat.categorieId ? await tx.select({ nom: categories.nom }).from(categories).where(eq(categories.id, plat.categorieId)) : [];
     const [x] = await tx.insert(lignes).values({
-      compteId: c.compteId, commandeId: c.id, platId: plat.id, nom: plat.nom, prixUnitaire: plat.prix.surPlace + choisies.reduce((a, o) => a + o.supplement, 0), options: choisies,
-      familleTva: plat.familleTva, tauxTva: tauxTva(e.pays, plat.familleTva as FamilleTva, "sur-place"), poste: plat.poste, categorie: cat?.nom ?? null, quantite, note: l.note?.trim() || null,
+      compteId: c.compteId, commandeId: c.id, platId: plat.id, nom: plat.nom, prixUnitaire: prix + choisies.reduce((a, o) => a + o.supplement, 0), options: choisies,
+      familleTva: plat.familleTva, tauxTva: tauxTva(e.pays, plat.familleTva as FamilleTva, lieu), poste: plat.poste, categorie: cat?.nom ?? null, quantite, note: l.note?.trim() || null,
       couvert: l.couvert ?? null, convive: qui.convive?.trim() || null, origine: qui.origine, auteurId: qui.auteurId ?? null, cle: l.cle ?? null,
     }).returning({ id: lignes.id });
     return x!.id;

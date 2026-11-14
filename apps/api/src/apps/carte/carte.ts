@@ -48,7 +48,7 @@ export class Carte {
       return fn(tx);
     });
   }
-  private publier(tx: Tx, ctx: Contexte, etablissementId: string, type: string, donnees: Record<string, unknown>) {
+  private publier(tx: Tx, ctx: { compteId: string }, etablissementId: string, type: string, donnees: Record<string, unknown>) {
     return this.evenements.publier(tx, ctx.compteId, "carte", type, { etablissementId, donnees });
   }
 
@@ -227,7 +227,11 @@ export class Carte {
    * et toute l'équipe est prévenue par un événement qui porte la phrase à afficher (règles A24-R1 et A24-R2).
    */
   async declarerRupture(ctx: Contexte, etablissementId: string, ingredientId: string): Promise<{ message: string; desactives: string[]; optionsRetirees: string[] }> {
-    return this.dans(ctx, etablissementId, "carte.epuiser", async (tx) => {
+    return this.dans(ctx, etablissementId, "carte.epuiser", (tx) => this.declarerRuptureDans(tx, ctx, etablissementId, ingredientId));
+  }
+  /** La même rupture, dans une transaction déjà ouverte et sans utilisateur : sert aux Stocks, quand un ingrédient tombe à zéro (« membreId » vide). */
+  async declarerRuptureDans(tx: Tx, ctx: { compteId: string; membreId: string | null }, etablissementId: string, ingredientId: string): Promise<{ message: string; desactives: string[]; optionsRetirees: string[] }> {
+    {
       const [i] = await tx.select().from(ingredients).where(and(eq(ingredients.id, ingredientId), eq(ingredients.etablissementId, etablissementId)));
       if (!i) throw introuvable("Cet ingrédient");
       if (i.enRupture) throw conflit("deja-en-rupture", `${i.nom} est déjà en rupture.`);
@@ -245,12 +249,16 @@ export class Carte {
       await noter(tx, ctx, "carte.ingredient.rupture", { etablissementId, cible: i.nom, donnees: { desactives: desactives.map((p) => p.nom) } });
       await this.publier(tx, ctx, etablissementId, "carte.ingredient.rupture", { ingredientId, ingredient: i.nom, message, plats: desactives.map((p) => ({ id: p.id, nom: p.nom })), optionsRetirees, par: ctx.membreId });
       return { message, desactives: desactives.map((p) => p.nom), optionsRetirees };
-    });
+    }
   }
 
   /** L'ingrédient est de retour : les plats reviennent en vente tout seuls, et les messages de remplacement disparaissent. */
   async declarerRetour(ctx: Contexte, etablissementId: string, ingredientId: string): Promise<{ remis: string[]; message: string }> {
-    return this.dans(ctx, etablissementId, "carte.epuiser", async (tx) => {
+    return this.dans(ctx, etablissementId, "carte.epuiser", (tx) => this.declarerRetourDans(tx, ctx, etablissementId, ingredientId));
+  }
+  /** Le même retour, dans une transaction déjà ouverte et sans utilisateur : sert aux Stocks, à la réception d'une livraison ou après un inventaire. */
+  async declarerRetourDans(tx: Tx, ctx: { compteId: string; membreId: string | null }, etablissementId: string, ingredientId: string): Promise<{ remis: string[]; message: string }> {
+    {
       const [i] = await tx.select().from(ingredients).where(and(eq(ingredients.id, ingredientId), eq(ingredients.etablissementId, etablissementId)));
       if (!i) throw introuvable("Cet ingrédient");
       if (!i.enRupture) return { remis: [], message: `${i.nom} n'était pas en rupture.` };
@@ -262,7 +270,7 @@ export class Carte {
       const message = `${i.nom} est de retour.${remis.length ? ` De nouveau en vente : ${remis.map((x) => x.charAt(0).toLowerCase() + x.slice(1)).join(", ")}.` : ""}`;
       await this.publier(tx, ctx, etablissementId, "carte.ingredient.retour", { ingredientId, ingredient: i.nom, message, remis });
       return { remis, message };
-    });
+    }
   }
 
   /**

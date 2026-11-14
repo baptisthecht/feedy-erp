@@ -231,8 +231,8 @@ describe("événements", () => {
 
 describe("registre", () => {
   const m = (x: object) => ({ cle: "a", nom: "A", numero: "A00", phase: 1 as const, besoinDe: [], droits: [], publie: [], ecoute: [], ...x });
-  it("accepte les manifestes de la phase 1 : 14 apps", () => {
-    expect(new Registre(MANIFESTES).toutes()).toHaveLength(14);
+  it("accepte tous les manifestes, dont les 14 apps de la phase 1", () => {
+    expect(new Registre(MANIFESTES).toutes().filter((m) => m.phase === 1)).toHaveLength(14);
   });
   it("refuse de démarrer avec des manifestes qui se contredisent", () => {
     expect(() => new Registre([m({ besoinDe: ["absente"] })])).toThrow(/n'existe pas/);
@@ -240,5 +240,13 @@ describe("registre", () => {
     expect(() => new Registre([m({ ecoute: ["b.rien"] })])).toThrow(/personne ne publie/);
     expect(() => new Registre([m({ besoinDe: ["b"] }), m({ cle: "b", besoinDe: ["a"] })])).toThrow(/boucle/);
     expect(() => new Registre([m({}), m({})])).toThrow(/Deux apps/);
+  });
+});
+
+describe("droits par défaut", () => {
+  it("chaque droit donné d'office à un rôle existe dans un manifeste", async () => {
+    const { DROITS_PAR_DEFAUT } = await import("../src/apps/manifestes.js");
+    const connus = new Set(new Registre(MANIFESTES).droits().map((d) => d.cle));
+    for (const [role, droits] of Object.entries(DROITS_PAR_DEFAUT)) for (const d of droits) expect(connus.has(d), `${role} : ${d}`).toBe(true);
   });
 });

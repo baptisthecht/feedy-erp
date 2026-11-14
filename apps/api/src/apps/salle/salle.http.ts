@@ -60,6 +60,10 @@ class SalleHttp {
   @Post("commandes/:c/envoyer") @HttpCode(200) envoyer(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Body() b: unknown) { return this.s.commandes.envoyer(c, e, id, lire(z.object({ lignes: z.array(z.uuid()).optional() }), b ?? {}).lignes); }
   @Post("commandes/:c/servir") @HttpCode(204) async servir(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Body() b: unknown) { await this.s.commandes.servir(c, e, id, lire(z.object({ lignes: z.array(z.uuid()) }), b).lignes); }
   @Post("commandes/:c/changer-de-table") @HttpCode(204) async changer(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Body() b: unknown) { await this.s.plan.changerDeTable(c, e, id, lire(z.object({ tableId: z.uuid() }), b).tableId); }
+  @Post("commandes/:c/tables") @HttpCode(204) async joindre(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Body() b: unknown) { await this.s.plan.joindre(c, e, id, lire(z.object({ tableId: z.uuid() }), b).tableId); }
+  @Post("commandes/:c/tables/:t/separer") @HttpCode(200) separer(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Param("t") t: string, @Body() b: unknown) {
+    return this.s.plan.separer(c, e, id, t, lire(z.object({ lignes: z.array(z.uuid()).optional(), couverts: z.number().int().optional() }), b ?? {}));
+  }
   @Post("commandes/:c/liberer") @HttpCode(204) async liberer(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Body() b: unknown) { await this.s.plan.liberer(c, e, id, lire(z.object({ abandonnerNonEnvoye: z.boolean().optional() }), b ?? {})); }
 
   // ---------- Écran cuisine

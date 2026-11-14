@@ -147,6 +147,54 @@ describe("le parcours d'une table, côté salle", () => {
   });
 });
 
+describe("tables regroupées", () => {
+  it("joindre une table libre l'ajoute au groupe ; son code QR mène à la même commande ; tout se libère ensemble", async () => {
+    const r = await restaurant();
+    const { c } = await table12(r);
+    await f.plan.joindre(r.ctx, r.e, c, r.t7.id);
+    expect(await tableDuPlan(r, "7")).toMatchObject({ etat: "occupee", commande: { id: c, principale: false, tables: ["12", "7"], total: 8850 } });
+    expect((await refus(f.plan.ouvrir(r.ctx, r.e, r.t7.id, 2))).code).toBe("table-occupee");
+    expect((await refus(f.plan.joindre(r.ctx, r.e, c, r.t7.id))).code).toBe("deja-jointe");
+    expect((await f.clients.etat(r.t7.jeton)).addition).toMatchObject({ total: 8850 }); // le client de la table 7 voit l'addition du groupe
+    await f.addition.encaisser(r.ctx, r.e, c, { montant: 8850 });
+    await f.plan.liberer(r.ctx, r.e, c);
+    expect((await tableDuPlan(r, "7")).etat).toBe("libre");
+    expect((await tableDuPlan(r, "12")).etat).toBe("libre");
+  });
+  it("réunir deux tables occupées met tout sur une seule addition : plats, paiements, couverts", async () => {
+    const r = await restaurant();
+    const { c } = await table12(r);
+    const autre = await f.plan.ouvrir(r.ctx, r.e, r.t7.id, 2);
+    await f.commandes.ajouter(r.ctx, r.e, autre, { platId: r.p.burrata });
+    await f.commandes.envoyer(r.ctx, r.e, autre);
+    await f.addition.encaisser(r.ctx, r.e, autre, { montant: 400 });
+    await f.plan.joindre(r.ctx, r.e, c, r.t7.id);
+    const vu = await f.commandes.commande(r.ctx, r.e, c);
+    expect(vu).toMatchObject({ couverts: 5, addition: { total: 10250, paye: 400, reste: 9850 } });
+    expect((await f.commandes.commande(r.ctx, r.e, autre)).fermeeLe).not.toBeNull(); // l'ancienne commande est fermée, vide
+    const bons = await f.commandes.bons(r.ctx, r.e);
+    expect(bons.map((b) => [b.table, b.envoi, b.lignes.length])).toEqual([["12", 1, 6], ["12", 2, 1]]); // deux bons distincts, sur la même table
+  });
+  it("séparer une table demande de dire où va chaque plat, et refuse d'emporter ce qui est déjà payé", async () => {
+    const r = await restaurant();
+    const { c, l } = await table12(r);
+    await f.plan.joindre(r.ctx, r.e, c, r.t7.id);
+    expect((await refus(f.plan.separer(r.ctx, r.e, c, r.t12.id))).code).toBe("pas-jointe"); // la table principale reste
+    expect((await refus(f.plan.separer(r.ctx, r.e, c, r.t7.id, { lignes: [l.curry], couverts: 3 }))).code).toBe("couverts-invalides");
+    const { commandeId } = await f.plan.separer(r.ctx, r.e, c, r.t7.id, { lignes: [l.curry, l.eau], couverts: 1 });
+    expect((await f.commandes.commande(r.ctx, r.e, c))).toMatchObject({ couverts: 2, addition: { total: 6550 } });
+    expect((await f.commandes.commande(r.ctx, r.e, commandeId!))).toMatchObject({ couverts: 1, table: "7", addition: { total: 2300 } });
+    // la table 3, jointe puis séparée sans plats, redevient libre
+    await f.plan.joindre(r.ctx, r.e, c, r.t3.id);
+    expect(await f.plan.separer(r.ctx, r.e, c, r.t3.id)).toEqual({ commandeId: null });
+    expect((await tableDuPlan(r, "3")).etat).toBe("libre");
+    // ce qui est payé ne part pas
+    await f.addition.encaisser(r.ctx, r.e, c, { montant: 6550 });
+    await f.plan.joindre(r.ctx, r.e, c, r.t3.id);
+    expect((await refus(f.plan.separer(r.ctx, r.e, c, r.t3.id, { lignes: [l.burrata], couverts: 1 }))).code).toBe("deja-paye");
+  });
+});
+
 describe("remises et offerts", () => {
   it("demandent le droit et une raison, laissent une trace, et répartissent la remise sur la TVA", async () => {
     const r = await restaurant();

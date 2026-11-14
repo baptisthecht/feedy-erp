@@ -16,7 +16,7 @@ import type { Addition } from "./addition.js";
 import type { Commandes, LigneSaisie } from "./commandes.js";
 import { additionDe, etablissement, prochainNumero } from "./outils.js";
 import type { Prestataire } from "./prestataire.js";
-import { appels, commandes, lignes, paiements } from "./schema.js";
+import { appels, commandes, commandeTables, lignes, paiements } from "./schema.js";
 
 const RESERVATION_MS = 5 * 60 * 1000;
 /** Les étapes que voit le client, plus simples que celles de la cuisine. */
@@ -44,7 +44,9 @@ export class Clients {
   }
   /** La commande ouverte de la table. Quand la table est libérée, elle se ferme : les clients suivants ne voient pas l'ancienne (règle A09-R3). */
   private async ouverte(tx: Tx, t: Table, o: { creer?: boolean } = {}) {
-    const [c] = await tx.select().from(commandes).where(and(eq(commandes.tableId, t.tableId), isNull(commandes.fermeeLe))).for("update");
+    // la table porte une commande si elle en est la table principale, ou si elle a été jointe à un groupe
+    const [jointe] = await tx.select().from(commandeTables).where(eq(commandeTables.tableId, t.tableId));
+    const [c] = await tx.select().from(commandes).where(and(jointe ? eq(commandes.id, jointe.commandeId) : eq(commandes.tableId, t.tableId), isNull(commandes.fermeeLe))).for("update");
     if (c || !o.creer) return c;
     // Réglage du restaurant : le client peut-il ouvrir lui-même sa table, ou faut-il qu'un serveur l'ait ouverte ? (règle A09-R4 : commander suppose d'être sur place)
     const e = await etablissement(tx, t.etablissementId);

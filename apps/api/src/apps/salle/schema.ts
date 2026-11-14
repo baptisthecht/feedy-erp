@@ -15,6 +15,10 @@ export const commandes = pgTable("commandes", {
   id: pk(), compteId: compte(), etablissementId: uuid("etablissement_id").notNull(), canal: text("canal").$type<"table" | "comptoir" | "emporter" | "livraison">().notNull().default("table"),
   tableId: uuid("table_id"), numero: integer("numero").notNull(), couverts: integer("couverts").notNull().default(1), serveurId: uuid("serveur_id"), allergies: text("allergies"),
   ouverteLe: le("ouverte_le").notNull().defaultNow(), additionDemandeeLe: le("addition_demandee_le"), regleeLe: le("reglee_le"), fermeeLe: le("fermee_le"),
+  // Vente hors de la table (migration 013_vente.sql) : le client, le créneau, la livraison et les étapes d'une commande en ligne ; « remiseLe » sert aussi à une commande au comptoir retirée.
+  jetonSuivi: text("jeton_suivi"), clientNom: text("client_nom"), clientTelephone: text("client_telephone"), clientEmail: text("client_email"), prevueLe: le("prevue_le"),
+  adresseLivraison: text("adresse_livraison"), codePostalLivraison: text("code_postal_livraison"), fraisLivraison: integer("frais_livraison").notNull().default(0),
+  payeeLe: le("payee_le"), accepteeLe: le("acceptee_le"), refuseeLe: le("refusee_le"), raisonRefus: text("raison_refus"), remiseLe: le("remise_le"), etapePrevenue: text("etape_prevenue"),
 });
 export type EtatLigne = "a-envoyer" | "a-valider" | "envoyee" | "en-preparation" | "prete" | "servie" | "annulee";
 export interface OptionChoisie { groupe: string; nom: string; supplement: number }
@@ -38,3 +42,5 @@ export const appels = pgTable("appels", {
   id: pk(), compteId: compte(), commandeId: uuid("commande_id").notNull(), sorte: text("sorte").$type<"serveur" | "addition" | "retour">().notNull(), message: text("message"),
   creeLe: le("cree_le").notNull().defaultNow(), traiteLe: le("traite_le"),
 });
+
+export const commandeTables = pgTable("commande_tables", { compteId: compte(), commandeId: uuid("commande_id").notNull(), tableId: uuid("table_id").primaryKey() });

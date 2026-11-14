@@ -54,7 +54,7 @@ describe("le parcours d'un gérant, par HTTP", () => {
     const ok = await moi(http().post(`/etablissements/${etablissement}/apps/carte-qr`)).send({ avecCeQuIlFaut: true });
     expect(ok.body.activees).toEqual(["carte", "carte-qr"]);
     const apps = await moi(http().get(`/etablissements/${etablissement}/apps`));
-    expect(apps.body).toHaveLength(14);
+    expect(apps.body.filter((a: { phase: number }) => a.phase === 1)).toHaveLength(14);
     expect(apps.body.filter((a: { active: boolean }) => a.active).map((a: { cle: string }) => a.cle).sort()).toEqual(["carte", "carte-qr", "etablissements", "packs-pays", "utilisateurs"]);
   });
   it("invite un serveur, qui ne peut pas régler les droits", async () => {

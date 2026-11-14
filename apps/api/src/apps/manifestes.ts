@@ -4,11 +4,19 @@
  */
 import type { Manifeste } from "@feedy/core";
 import { CARTE } from "./carte/manifeste.js";
+import { MANIFESTES_EQUIPE } from "./equipe/manifestes.js";
+import { CLIENTS, FILE_D_ATTENTE, RESERVATIONS } from "./accueil/manifeste.js";
+import { ACHATS, FICHES_TECHNIQUES, STOCKS } from "./stocks/manifeste.js";
+import { GESTION } from "./gestion/manifeste.js";
+import { FACTURES } from "./factures/manifeste.js";
+import { COMMANDE_EN_LIGNE, ECRAN_COMMANDE_PRETE, ECRAN_DU_PASSE } from "./vente/manifeste.js";
 
 const m = (x: Omit<Manifeste, "phase" | "droits" | "publie" | "ecoute" | "besoinDe"> & Partial<Manifeste>): Manifeste =>
   ({ phase: 1, besoinDe: [], droits: [], publie: [], ecoute: [], ...x });
 
 export const MANIFESTES: Manifeste[] = [
+  ...MANIFESTES_EQUIPE, // Équipe, Planning, Pointage, Tâches et consignes, Annonces
+  FACTURES,
   m({ cle: "etablissements", nom: "Établissements", numero: "A49", toujoursActive: true,
       droits: [{ cle: "etablissements.modifier", libelle: "Modifier les réglages de l'établissement" }],
       publie: ["etablissements.compte.cree", "etablissements.app.activee", "etablissements.app.coupee"] }),
@@ -20,6 +28,7 @@ export const MANIFESTES: Manifeste[] = [
       droits: [{ cle: "materiel.gerer", libelle: "Ajouter et régler les appareils" }],
       publie: ["materiel.appareil.hors-ligne"], ecoute: ["prise-de-commande.commande.envoyee"] }),
   CARTE,
+  FICHES_TECHNIQUES, STOCKS, ACHATS,
   m({ cle: "import", nom: "Import", numero: "A55", besoinDe: ["carte"],
       droits: [{ cle: "import.lancer", libelle: "Importer une carte" }], publie: ["import.carte.importee"] }),
   m({ cle: "plan-de-salle", nom: "Plan de salle", numero: "A02",
@@ -54,13 +63,20 @@ export const MANIFESTES: Manifeste[] = [
   m({ cle: "paiement-a-table", nom: "Paiement à table", numero: "A10", besoinDe: ["addition"],
       publie: ["paiement-a-table.addition.demandee"],
       ecoute: ["addition.reglee"] }),
+  COMMANDE_EN_LIGNE, ECRAN_COMMANDE_PRETE, ECRAN_DU_PASSE,
+  ...GESTION,
+  CLIENTS, RESERVATIONS, FILE_D_ATTENTE,
 ];
 
 /** Les droits que chaque rôle reçoit à la création d'un compte. Le gérant a toujours tous les droits. */
 export const DROITS_PAR_DEFAUT: Record<"responsable" | "serveur" | "cuisine" | "comptable", string[]> = {
   responsable: ["carte.epuiser", "plan-de-salle.modifier", "prise-de-commande.prendre", "prise-de-commande.annuler-envoye", "prise-de-commande.tables-des-autres",
-                "ecran-cuisine.bons", "addition.encaisser", "addition.remise", "addition.rouvrir", "service.voir-encaisse"],
-  serveur: ["carte.epuiser", "prise-de-commande.prendre", "prise-de-commande.tables-des-autres", "addition.encaisser"],
-  cuisine: ["carte.epuiser", "ecran-cuisine.bons"],
-  comptable: [],
+                "ecran-cuisine.bons", "addition.encaisser", "addition.remise", "addition.rouvrir", "service.voir-encaisse",
+                // phase 2 : ce qu'un responsable de salle fait pendant le service
+                "reservations.gerer", "file-d-attente.gerer", "clients.voir", "clients.modifier", "commande-en-ligne.traiter", "ecran-commande-prete.retirer", "ecran-du-passe.voir",
+                "stocks.mouvements", "stocks.inventaire", "achats.recevoir", "taches.gerer", "annonces.publier"],
+  serveur: ["carte.epuiser", "prise-de-commande.prendre", "prise-de-commande.tables-des-autres", "addition.encaisser",
+            "reservations.gerer", "file-d-attente.gerer", "clients.voir", "ecran-commande-prete.retirer", "ecran-du-passe.voir"],
+  cuisine: ["carte.epuiser", "ecran-cuisine.bons", "ecran-du-passe.voir", "stocks.mouvements", "stocks.inventaire", "achats.recevoir"],
+  comptable: ["factures.voir"],
 };
