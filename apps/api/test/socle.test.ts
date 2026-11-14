@@ -196,7 +196,7 @@ describe("événements", () => {
     const r = await restaurant(), sansCarteQr = await restaurant();
     await s.apps.activer(r.ctx, r.etablissementId, "carte-qr", { avecCeQuIlFaut: true });
     await s.apps.activer(sansCarteQr.ctx, sansCarteQr.etablissementId, "carte");
-    await s.evenements.traiter(1000);
+    while ((await s.evenements.traiter(1000)).traites) { /* on vide tout ce qui attend */ }
     const recus: string[] = [];
     s.evenements.ecouter("carte-qr", "carte.ingredient.rupture", async (_tx, e) => { recus.push(`${e.compteId}:${e.donnees.ingredient}`); });
     const rupture = (x: typeof r, ingredient: string) => s.base.pourCompte(x.compteId, (tx) => s.evenements.publier(tx, x.compteId, "carte", "carte.ingredient.rupture", { etablissementId: x.etablissementId, donnees: { ingredient } }));
@@ -213,7 +213,7 @@ describe("événements", () => {
   it("réessaie un événement dont l'écouteur échoue, sans garder ce qu'il avait commencé", async () => {
     const r = await restaurant();
     await s.apps.activer(r.ctx, r.etablissementId, "prise-de-commande", { avecCeQuIlFaut: true });
-    await s.evenements.traiter(1000);
+    while ((await s.evenements.traiter(1000)).traites) { /* on vide tout ce qui attend */ }
     let essais = 0;
     s.evenements.ecouter("prise-de-commande", "carte.plat.epuise", async (tx, e) => {
       await tx.insert(journal).values({ compteId: e.compteId, action: "essai" });

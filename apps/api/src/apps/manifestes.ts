@@ -9,9 +9,14 @@ import { CLIENTS, FILE_D_ATTENTE, RESERVATIONS } from "./accueil/manifeste.js";
 import { ACHATS, FICHES_TECHNIQUES, STOCKS } from "./stocks/manifeste.js";
 import { GESTION } from "./gestion/manifeste.js";
 import { FACTURES } from "./factures/manifeste.js";
+import { CAISSE } from "./caisse/manifeste.js";
 import { COMPTABILITE } from "./compta/manifeste.js";
 import { AVIS } from "./avis/manifeste.js";
 import { ABONNEMENT } from "./abonnement/manifeste.js";
+import { MANIFESTES_QUOTIDIEN } from "./quotidien/manifestes.js";
+import { MANIFESTES_FIDELISATION } from "./fidelisation/manifestes.js";
+import { MANIFESTES_METIERS } from "./metiers/manifeste.js";
+import { MANIFESTES_RESEAU } from "./reseau/manifestes.js";
 import { COMMANDE_EN_LIGNE, ECRAN_COMMANDE_PRETE, ECRAN_DU_PASSE } from "./vente/manifeste.js";
 
 const m = (x: Omit<Manifeste, "phase" | "droits" | "publie" | "ecoute" | "besoinDe"> & Partial<Manifeste>): Manifeste =>
@@ -19,7 +24,9 @@ const m = (x: Omit<Manifeste, "phase" | "droits" | "publie" | "ecoute" | "besoin
 
 export const MANIFESTES: Manifeste[] = [
   ...MANIFESTES_EQUIPE, // Équipe, Planning, Pointage, Tâches et consignes, Annonces
+  ...MANIFESTES_RESEAU, // Paie, Groupe, Connexions, Plateformes de livraison, Marques virtuelles
   FACTURES,
+  CAISSE,
   COMPTABILITE,
   AVIS,
   ABONNEMENT,
@@ -71,7 +78,10 @@ export const MANIFESTES: Manifeste[] = [
       ecoute: ["addition.reglee"] }),
   COMMANDE_EN_LIGNE, ECRAN_COMMANDE_PRETE, ECRAN_DU_PASSE,
   ...GESTION,
+  ...MANIFESTES_QUOTIDIEN, // Prévisions, Mise en place, Hygiène, Anti-gaspillage, Dépenses
   CLIENTS, RESERVATIONS, FILE_D_ATTENTE,
+  ...MANIFESTES_METIERS, // Livraison, Borne de commande, Hôtels, Site du restaurant
+  ...MANIFESTES_FIDELISATION, // Fidélité et cartes cadeaux, Campagnes, Soirées à thème, Événements
 ];
 
 /** Les droits que chaque rôle reçoit à la création d'un compte. Le gérant a toujours tous les droits. */
@@ -80,9 +90,14 @@ export const DROITS_PAR_DEFAUT: Record<"responsable" | "serveur" | "cuisine" | "
                 "ecran-cuisine.bons", "addition.encaisser", "addition.remise", "addition.rouvrir", "service.voir-encaisse",
                 // phase 2 : ce qu'un responsable de salle fait pendant le service
                 "reservations.gerer", "file-d-attente.gerer", "clients.voir", "clients.modifier", "commande-en-ligne.traiter", "ecran-commande-prete.retirer", "ecran-du-passe.voir",
-                "stocks.mouvements", "stocks.inventaire", "achats.recevoir", "taches.gerer", "annonces.publier"],
+                "stocks.mouvements", "stocks.inventaire", "achats.recevoir", "taches.gerer", "annonces.publier",
+                // caisse et phase 3 : ce qu'un responsable fait pendant le service
+                "caisse.encaisser", "caisse.sessions", "caisse.annuler", "caisse.mouvements", "caisse.voir", "mise-en-place.voir", "hygiene.voir", "hygiene.releves", "anti-gaspillage.saisir",
+                "plateformes.voir", "plateformes.traiter", "livraison.gerer", "hotels.porter", "fidelite.voir", "fidelite.utiliser", "soirees.voir", "soirees.valider", "evenements.voir", "previsions.voir"],
   serveur: ["carte.epuiser", "prise-de-commande.prendre", "prise-de-commande.tables-des-autres", "addition.encaisser",
-            "reservations.gerer", "file-d-attente.gerer", "clients.voir", "ecran-commande-prete.retirer", "ecran-du-passe.voir"],
-  cuisine: ["carte.epuiser", "ecran-cuisine.bons", "ecran-du-passe.voir", "stocks.mouvements", "stocks.inventaire", "achats.recevoir"],
-  comptable: ["factures.voir", "comptabilite.voir"],
+            "reservations.gerer", "file-d-attente.gerer", "clients.voir", "ecran-commande-prete.retirer", "ecran-du-passe.voir",
+            "caisse.encaisser", "caisse.sessions", "hotels.porter", "fidelite.voir", "fidelite.utiliser", "soirees.valider"],
+  cuisine: ["carte.epuiser", "ecran-cuisine.bons", "ecran-du-passe.voir", "stocks.mouvements", "stocks.inventaire", "achats.recevoir",
+            "mise-en-place.voir", "mise-en-place.faire", "hygiene.voir", "hygiene.releves", "anti-gaspillage.saisir"],
+  comptable: ["factures.voir", "comptabilite.voir", "paie.voir", "depenses.voir"],
 };

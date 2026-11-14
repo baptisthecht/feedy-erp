@@ -18,10 +18,16 @@ process.on("SIGTERM", () => clearInterval(courrier));
 const minute = setInterval(() => {
   feedy.brief.tour().catch((e) => console.error(e));
   feedy.accueil.entretien().catch((e) => console.error(e));
+  feedy.campagnes.tour().catch((e) => console.error(e));           // campagnes programmées et automatiques
+  feedy.reseau.connexions.tour().catch((e) => console.error(e));   // messages automatiques vers les services reliés
 }, 60_000);
+// Toutes les 20 secondes : ce qu'il reste à dire aux plateformes de livraison, et leurs commandes à relever.
+const livraison = setInterval(() => feedy.reseau.plateformes.tour().catch((e) => console.error(e)), 20_000);
+process.on("SIGTERM", () => clearInterval(livraison));
 // Tous les quarts d'heure : les demandes d'avis des visites terminées, et le suivi des abonnements (fin d'essai, impayé).
 const quart = setInterval(() => {
   feedy.avis.tour().catch((e) => console.error(e));
+  feedy.miseEnPlace.tour().catch((e) => console.error(e));         // la liste de mise en place du matin
   feedy.abonnement.entretien().catch((e) => console.error(e));
 }, 15 * 60_000);
 process.on("SIGTERM", () => clearInterval(quart));

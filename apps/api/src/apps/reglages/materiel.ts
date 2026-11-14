@@ -18,7 +18,7 @@ import { bon, essai, ticket } from "./ticket.js";
 const le = (nom: string) => timestamp(nom, { withTimezone: true });
 export const appareils = pgTable("appareils", {
   id: uuid("id").primaryKey().defaultRandom(), compteId: uuid("compte_id").notNull(), etablissementId: uuid("etablissement_id").notNull(), nom: text("nom").notNull(),
-  sorte: text("sorte").$type<"imprimante" | "ecran-cuisine" | "tablette" | "telephone" | "terminal">().notNull(), usage: text("usage").$type<"tickets" | "bons-cuisine" | "bons-bar" | null>(),
+  sorte: text("sorte").$type<"imprimante" | "ecran-cuisine" | "tablette" | "telephone" | "terminal" | "borne">().notNull(), usage: text("usage").$type<"tickets" | "bons-cuisine" | "bons-bar" | null>(),
   postes: text("postes").array().notNull().default([]), adresse: text("adresse"), jeton: text("jeton").notNull(), vuLe: le("vu_le"), supprimeLe: le("supprime_le"), creeLe: le("cree_le").notNull().defaultNow(),
 });
 export const impressions = pgTable("impressions", {
@@ -62,7 +62,7 @@ export class Materiel {
     });
   }
   /** Ajoute un appareil. Son jeton n'est montré qu'ici : c'est ce qu'on saisit dans l'appareil pour le relier. */
-  async ajouter(ctx: Contexte, e: string, a: { nom: string; sorte: "imprimante" | "ecran-cuisine" | "tablette" | "telephone" | "terminal"; usage?: "tickets" | "bons-cuisine" | "bons-bar"; postes?: string[]; adresse?: string }): Promise<{ id: string; jeton: string }> {
+  async ajouter(ctx: Contexte, e: string, a: { nom: string; sorte: "imprimante" | "ecran-cuisine" | "tablette" | "telephone" | "terminal" | "borne"; usage?: "tickets" | "bons-cuisine" | "bons-bar"; postes?: string[]; adresse?: string }): Promise<{ id: string; jeton: string }> {
     if (!a.nom.trim()) throw invalide("nom-manquant", "Donnez un nom à l'appareil, par exemple « Imprimante de la cuisine ».");
     if (a.sorte === "imprimante" && !a.usage) throw invalide("usage-manquant", "Dites à quoi sert cette imprimante : tickets, bons de cuisine ou bons du bar.");
     try {

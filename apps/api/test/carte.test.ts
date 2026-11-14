@@ -111,7 +111,7 @@ describe("allergènes", () => {
 describe("ruptures", () => {
   it("une rupture de pain à burger désactive tous les burgers, pas le reste, et prévient l'équipe (A24-C1)", async () => {
     const r = await restaurant();
-    await f.socle.evenements.traiter(1000);
+    while ((await f.socle.evenements.traiter(1000)).traites) { /* on vide tout ce qui attend */ }
     const recus: Record<string, unknown>[] = [];
     f.socle.evenements.ecouter("service", "carte.ingredient.rupture", async (_tx, e) => { if (e.compteId === r.compteId) recus.push(e.donnees); });
     await f.socle.apps.activer(r.ctx, r.e, "service");
@@ -121,7 +121,7 @@ describe("ruptures", () => {
     expect(c["Burger classique"]).toMatchObject({ etat: "desactive", commandable: false, ruptures: [{ nom: "Pain à burger" }] });
     expect(c["Burger au poulet"]!.etat).toBe("desactive");
     expect(c["Tartare de bœuf"]!.etat).toBe("en-vente");
-    await f.socle.evenements.traiter(1000);
+    while ((await f.socle.evenements.traiter(1000)).traites) { /* on vide tout ce qui attend */ }
     expect(recus).toEqual([expect.objectContaining({ ingredient: "Pain à burger", message: res.message, plats: [expect.objectContaining({ nom: "Burger classique" }), expect.objectContaining({ nom: "Burger au poulet" })] })]);
     expect((await refus(f.carte.declarerRupture(r.ctx, r.e, r.i.pain))).code).toBe("deja-en-rupture");
   });

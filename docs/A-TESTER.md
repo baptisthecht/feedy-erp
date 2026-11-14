@@ -86,7 +86,7 @@ Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert da
 ## Ce qui n'existe pas encore
 
 
-- La caisse (et sa certification), les plateformes de livraison.
+- La certification de la caisse (elle marche, et dit « non certifié »).
+- Les vraies plateformes de livraison, les vrais logiciels d'hôtel et de paie : simulés côté serveur.
 - Les sous-recettes, les dates limites et les lots.
 - Le code promo, la précommande d'un groupe, la lecture d'un PDF ou d'une photo à l'import.
-- Toute la phase 3.

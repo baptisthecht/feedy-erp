@@ -19,6 +19,8 @@ export const commandes = pgTable("commandes", {
   jetonSuivi: text("jeton_suivi"), clientNom: text("client_nom"), clientTelephone: text("client_telephone"), clientEmail: text("client_email"), prevueLe: le("prevue_le"),
   adresseLivraison: text("adresse_livraison"), codePostalLivraison: text("code_postal_livraison"), fraisLivraison: integer("frais_livraison").notNull().default(0),
   payeeLe: le("payee_le"), accepteeLe: le("acceptee_le"), refuseeLe: le("refusee_le"), raisonRefus: text("raison_refus"), remiseLe: le("remise_le"), etapePrevenue: text("etape_prevenue"),
+  // Réseau (migration 023_reseau.sql) : la plateforme d'où vient la commande (« plateforme:uber-eats ») et l'enseigne (marque virtuelle) dont elle porte le nom.
+  origine: text("origine"), enseigne: text("enseigne"),
 });
 export type EtatLigne = "a-envoyer" | "a-valider" | "envoyee" | "en-preparation" | "prete" | "servie" | "annulee";
 export interface OptionChoisie { groupe: string; nom: string; supplement: number }
