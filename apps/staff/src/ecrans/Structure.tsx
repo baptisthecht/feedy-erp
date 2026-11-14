@@ -1,20 +1,27 @@
 /** La structure d'un écran connecté. Large : menu à gauche, variante « affinée », densité « dense ».
     En dessous de 1024 px : densité « confort » ; sous 900 px, la navigation passe dans la barre flottante du bas. */
 import logo from "@design/logo/feedy-logo-encre.svg";
-import { Carrot, ChefHat, House, List, type LucideIcon, Map as IconePlan, Settings, Store } from "lucide-react";
+import { Carrot, ChefHat, Ellipsis, House, List, Map as IconePlan, Settings, Store } from "lucide-react";
 import { useEffect } from "react";
 import { Navigate, NavLink, Outlet } from "react-router";
 import { Ic, useLarge } from "../outils";
 import { useSession } from "../session";
+import { LOTS } from "../lots";
+import { type Entree, SECTIONS } from "../lots/types";
 
-const ENTREES: { vers: string; nom: string; icone: LucideIcon; /** Le nom dans la barre du bas, quand il doit être plus court. */ court?: string }[] = [
-  { vers: "/service", nom: "Service", icone: House },
-  { vers: "/plan", nom: "Plan de salle", icone: IconePlan, court: "Salle" },
-  { vers: "/cuisine", nom: "Cuisine", icone: ChefHat },
-  { vers: "/carte", nom: "Carte", icone: List },
-  { vers: "/ingredients", nom: "Ingrédients", icone: Carrot },
-  { vers: "/reglages", nom: "Réglages", icone: Settings },
+const ENTREES: Entree[] = [
+  { vers: "/service", nom: "Service", icone: House, section: "Salle", principale: true },
+  { vers: "/plan", nom: "Plan de salle", icone: IconePlan, court: "Salle", section: "Salle", principale: true },
+  { vers: "/cuisine", nom: "Cuisine", icone: ChefHat, section: "Salle", principale: true },
+  { vers: "/carte", nom: "Carte", icone: List, section: "Carte et stocks", principale: true },
+  { vers: "/ingredients", nom: "Ingrédients", icone: Carrot, section: "Carte et stocks" },
+  ...LOTS.flatMap((l) => l.menu),
+  { vers: "/reglages", nom: "Réglages", icone: Settings, section: "Réglages" },
 ];
+/** Le menu de gauche, rangé par famille. Une famille vide ne s'affiche pas. */
+const FAMILLES = SECTIONS.map((section) => ({ section, entrees: ENTREES.filter((e) => e.section === section) })).filter((f) => f.entrees.length);
+/** La barre du bas, sur téléphone : les entrées principales, puis « Plus » qui mène à tout le menu. */
+const BARRE = ENTREES.filter((e) => e.principale).slice(0, 4);
 
 export function Structure() {
   const { etat, deconnecter } = useSession();
@@ -35,9 +42,16 @@ export function Structure() {
     <div className="fd-app st-app">
       <nav className="fd-side" aria-label="Navigation">
         <img className="fd-side-logo fd-logo-ink" src={logo} alt="feedy" />
-        {ENTREES.map((e) => (
-          <NavLink key={e.vers} to={e.vers} className="fd-nav-item"><Ic i={e.icone} /><span>{e.nom}</span></NavLink>
-        ))}
+        <div className="st-side-menu">
+          {FAMILLES.map((f) => (
+            <div key={f.section} className="st-side-famille" role="group" aria-label={f.section}>
+              {FAMILLES.length > 3 && <span className="st-side-titre" aria-hidden="true">{f.section}</span>}
+              {f.entrees.map((e) => (
+                <NavLink key={e.vers} to={e.vers} className="fd-nav-item"><Ic i={e.icone} /><span>{e.nom}</span></NavLink>
+              ))}
+            </div>
+          ))}
+        </div>
         {etablissement && <span className="st-side-nom">{etablissement.nom}</span>}
         {etat.phase === "prete" && <div className="fd-side-foot"><b>{etablissement?.nom ?? "Aucun établissement"}</b>{etat.nom}</div>}
       </nav>
@@ -59,11 +73,29 @@ export function Structure() {
       </main>
       <nav className="fd-tabbar st-tabbar" aria-label="Navigation">
         <div className="fd-tabbar-items">
-          {ENTREES.map((e) => (
+          {BARRE.map((e) => (
             <NavLink key={e.vers} to={e.vers} className="fd-tab"><Ic i={e.icone} /><span>{e.court ?? e.nom}</span></NavLink>
           ))}
+          <NavLink to="/plus" className="fd-tab"><Ic i={Ellipsis} /><span>Plus</span></NavLink>
         </div>
       </nav>
+    </div>
+  );
+}
+
+/** Sur téléphone, « Plus » montre tout le menu, rangé par famille. */
+export function Plus() {
+  return (
+    <div className="st-col">
+      <h1 className="fd-screen-title">Plus</h1>
+      {FAMILLES.map((f) => (
+        <div key={f.section}>
+          <div className="fd-day"><span>{f.section}</span></div>
+          {f.entrees.map((e) => (
+            <NavLink key={e.vers} to={e.vers} className="fd-row"><span className="fd-row-main"><span className="fd-row-title">{e.nom}</span></span><Ic i={e.icone} /></NavLink>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

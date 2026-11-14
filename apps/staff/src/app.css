@@ -189,3 +189,10 @@ textarea.st-import-texte{ min-height: calc(var(--fd-input-h) * 6); }
 .fd-field > label.st-label-titre{ font: 800 var(--fd-section-title)/1.2 var(--fd-font-title); }
 /* Ajout web : le code d'un appareil, en chasse fixe pour se recopier sans erreur (le système n'a pas de police à chasse fixe) */
 .st-code{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; }
+
+/* Le menu de gauche rangé par famille (Ajout web) : un petit titre discret au-dessus de chaque famille, et le menu défile s'il est long.
+   Les retraits reprennent ceux de fd-nav-item, pour que les titres s'alignent sur les entrées. */
+.st-side-menu{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); min-height: 0; overflow-y: auto; flex: 1; }
+.st-side-famille{ display: flex; flex-direction: column; gap: 1px; }
+.st-side-titre{ font-size: var(--fd-caption); font-weight: 600; color: var(--fd-tint-ink); opacity: .7; padding: 0 10px; }
+@media (max-width: 900px){ .st-side-menu{ display: none; } }

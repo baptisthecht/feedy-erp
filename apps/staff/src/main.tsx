@@ -15,7 +15,8 @@ import { Reglages } from "./ecrans/reglages/Reglages";
 import { Corbeille } from "./ecrans/Corbeille";
 import { Import } from "./ecrans/Import";
 import { MotDePasseChoisir, MotDePasseOublie } from "./ecrans/MotDePasse";
-import { Structure } from "./ecrans/Structure";
+import { Plus, Structure } from "./ecrans/Structure";
+import { LOTS } from "./lots";
 import { Addition } from "./ecrans/salle/Addition";
 import { Commande } from "./ecrans/salle/Commande";
 import { Cuisine } from "./ecrans/salle/Cuisine";
@@ -51,7 +52,11 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/ingredients" element={<Ingredients />} />
               <Route path="/reglages" element={<Reglages />} />
               <Route path="/reglages/:onglet" element={<Reglages />} />
+              <Route path="/plus" element={<Plus />} />
+              {/* Les écrans de la phase 2 : chaque lot déclare ses routes dans src/lots/<lot>/index.tsx */}
+              {LOTS.flatMap((l) => l.routes).map((r) => <Route key={r.chemin} path={r.chemin} element={r.element} />)}
             </Route>
+            {LOTS.flatMap((l) => l.plein ?? []).map((r) => <Route key={r.chemin} path={r.chemin} element={r.element} />)}
             {/* La prise de commande, l'addition et la cuisine prennent tout l'écran : pas de menu */}
             <Route element={<Plein />}>
               <Route path="/commandes/:commandeId" element={<Commande />} />
