@@ -7,6 +7,6 @@ export const CARTE: Manifeste = {
     { cle: "carte.modifier", libelle: "Modifier la carte et les prix" },
     { cle: "carte.epuiser", libelle: "Marquer un plat épuisé ou un ingrédient en rupture" },
   ],
-  publie: ["carte.plat.modifie", "carte.plat.epuise", "carte.ingredient.rupture", "carte.ingredient.retour", "carte.plat.reactive"],
+  publie: ["carte.plat.modifie", "carte.plat.epuise", "carte.ingredient.rupture", "carte.ingredient.retour", "carte.plat.reactive", "carte.formule.modifiee"],
   ecoute: [],
 };

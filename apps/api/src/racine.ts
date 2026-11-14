@@ -6,7 +6,15 @@ import { AccueilModule } from "./apps/accueil/accueil.http.js";
 import { creerAccueil } from "./apps/accueil/index.js";
 import { Factures } from "./apps/factures/factures.js";
 import { FacturesModule } from "./apps/factures/factures.http.js";
+import { Compta } from "./apps/compta/compta.js";
+import { ComptaModule } from "./apps/compta/compta.http.js";
+import { Avis } from "./apps/avis/avis.js";
+import { AvisModule } from "./apps/avis/avis.http.js";
+import { Abonnement } from "./apps/abonnement/abonnement.js";
+import { AbonnementModule } from "./apps/abonnement/abonnement.http.js";
 import { CarteModule } from "./apps/carte/carte.http.js";
+import { Formules } from "./apps/carte/formules.js";
+import { FormulesModule } from "./apps/carte/formules.http.js";
 import { Addition } from "./apps/salle/addition.js";
 import { Clients } from "./apps/salle/clients.js";
 import { Commandes } from "./apps/salle/commandes.js";
@@ -33,24 +41,28 @@ export function creerFeedy(urlBase: string, o: { prestataire?: Prestataire; tran
   const { base, evenements } = socle;
   const flux = new Flux(evenements);
   const carte = new Carte(base, evenements);
-  const plan = new Plan(base, evenements), commandes = new Commandes(base, evenements, carte), addition = new Addition(base, evenements);
+  const formules = new Formules(base, evenements, carte); // Menus et formules (A24-F3)
+  const plan = new Plan(base, evenements), commandes = new Commandes(base, evenements, carte, formules), addition = new Addition(base, evenements);
   const prestataire = o.prestataire ?? new PrestataireSimule();
-  const clients = new Clients(base, evenements, carte, commandes, addition, prestataire, socle.messagerie), service = new Service(base, plan, evenements);
+  const clients = new Clients(base, evenements, carte, commandes, addition, prestataire, socle.messagerie, formules), service = new Service(base, plan, evenements);
   const salle = { plan, commandes, addition, clients, service, flux };
   const factures = new Factures(base, evenements, socle.messagerie);
   const reglages = { materiel: new Materiel(base, evenements), import: new Import(base, evenements) };
-  const vente = { enLigne: new EnLigne(base, evenements, carte, commandes, addition, prestataire, socle.messagerie, o.urlPublic ?? process.env.URL_PUBLIC ?? "http://localhost:5174"), ecrans: new Ecrans(base, evenements), flux };
+  const vente = { enLigne: new EnLigne(base, evenements, carte, commandes, addition, prestataire, socle.messagerie, o.urlPublic ?? process.env.URL_PUBLIC ?? "http://localhost:5174", formules), ecrans: new Ecrans(base, evenements), flux };
   const gestion = creerGestion(base, evenements, socle.messagerie, o.urlEquipe);
+  const compta = new Compta(base, evenements, gestion.chiffres); // Comptabilité
   const chaine = creerStocks(base, evenements, carte); // Fiches techniques, Stocks, Achats
   const accueil = creerAccueil(base, evenements, socle.messagerie, plan, o.urlPublic ?? process.env.URL_PUBLIC ?? "http://localhost:5174"); // Clients, Réservations, File d'attente
+  const avis = new Avis(base, evenements, socle.messagerie, accueil.clients, o.urlPublic ?? process.env.URL_PUBLIC ?? "http://localhost:5174", o.urlEquipe ?? process.env.URL_EQUIPE ?? "http://localhost:5173"); // Avis
+  const abonnement = new Abonnement(base, evenements, socle.apps, socle.registre, socle.auth, socle.messagerie); // Abonnement
   // L'analyse de la carte prend ses coûts dans les fiches techniques : seules les fiches complètes comptent, les autres sont classées sur leurs ventes.
   gestion.analyse.brancherCouts(async (tx, e) => {
     const fiches = await chaine.fichesTechniques.calculer(tx, e, true);
     return Object.fromEntries(fiches.flatMap((f) => (f.complet && typeof f.cout === "number" && f.ingredients.some((i) => (i.quantite ?? 0) > 0) ? [[f.platId, f.cout] as const] : [])));
   });
   const personnel = creerEquipe(socle); // Équipe, Planning, Pointage, Tâches et consignes, Annonces
-  @Module({ imports: [personnel.module, AccueilModule.avec(accueil), StocksModule.avec(chaine), GestionModule.avec(gestion), SocleModule.avec(socle), CarteModule.avec(carte), SalleModule.avec(salle), ReglagesModule.avec(reglages), FacturesModule.avec(factures), VenteModule.avec(vente)] })
+  @Module({ imports: [personnel.module, AccueilModule.avec(accueil), StocksModule.avec(chaine), GestionModule.avec(gestion), SocleModule.avec(socle), CarteModule.avec(carte), FormulesModule.avec(formules), SalleModule.avec(salle), ReglagesModule.avec(reglages), FacturesModule.avec(factures), ComptaModule.avec(compta), AvisModule.avec(avis), AbonnementModule.avec(abonnement), VenteModule.avec(vente)] })
   class Feedy {}
-  return { ...personnel.services, accueil, ...chaine, ...gestion, socle, carte, ...salle, ...reglages, factures, enLigne: vente.enLigne, ecrans: vente.ecrans, prestataire, module: Feedy };
+  return { ...personnel.services, accueil, ...chaine, ...gestion, socle, carte, formules, ...salle, ...reglages, factures, compta, avis, abonnement, enLigne: vente.enLigne, ecrans: vente.ecrans, prestataire, module: Feedy };
 }
 export type Feedy = ReturnType<typeof creerFeedy>;

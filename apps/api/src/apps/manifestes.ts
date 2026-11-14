@@ -9,6 +9,9 @@ import { CLIENTS, FILE_D_ATTENTE, RESERVATIONS } from "./accueil/manifeste.js";
 import { ACHATS, FICHES_TECHNIQUES, STOCKS } from "./stocks/manifeste.js";
 import { GESTION } from "./gestion/manifeste.js";
 import { FACTURES } from "./factures/manifeste.js";
+import { COMPTABILITE } from "./compta/manifeste.js";
+import { AVIS } from "./avis/manifeste.js";
+import { ABONNEMENT } from "./abonnement/manifeste.js";
 import { COMMANDE_EN_LIGNE, ECRAN_COMMANDE_PRETE, ECRAN_DU_PASSE } from "./vente/manifeste.js";
 
 const m = (x: Omit<Manifeste, "phase" | "droits" | "publie" | "ecoute" | "besoinDe"> & Partial<Manifeste>): Manifeste =>
@@ -17,6 +20,9 @@ const m = (x: Omit<Manifeste, "phase" | "droits" | "publie" | "ecoute" | "besoin
 export const MANIFESTES: Manifeste[] = [
   ...MANIFESTES_EQUIPE, // Équipe, Planning, Pointage, Tâches et consignes, Annonces
   FACTURES,
+  COMPTABILITE,
+  AVIS,
+  ABONNEMENT,
   m({ cle: "etablissements", nom: "Établissements", numero: "A49", toujoursActive: true,
       droits: [{ cle: "etablissements.modifier", libelle: "Modifier les réglages de l'établissement" }],
       publie: ["etablissements.compte.cree", "etablissements.app.activee", "etablissements.app.coupee"] }),
@@ -78,5 +84,5 @@ export const DROITS_PAR_DEFAUT: Record<"responsable" | "serveur" | "cuisine" | "
   serveur: ["carte.epuiser", "prise-de-commande.prendre", "prise-de-commande.tables-des-autres", "addition.encaisser",
             "reservations.gerer", "file-d-attente.gerer", "clients.voir", "ecran-commande-prete.retirer", "ecran-du-passe.voir"],
   cuisine: ["carte.epuiser", "ecran-cuisine.bons", "ecran-du-passe.voir", "stocks.mouvements", "stocks.inventaire", "achats.recevoir"],
-  comptable: ["factures.voir"],
+  comptable: ["factures.voir", "comptabilite.voir"],
 };

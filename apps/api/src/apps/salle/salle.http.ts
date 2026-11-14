@@ -16,6 +16,7 @@ export const SALLE = Symbol("SALLE");
 export interface Salle { plan: Plan; commandes: Commandes; addition: Addition; clients: Clients; service: Service; flux: Flux }
 
 const centimes = z.number().int().min(0);
+const formule = z.object({ formuleId: z.uuid(), quantite: z.number().int().optional(), choix: z.array(z.object({ etapeId: z.uuid(), platId: z.uuid(), options: z.array(z.uuid()).optional() })), note: z.string().optional(), couvert: z.number().int().optional(), cle: z.string().max(80).optional() });
 const ligne = z.object({ platId: z.uuid(), quantite: z.number().int().optional(), options: z.array(z.uuid()).optional(), note: z.string().optional(), couvert: z.number().int().optional(), cle: z.string().max(80).optional() });
 /** Un battement toutes les 15 secondes garde le flux ouvert à travers les relais, qui coupent une connexion silencieuse. */
 const battre = (o: { next(m: MessageEvent): void }) => { const b = setInterval(() => o.next({ data: { type: "battement" } }), 15000); return () => clearInterval(b); };
@@ -51,6 +52,10 @@ class SalleHttp {
     await this.s.commandes.reglerCommande(c, e, id, lire(z.object({ couverts: z.number().int().min(1).optional(), allergies: z.string().nullish() }), b));
   }
   @Post("commandes/:c/lignes") async ajouter(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Body() b: unknown) { return { id: await this.s.commandes.ajouter(c, e, id, lire(ligne, b)) }; }
+  @Post("commandes/:c/formules") async ajouterFormule(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Body() b: unknown) { const ids = await this.s.commandes.ajouterFormule(c, e, id, lire(formule, b)); return { id: ids[0], ids }; }
+  @Delete("commandes/:c/formules/:f") @HttpCode(204) async retirerFormule(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Param("f") f: string, @Body() b: unknown) {
+    await this.s.commandes.retirerFormule(c, e, id, f, lire(z.object({ raison: z.string().optional() }), b ?? {}).raison);
+  }
   @Patch("commandes/:c/lignes/:l") @HttpCode(204) async modifier(@Ctx() c: Contexte, @Param("e") e: string, @Param("c") id: string, @Param("l") l: string, @Body() b: unknown) {
     await this.s.commandes.modifier(c, e, id, l, lire(z.object({ quantite: z.number().int().optional(), note: z.string().nullish(), couvert: z.number().int().nullish() }), b));
   }
@@ -92,6 +97,7 @@ class ClientsHttp {
   @Get() carte(@Param("jeton") j: string, @Query("langue") langue?: string) { return this.s.clients.carteDe(j, langue && /^[a-z]{2}$/.test(langue) ? langue : undefined); }
   @Get("etat") etat(@Param("jeton") j: string) { return this.s.clients.etat(j); }
   @Post("panier") async ajouter(@Param("jeton") j: string, @Body() b: unknown) { return { id: await this.s.clients.ajouter(j, lire(ligne.extend({ convive: z.string().max(40).optional() }), b)) }; }
+  @Post("panier/formules") async ajouterFormule(@Param("jeton") j: string, @Body() b: unknown) { const ids = await this.s.clients.ajouterFormule(j, lire(formule.extend({ convive: z.string().max(40).optional() }), b)); return { id: ids[0], ids }; }
   @Delete("panier/:l") @HttpCode(204) async retirer(@Param("jeton") j: string, @Param("l") l: string) { await this.s.clients.retirer(j, l); }
   @Post("envoyer") @HttpCode(200) envoyer(@Param("jeton") j: string) { return this.s.clients.envoyer(j); }
   @Post("appels") @HttpCode(204) async appeler(@Param("jeton") j: string, @Body() b: unknown) { const x = lire(z.object({ sorte: z.enum(["serveur", "addition", "retour"]), message: z.string().optional() }), b); await this.s.clients.appeler(j, x.sorte, x.message); }

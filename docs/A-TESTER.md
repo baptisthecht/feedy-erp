@@ -79,6 +79,8 @@ Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert da
 
 ## Ce qui n'existe pas encore
 
+- Les écrans des menus et formules, de la comptabilité, des avis et de l'abonnement (le serveur est fait et testé).
+
 - La caisse (et sa certification), les plateformes de livraison.
 - Les sous-recettes, les dates limites et les lots.
 - Le code promo, la précommande d'un groupe, la lecture d'un PDF ou d'une photo à l'import.

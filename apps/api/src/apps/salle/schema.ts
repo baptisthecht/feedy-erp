@@ -28,6 +28,8 @@ export const lignes = pgTable("commande_lignes", {
   quantite: integer("quantite").notNull().default(1), note: text("note"), couvert: integer("couvert"), convive: text("convive"), origine: text("origine").$type<"serveur" | "client">().notNull().default("serveur"),
   auteurId: uuid("auteur_id"), etat: text("etat").$type<EtatLigne>().notNull().default("a-envoyer"), envoi: integer("envoi"), offert: boolean("offert").notNull().default(false), raison: text("raison"),
   cle: text("cle"), creeLe: le("cree_le").notNull().defaultNow(), envoyeeLe: le("envoyee_le"), preteLe: le("prete_le"), servieLe: le("servie_le"),
+  // Menus et formules (migration 019_formules.sql) : les lignes d'une même formule commandée se retrouvent par « formuleCommandeeId ».
+  formuleCommandeeId: uuid("formule_commandee_id"), formuleId: uuid("formule_id"), formuleNom: text("formule_nom"), formuleEtape: text("formule_etape"),
 });
 export const remises = pgTable("commande_remises", {
   id: pk(), compteId: compte(), commandeId: uuid("commande_id").notNull(), sorte: text("sorte").$type<"pourcent" | "montant">().notNull(), valeur: integer("valeur").notNull(),

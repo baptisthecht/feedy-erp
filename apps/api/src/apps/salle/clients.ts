@@ -11,9 +11,10 @@ import type { Evenements } from "../../socle/evenements.js";
 import type { Messagerie } from "../../socle/messagerie.js";
 import { ecrireMontant, type Fermeture, type Horaires, ouverture } from "@feedy/core";
 import type { Carte } from "../carte/carte.js";
+import type { Formules } from "../carte/formules.js";
 import { pourClients } from "../carte/vue.js";
 import type { Addition } from "./addition.js";
-import type { Commandes, LigneSaisie } from "./commandes.js";
+import type { Commandes, FormuleSaisie, LigneSaisie } from "./commandes.js";
 import { additionDe, etablissement, prochainNumero } from "./outils.js";
 import type { Prestataire } from "./prestataire.js";
 import { appels, commandes, commandeTables, lignes, paiements } from "./schema.js";
@@ -25,7 +26,7 @@ const ETAPE: Record<string, string> = { "a-valider": "en-attente", envoyee: "rec
 interface Table { compteId: string; etablissementId: string; tableId: string; table: string }
 
 export class Clients {
-  constructor(private readonly base: Base, private readonly evenements: Evenements, private readonly carte: Carte, private readonly moteur: Commandes, private readonly addition: Addition, private readonly prestataire: Prestataire, private readonly messagerie: Messagerie) {}
+  constructor(private readonly base: Base, private readonly evenements: Evenements, private readonly carte: Carte, private readonly moteur: Commandes, private readonly addition: Addition, private readonly prestataire: Prestataire, private readonly messagerie: Messagerie, private readonly formules: Formules) {}
 
   private async moment(tx: Tx, etablissementId: string): Promise<{ date: string; jour: number; heure: string }> {
     const x = await tx.execute(sql`SELECT (now() AT TIME ZONE fuseau)::date::text AS date, extract(isodow FROM now() AT TIME ZONE fuseau)::int AS jour, to_char(now() AT TIME ZONE fuseau, 'HH24:MI') AS heure FROM etablissements WHERE id = ${etablissementId}::uuid`);
@@ -105,6 +106,8 @@ export class Clients {
         montre: { tempsEstime: r.tempsEstime !== false, suiviParPlat: r.suiviParPlat !== false, pourboires: Array.isArray(r.pourboires) ? r.pourboires : [5, 10, 15], pourboireParDefaut: typeof r.pourboireParDefaut === "number" ? r.pourboireParDefaut : null },
         ...(await this.carte.categoriesDans(tx, t.etablissementId, langue)),
         plats: pourClients(await this.carte.calculer(tx, t.etablissementId), r.platsIndisponibles === "gris" ? "gris" : "masques", langue),
+        // les menus et formules commandables, avec leurs étapes et leurs choix
+        formules: await this.formules.pourClients(tx, t.etablissementId),
       };
     });
   }
@@ -116,7 +119,7 @@ export class Clients {
       if (!c) return { ouverte: false as const, panier: [], commande: [], addition: null };
       const e = await etablissement(tx, t.etablissementId);
       const a = await additionDe(tx, c.id);
-      const vue = (l: (typeof a.lignes)[number]) => ({ id: l.id, platId: l.platId, nom: l.nom, quantite: l.quantite, prix: l.prixUnitaire * l.quantite, options: l.options.map((o) => o.nom), note: l.note, convive: l.convive });
+      const vue = (l: (typeof a.lignes)[number]) => ({ id: l.id, platId: l.platId, nom: l.nom, quantite: l.quantite, prix: l.prixUnitaire * l.quantite, options: l.options.map((o) => o.nom), note: l.note, convive: l.convive, ...(l.formuleNom && { formule: l.formuleNom, formuleCommandee: l.formuleCommandeeId, etape: l.formuleEtape }) });
       return {
         ouverte: true as const, numero: c.numero,
         panier: a.lignes.filter((l) => l.etat === "a-envoyer" && l.origine === "client").map(vue),
@@ -139,12 +142,25 @@ export class Clients {
       return id;
     });
   }
+  /** Ajoute une formule au panier de la table : un plat choisi à chaque étape. La première saisie ouvre la table. */
+  async ajouterFormule(jeton: string, s: FormuleSaisie & { convive?: string }): Promise<string[]> {
+    return this.dans(jeton, { cle: "commande-a-table", nom: "La Commande à table" }, async (tx, t) => {
+      const c = (await this.ouverte(tx, t, { creer: true }))!;
+      if (c.regleeLe) throw conflit("addition-reglee", "L'addition de cette table est réglée. Demandez à un serveur pour commander à nouveau.");
+      const ids = await this.moteur.ajouterFormuleDans(tx, c, s, { origine: "client", convive: s.convive });
+      await this.evenements.publier(tx, t.compteId, "commande-a-table", "commande-a-table.panier.modifie", { etablissementId: t.etablissementId, donnees: { commandeId: c.id, tableId: t.tableId } });
+      return ids;
+    });
+  }
   /** Retire un plat du panier. Une commande envoyée ne se modifie plus côté client : il faut appeler le serveur (règle A09-R2). */
   async retirer(jeton: string, ligneId: string): Promise<void> {
     await this.dans(jeton, { cle: "commande-a-table", nom: "La Commande à table" }, async (tx, t) => {
       const c = await this.ouverte(tx, t);
       if (!c) throw introuvable("Cette commande");
-      const r = await tx.delete(lignes).where(and(eq(lignes.id, ligneId), eq(lignes.commandeId, c.id), eq(lignes.etat, "a-envoyer"), eq(lignes.origine, "client"))).returning({ id: lignes.id });
+      // retirer un plat d'une formule retire toute la formule
+      const [x] = await tx.select({ formule: lignes.formuleCommandeeId }).from(lignes).where(and(eq(lignes.id, ligneId), eq(lignes.commandeId, c.id)));
+      const cible = x?.formule ? eq(lignes.formuleCommandeeId, x.formule) : eq(lignes.id, ligneId);
+      const r = await tx.delete(lignes).where(and(cible, eq(lignes.commandeId, c.id), eq(lignes.etat, "a-envoyer"), eq(lignes.origine, "client"))).returning({ id: lignes.id });
       if (!r.length) throw conflit("deja-envoye", "Ce plat est déjà parti en cuisine. Appelez un serveur pour le modifier.");
       await this.evenements.publier(tx, t.compteId, "commande-a-table", "commande-a-table.panier.modifie", { etablissementId: t.etablissementId, donnees: { commandeId: c.id, tableId: t.tableId } });
     });

@@ -15,7 +15,8 @@ import type { Messagerie } from "../../socle/messagerie.js";
 import type { Carte } from "../carte/carte.js";
 import { pourClients } from "../carte/vue.js";
 import type { Addition } from "../salle/addition.js";
-import type { Commandes, LigneSaisie } from "../salle/commandes.js";
+import type { Formules } from "../carte/formules.js";
+import type { Commandes, FormuleSaisie, LigneSaisie } from "../salle/commandes.js";
 import { commandeOuverte, dans, etablissement, prochainNumero } from "../salle/outils.js";
 import type { Prestataire } from "../salle/prestataire.js";
 import { commandes, lignes, paiements } from "../salle/schema.js";
@@ -34,6 +35,8 @@ type StatutPaiement = "reussi" | "echoue" | "en-cours" | "rembourse";
 export interface CommandeSaisie {
   mode: Mode;
   lignes: LigneSaisie[];
+  /** Les menus et formules du panier : un plat choisi à chaque étape. */
+  formules?: FormuleSaisie[];
   client: { nom: string; telephone: string; email: string };
   /** Le créneau choisi. Vide : dès que possible. */
   pour?: { date: string; heure: string } | null;
@@ -45,7 +48,7 @@ const enPause = (r: Reglages, maintenant = new Date()) => r.enPause && (!r.pause
 
 export class EnLigne {
   constructor(private readonly base: Base, private readonly evenements: Evenements, private readonly carte: Carte, private readonly moteur: Commandes, private readonly addition: Addition,
-              private readonly prestataire: Prestataire, private readonly messagerie: Messagerie, private readonly urlPublic: string) {
+              private readonly prestataire: Prestataire, private readonly messagerie: Messagerie, private readonly urlPublic: string, private readonly formules: Formules) {
     // La cuisine ne saisit rien de plus : ce sont ses gestes habituels (en préparation, prêt) qui préviennent le client.
     for (const type of ["ecran-cuisine.plat.avance", "ecran-cuisine.bon.pret", "ecran-commande-prete.commande.retiree"]) evenements.ecouter("commande-en-ligne", type, (tx, e) => this.suivre(tx, e));
   }
@@ -134,6 +137,7 @@ export class EnLigne {
         creneaux: { retrait: raison === "pause" ? [] : retrait, livraison: raison === "pause" ? [] : livraison },
         ...(await this.carte.categoriesDans(tx, e.id, langue)),
         plats: pourClients(await this.carte.calculer(tx, e.id), e.reglages.platsIndisponibles === "gris" ? "gris" : "masques", langue),
+        formules: await this.formules.pourClients(tx, e.id),
       };
     });
   }
@@ -150,7 +154,7 @@ export class EnLigne {
     if (!nom || nom.length > 80) throw invalide("nom-manquant", "Indiquez votre nom : le restaurant en a besoin pour vous remettre la commande.");
     if (!/^\+?[0-9][0-9 .()/-]{5,19}$/.test(telephone)) throw invalide("telephone-invalide", "Ce numéro de téléphone n'est pas valide. Vérifiez-le : le restaurant vous appelle en cas de souci.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw invalide("email-invalide", "Cette adresse e-mail n'est pas valide. Vérifiez-la : le suivi de votre commande y est envoyé.");
-    if (!d.lignes.length || d.lignes.length > 60) throw invalide("panier-vide", "Votre commande est vide. Ajoutez un plat depuis la carte.");
+    if ((!d.lignes.length && !d.formules?.length) || d.lignes.length + (d.formules?.length ?? 0) > 60) throw invalide("panier-vide", "Votre commande est vide. Ajoutez un plat depuis la carte.");
     return this.parLien(lien, async (tx, o) => {
       // le verrou fait passer les commandes d'un établissement l'une après l'autre : deux clients ne prennent pas la dernière place d'un créneau
       const rg = await reglagesDe(tx, o.compteId, o.etablissementId, { verrou: true }), r = lireReglages(rg.enLigne), e = await etablissement(tx, o.etablissementId);
@@ -173,6 +177,7 @@ export class EnLigne {
         codePostalLivraison: d.mode === "livraison" ? codePostal(d.adresse!.codePostal) : null, fraisLivraison: zone?.frais ?? 0,
       }).returning();
       for (const l of d.lignes) await this.moteur.ajouterDans(tx, c!, l, { origine: "client", convive: prenomDe(nom) });
+      for (const f of d.formules ?? []) await this.moteur.ajouterFormuleDans(tx, c!, f, { origine: "client", convive: prenomDe(nom) });
       const total = await this.totalDe(tx, c!.id), minimum = zone?.minimum ?? r.minimum;
       if (total < minimum) throw conflit("minimum-non-atteint", `Le minimum de commande est de ${ecrireMontant(minimum)}. Il manque ${ecrireMontant(minimum - total)} : ajoutez un plat.`, { minimum, total });
       return { suivi: c!.jetonSuivi!, numero: c!.numero, mode: d.mode, prevueLe: c!.prevueLe, total, frais: c!.fraisLivraison, aPayer: total + c!.fraisLivraison, paiement: await this.demanderPaiement(tx, c!, e, total) };

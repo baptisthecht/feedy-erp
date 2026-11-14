@@ -20,6 +20,8 @@ const ligne = z.object({ platId: z.uuid(), quantite: z.number().int().optional()
 const commande = z.object({
   mode: z.enum(["retrait", "livraison"]), lignes: z.array(ligne), client: z.object({ nom: z.string(), telephone: z.string(), email: z.string() }),
   pour: z.object({ date: z.string(), heure: z.string() }).nullish(), adresse: z.object({ rue: z.string(), codePostal: z.string(), ville: z.string().optional() }).optional(), allergies: z.string().optional(),
+  // les formules commandées : un plat choisi à chaque étape
+  formules: z.array(z.object({ formuleId: z.uuid(), quantite: z.number().int().optional(), choix: z.array(z.object({ etapeId: z.uuid(), platId: z.uuid(), options: z.array(z.uuid()).optional() })) })).optional(),
 });
 const reglages = z.object({
   retrait: z.boolean(), livraison: z.boolean(), delaiPreparation: z.number().int(), delaiLivraison: z.number().int(), pasCreneau: z.number().int(), parCreneau: z.number().int().nullable(), joursAvance: z.number().int(), minimum: centimes,

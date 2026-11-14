@@ -19,6 +19,12 @@ const minute = setInterval(() => {
   feedy.brief.tour().catch((e) => console.error(e));
   feedy.accueil.entretien().catch((e) => console.error(e));
 }, 60_000);
+// Tous les quarts d'heure : les demandes d'avis des visites terminées, et le suivi des abonnements (fin d'essai, impayé).
+const quart = setInterval(() => {
+  feedy.avis.tour().catch((e) => console.error(e));
+  feedy.abonnement.entretien().catch((e) => console.error(e));
+}, 15 * 60_000);
+process.on("SIGTERM", () => clearInterval(quart));
 process.on("SIGTERM", () => clearInterval(minute));
 const port = Number(process.env.PORT ?? 3000);
 await app.listen(port);
