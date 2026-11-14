@@ -1,0 +1,139 @@
+<title>Mon inflation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 28 : ce qu'un passage coûte aujourd'hui comparé à il y a un an, en séparant le nombre de passages
+   et le prix moyen. Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B3361F; --alert-bg:#F8E1DA;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.h{font:800 17px var(--display)}
+.card{background:var(--card);border-radius:16px;padding:2px 14px}
+.l{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.l:first-child{border-top:0}
+.l .e{font-size:20px;width:26px;text-align:center}
+.l .t{flex:1;font:700 13.5px var(--text);min-width:0} .l .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.pct{font:800 13px var(--display);border-radius:99px;padding:4px 9px}
+.pct.up{background:var(--alert-bg);color:var(--alert)} .pct.down{background:var(--pos-bg);color:var(--pos)} .pct.eq{background:var(--neutral);color:var(--soft)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.split div{background:var(--card);border-radius:14px;padding:10px 12px}
+.split b{display:block;font:800 20px var(--display);margin-top:2px}
+.split small{font:600 11px var(--text);color:var(--soft)}
+.big{font:800 40px var(--display);letter-spacing:-1px;line-height:1}
+.chart{position:relative;height:110px}
+.chart svg{width:100%;height:100%;display:block}
+.mlab{display:flex;font:700 8.5px var(--text);color:var(--soft)} .mlab span{flex:1;text-align:center}
+.leg{display:flex;gap:12px;font:600 11px var(--text);color:var(--soft)} .leg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.sentence{font:600 13px var(--text);line-height:1.45}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.seg{display:flex;background:var(--neutral);border-radius:10px;padding:2px}
+.seg span{flex:1;text-align:center;font:600 12.5px var(--text);padding:7px 0;border-radius:8px}
+.seg span.on{background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Mon inflation</h1>
+  <p>Proposition 28. Dépenser plus aux courses, c’est y aller plus souvent ou payer plus cher à chaque passage ? Moni sépare les deux en comparant les 3 derniers mois aux mêmes 3 mois de l’an dernier. Novembre 2026, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Statistiques</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="h">Sur un an</span><span class="k">par passage</span></div>
+        <div class="card">
+          <div class="l"><span class="e">🛒</span><span class="t">Courses<small>68 € le passage, contre 63 €</small></span><span class="pct up">+8 %</span></div>
+          <div class="l"><span class="e">⛽️</span><span class="t">Plein d’essence<small>62 € contre 58 €</small></span><span class="pct up">+7 %</span></div>
+          <div class="l"><span class="e">🎉</span><span class="t">Sorties<small>32 € contre 34 €</small></span><span class="pct down">−6 %</span></div>
+          <div class="l"><span class="e">🥖</span><span class="t">Boulangerie<small>4,10 € contre 4,05 €</small></span><span class="pct eq">=</span></div>
+        </div>
+        <div class="note">Les 3 derniers mois comparés aux mêmes 3 mois de 2025. Le prix d’un passage, pas le total : y aller plus ou moins souvent ne change pas ce chiffre.</div>
+        <div class="card" style="padding:12px 14px"><div class="k">Revenus et dépenses</div></div>
+        <div class="card" style="padding:12px 14px"><div class="k">Où va l’argent</div></div>
+      </div>
+    </div>
+    <div class="cap">1. Statistiques, carte « Sur un an » : les catégories (et commerçants fréquents) dont le prix d’un passage a le plus bougé, hausses d’abord. Rouge et vert seulement pour le sens.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>🛒 Courses</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="k" style="color:var(--tint-ink);opacity:.7;margin-top:12px">Un passage coûte</div>
+        <div class="big">+8&nbsp;%</div>
+        <div style="font:600 12px var(--text);opacity:.8">68 € en moyenne, contre 63 € il y a un an</div></div>
+      <div class="sheet" style="top:196px">
+        <div class="sentence">Vous avez dépensé <b>+11 %</b> aux courses : <b>+8 %</b> parce que chaque passage coûte plus, <b>+3 %</b> parce que vous y allez un peu plus souvent.</div>
+        <div class="split">
+          <div><small>Prix d’un passage</small><b>68 €</b><small>contre 63 €</small></div>
+          <div><small>Passages par mois</small><b>6,3</b><small>contre 6,1</small></div>
+        </div>
+        <div class="chart">
+          <svg viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true">
+            <polyline fill="none" stroke="#C9C0B6" stroke-width="2.5" stroke-dasharray="5 4" points="0,70 27,68 54,72 82,66 109,69 136,64 164,67 191,63 218,66 245,62 273,64 300,62"/>
+            <polyline fill="none" stroke="#1B1714" stroke-width="3" points="0,58 27,55 54,57 82,50 109,52 136,46 164,48 191,42 218,44 245,38 273,40 300,35"/>
+          </svg>
+        </div>
+        <div class="mlab"><span>déc</span><span>janv</span><span>févr</span><span>mars</span><span>avr</span><span>mai</span><span>juin</span><span>juil</span><span>août</span><span>sept</span><span>oct</span><span>nov</span></div>
+        <div class="leg"><span><i style="background:#1B1714"></i>prix d’un passage</span><span><i style="background:#C9C0B6"></i>l’an dernier</span></div>
+        <div class="k" style="margin-top:4px">Où ça a le plus augmenté</div>
+        <div class="card">
+          <div class="l"><span class="t">Carrefour<small>71 € contre 64 €</small></span><span class="pct up">+11 %</span></div>
+          <div class="l"><span class="t">Lidl<small>48 € contre 46 €</small></span><span class="pct up">+4 %</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">2. Le détail : la hausse découpée en deux (prix et fréquence) dans une phrase, la courbe du prix d’un passage sur 12 mois contre l’an dernier, et les commerçants où ça a le plus bougé.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Statistiques</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="h">Sur un an</span><span class="k">par passage</span></div>
+        <div class="card" style="padding:14px">
+          <div class="sentence">Revenez en mars 2027 : il faut un an d’historique pour comparer les prix à l’année précédente.</div>
+          <div style="height:6px;border-radius:6px;background:var(--neutral);margin-top:10px;position:relative"><i style="position:absolute;inset:0 auto 0 0;width:68%;border-radius:6px;background:var(--ink)"></i></div>
+          <div class="note" style="margin-top:6px">8 mois sur 12. Un import du Budget Planner compte aussi.</div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">3. Moins d’un an d’historique : la carte dit simplement quand elle sera prête, sans chiffre inventé.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Un « passage » = une dépense. Prix d’un passage = total ÷ nombre de dépenses, sur les 3 derniers mois terminés, comparé aux mêmes 3 mois un an plus tôt.</li>
+    <li>Écart total découpé en deux : la part due au prix d’un passage et la part due au nombre de passages.</li>
+    <li>Seulement les dépenses variables qui reviennent (au moins 3 passages par mois en moyenne sur les deux périodes) ; commerçants reconnus par la description.</li>
+    <li>« = » sous 2 % d’écart. Au plus 4 lignes, les plus gros écarts d’abord. Rien sans 12 mois d’historique.</li>
+  </ul>
+</div>
+</div>

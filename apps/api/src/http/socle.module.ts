@@ -1,0 +1,140 @@
+/** La façade HTTP du socle. Elle ne contient aucune règle : elle lit la requête, appelle un service, renvoie la réponse. */
+import {
+  type ArgumentsHost, Body, type CanActivate, Catch, Controller, createParamDecorator, Delete, type ExceptionFilter, type ExecutionContext, Get, Headers, HttpCode,
+  HttpException, Inject, Injectable, Module, Param, Patch, Post, Put, UseGuards,
+} from "@nestjs/common";
+import { APP_FILTER } from "@nestjs/core";
+import { z } from "zod";
+import type { Contexte } from "../socle/contexte.js";
+import { invalide, nonConnecte, Refus } from "../socle/erreurs.js";
+import type { Socle } from "../socle/index.js";
+
+export const SOCLE = Symbol("SOCLE");
+
+/** Vérifie la forme de ce que le client envoie, et dit ce qui ne va pas. */
+function lire<T>(schema: z.ZodType<T>, corps: unknown): T {
+  const r = schema.safeParse(corps);
+  if (!r.success) throw invalide("requete-invalide", "La demande est incomplète ou mal formée.", { champs: r.error.issues.map((i) => i.path.join(".")) });
+  return r.data;
+}
+const jetonDe = (autorisation?: string): string => {
+  const [type, jeton] = (autorisation ?? "").split(" ");
+  if (type !== "Bearer" || !jeton) throw nonConnecte();
+  return jeton;
+};
+
+/** Toute erreur devient une réponse claire. Une erreur imprévue ne laisse rien fuir de l'intérieur. */
+@Catch()
+class FiltreErreurs implements ExceptionFilter {
+  catch(e: unknown, hote: ArgumentsHost) {
+    const rep = hote.switchToHttp().getResponse();
+    if (e instanceof Refus) return rep.status(e.statut).json({ code: e.code, message: e.message, ...(e.detail && { detail: e.detail }) });
+    if (e instanceof HttpException) return rep.status(e.getStatus()).json({ code: "requete-refusee", message: e.message });
+    console.error(e);
+    return rep.status(500).json({ code: "erreur", message: "Une erreur est survenue de notre côté. Rien n'a été enregistré. Réessayez dans un instant." });
+  }
+}
+
+/** Exige une session et un compte (en-tête X-Feedy-Compte), et pose le contexte sur la requête. */
+@Injectable()
+class GardeCompte implements CanActivate {
+  constructor(@Inject(SOCLE) private readonly s: Socle) {}
+  async canActivate(c: ExecutionContext): Promise<boolean> {
+    const req = c.switchToHttp().getRequest();
+    const { utilisateurId } = await this.s.auth.parJeton(jetonDe(req.headers.authorization));
+    const compteId = req.headers["x-feedy-compte"];
+    if (typeof compteId !== "string" || !z.uuid().safeParse(compteId).success) throw invalide("compte-manquant", "Indiquez le compte dans l'en-tête X-Feedy-Compte.");
+    req.contexte = await this.s.auth.contexte(utilisateurId, compteId);
+    return true;
+  }
+}
+const Ctx = createParamDecorator((_d: unknown, c: ExecutionContext): Contexte => c.switchToHttp().getRequest().contexte);
+
+@Controller()
+class Entree {
+  constructor(@Inject(SOCLE) private readonly s: Socle) {}
+
+  @Post("inscription")
+  inscription(@Body() corps: unknown) {
+    return this.s.comptes.inscrire(lire(z.object({
+      compte: z.string(), etablissement: z.object({ nom: z.string(), pays: z.string().length(2) }),
+      gerant: z.object({ nom: z.string(), email: z.string(), motDePasse: z.string() }),
+    }), corps));
+  }
+
+  @Post("connexion") @HttpCode(200)
+  async connexion(@Body() corps: unknown) {
+    const c = lire(z.object({ email: z.string(), motDePasse: z.string() }), corps);
+    const session = await this.s.auth.connecter(c.email, c.motDePasse);
+    return { jeton: session.jeton, nom: session.nom, comptes: await this.s.auth.comptesDe(session.utilisateurId) };
+  }
+
+  @Post("deconnexion") @HttpCode(204)
+  async deconnexion(@Headers("authorization") a?: string) { await this.s.auth.deconnecter(jetonDe(a)); }
+
+  @Get("moi")
+  async moi(@Headers("authorization") a?: string) {
+    const u = await this.s.auth.parJeton(jetonDe(a));
+    return { nom: u.nom, email: u.email, comptes: await this.s.auth.comptesDe(u.utilisateurId) };
+  }
+}
+
+@Controller() @UseGuards(GardeCompte)
+class Compte {
+  constructor(@Inject(SOCLE) private readonly s: Socle) {}
+
+  @Get("contexte")
+  contexte(@Ctx() ctx: Contexte) { return { membreId: ctx.membreId, role: ctx.roleCle, droits: [...ctx.droits].sort(), etablissements: [...ctx.etablissements] }; }
+
+  @Get("etablissements")
+  etablissements(@Ctx() ctx: Contexte) { return this.s.comptes.etablissements(ctx); }
+
+  @Post("etablissements")
+  async creer(@Ctx() ctx: Contexte, @Body() corps: unknown) { return { id: await this.s.comptes.creerEtablissement(ctx, lire(z.object({ nom: z.string(), pays: z.string().length(2) }), corps)) }; }
+
+  @Patch("etablissements/:id")
+  regler(@Ctx() ctx: Contexte, @Param("id") id: string, @Body() corps: unknown) {
+    return this.s.comptes.regler(ctx, id, lire(z.object({ nom: z.string().optional(), teinteClients: z.string().optional(), teinteEquipe: z.string().optional(), reglages: z.record(z.string(), z.unknown()).optional() }), corps));
+  }
+
+  @Get("etablissements/:id/apps")
+  apps(@Ctx() ctx: Contexte, @Param("id") id: string) { return this.s.apps.liste(ctx, id); }
+
+  @Post("etablissements/:id/apps/:cle") @HttpCode(200)
+  async activer(@Ctx() ctx: Contexte, @Param("id") id: string, @Param("cle") cle: string, @Body() corps: unknown) {
+    return { activees: await this.s.apps.activer(ctx, id, cle, lire(z.object({ avecCeQuIlFaut: z.boolean().optional() }), corps ?? {})) };
+  }
+
+  @Delete("etablissements/:id/apps/:cle") @HttpCode(204)
+  async couper(@Ctx() ctx: Contexte, @Param("id") id: string, @Param("cle") cle: string) { await this.s.apps.couper(ctx, id, cle); }
+
+  @Get("droits")
+  droits() { return this.s.registre.toutes().filter((m) => m.droits.length).map((m) => ({ app: m.nom, droits: m.droits })); }
+
+  @Get("roles")
+  roles(@Ctx() ctx: Contexte) { return this.s.droits.roles(ctx); }
+
+  @Post("roles")
+  async creerRole(@Ctx() ctx: Contexte, @Body() corps: unknown) { return { id: await this.s.droits.creerRole(ctx, lire(z.object({ nom: z.string() }), corps).nom) }; }
+
+  @Put("roles/:id/droits") @HttpCode(204)
+  async reglerRole(@Ctx() ctx: Contexte, @Param("id") id: string, @Body() corps: unknown) { await this.s.droits.reglerRole(ctx, id, lire(z.object({ droits: z.array(z.string()) }), corps).droits); }
+
+  @Post("membres")
+  async ajouterMembre(@Ctx() ctx: Contexte, @Body() corps: unknown) {
+    return { id: await this.s.droits.ajouterMembre(ctx, lire(z.object({ nom: z.string(), email: z.string(), roleId: z.uuid(), etablissements: z.array(z.uuid()) }), corps)) };
+  }
+
+  @Delete("membres/:id") @HttpCode(204)
+  async retirerMembre(@Ctx() ctx: Contexte, @Param("id") id: string) { await this.s.droits.retirerMembre(ctx, id); }
+
+  @Put("code-personnel") @HttpCode(204)
+  async code(@Ctx() ctx: Contexte, @Body() corps: unknown) { await this.s.auth.definirCode(ctx, lire(z.object({ code: z.string() }), corps).code); }
+}
+
+@Module({})
+export class SocleModule {
+  static avec(socle: Socle) {
+    return { module: SocleModule, controllers: [Entree, Compte], providers: [{ provide: SOCLE, useValue: socle }, GardeCompte, { provide: APP_FILTER, useClass: FiltreErreurs }] };
+  }
+}

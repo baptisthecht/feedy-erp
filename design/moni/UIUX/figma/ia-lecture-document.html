@@ -1,0 +1,226 @@
+<title>Lecture du document</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Retour du 10 nov. : « Saisir dans Moni » ouvre la saisie, puis rien ne bouge pendant qu'Apple Intelligence lit la
+   facture. Trois façons de montrer la lecture. Style Saison, novembre, données inventées (facture d'énergie 84,20 €). */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --ink:#1B1714; --soft:#6F6760; --faint:#C9C0B7;
+  --pos:#13734A; --pos-bg:#DCEFE2;
+  --ai1:#FF8A3D; --ai2:#F2547D; --ai3:#9A6BFF; --ai4:#3FA2FF;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:82ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.replay{margin-top:12px;font:700 14px var(--text);border:0;border-radius:99px;padding:10px 18px;background:var(--page-ink);color:#fff;cursor:pointer}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.45}
+.cap b{color:var(--page-ink)}
+.phone{width:320px;max-width:100%;height:660px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:46px 18px 0;color:var(--tint-ink);display:flex;align-items:center;justify-content:space-between;font:800 17px var(--display)}
+.x{width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:var(--sheet);border-radius:28px 28px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.amount{font:800 40px var(--display);letter-spacing:-1px;text-align:center;min-height:48px}
+.lbl{font:700 11.5px var(--text);color:var(--soft);margin-bottom:5px}
+.field{border:1px solid var(--line);border-radius:14px;min-height:44px;padding:0 13px;display:flex;align-items:center;gap:8px;font:600 14px var(--text);position:relative;overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cell{background:var(--card);border-radius:14px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 10px var(--text);color:var(--soft);gap:3px}
+.cell i{font-style:normal;font-size:19px}
+.cell.on{background:var(--ink);color:#fff}
+.doc{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:9px 10px}
+.thumb{width:40px;height:52px;border-radius:6px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden;flex:none}
+.thumb::before{content:"";position:absolute;inset:8px 7px auto;height:26px;background:repeating-linear-gradient(#DDD5CC 0 2px,transparent 2px 6px)}
+.doc b{font:700 13px var(--text);display:block}
+.doc small{font:500 11.5px var(--text);color:var(--soft)}
+.mark{outline:2px dashed #B86A00;outline-offset:4px;border-radius:12px}
+
+/* Dégradé « Apple Intelligence » commun */
+.ai-grad{background:conic-gradient(from var(--a,0deg),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1))}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+
+/* ---------- A : la facture se lit (scan) ---------- */
+.big-doc{margin:2px auto 0;width:150px;height:196px;border-radius:12px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(27,23,20,.08)}
+.big-doc .t{position:absolute;left:14px;right:14px;height:7px;border-radius:4px;background:#E8E1D9}
+.big-doc .hl{position:absolute;left:10px;right:10px;border-radius:6px;background:rgba(154,107,255,.14);outline:1.5px solid rgba(154,107,255,.55);opacity:0}
+.scan{position:absolute;left:-10%;right:-10%;height:46px;top:-50px;
+  background:linear-gradient(180deg,transparent,rgba(242,84,125,.18) 40%,rgba(63,162,255,.35) 50%,transparent);
+  animation:scan 2.2s cubic-bezier(.45,0,.55,1) infinite}
+.scan::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4))}
+@keyframes scan{0%{top:-50px}100%{top:200px}}
+.status{text-align:center;font:700 14px var(--text);display:flex;justify-content:center;align-items:center;gap:7px}
+.status span{background:linear-gradient(90deg,var(--soft) 0%,var(--soft) 35%,var(--ink) 50%,var(--soft) 65%,var(--soft) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.8s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+.found{display:flex;flex-direction:column;gap:7px}
+.found div{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:12px;padding:9px 12px;font:600 13px var(--text);opacity:.35}
+.found div b{font:800 14px var(--display)}
+.found div em{font-style:normal;width:18px;height:18px;border-radius:99px;background:var(--faint);display:grid;place-items:center;color:#fff;font:800 11px var(--text)}
+
+/* ---------- B : contour lumineux + champs fantômes ---------- */
+.glow{position:absolute;inset:0;border-radius:40px;pointer-events:none;padding:4px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:spin 3s linear infinite;filter:blur(1.5px)}
+.glow2{position:absolute;inset:0;border-radius:40px;pointer-events:none;box-shadow:inset 0 0 26px 6px rgba(154,107,255,.28);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 34px 10px rgba(242,84,125,.26)}}
+.ghost{background:linear-gradient(90deg,#EFE9E3 0%,#F8F5F1 40%,#EFE9E3 80%);background-size:300% 100%;animation:ghost 1.4s linear infinite;border-color:transparent;color:transparent}
+@keyframes ghost{from{background-position:100% 0}to{background-position:-200% 0}}
+.pill{align-self:center;display:flex;align-items:center;gap:7px;font:700 12.5px var(--text);color:#fff;background:var(--ink);border-radius:99px;padding:8px 13px}
+.spark{width:16px;height:16px;border-radius:99px;animation:spin 1.6s linear infinite}
+
+/* ---------- C : la saisie se remplit, étape par étape ---------- */
+.steps{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.step{display:flex;align-items:center;gap:10px;font:600 13.5px var(--text);color:var(--soft)}
+.dot{width:22px;height:22px;border-radius:99px;flex:none;display:grid;place-items:center;background:#E8E1D9;color:#fff;font:800 12px var(--text);position:relative}
+.step.run{color:var(--ink)}
+.step.run .dot{background:transparent}
+.step.run .dot::before{content:"";position:absolute;inset:0;border-radius:99px;background:conic-gradient(from var(--a,0deg),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1));animation:spin 1s linear infinite;
+  -webkit-mask:radial-gradient(circle,transparent 7px,#000 8px);mask:radial-gradient(circle,transparent 7px,#000 8px)}
+.step.ok{color:var(--ink)}
+.step.ok .dot{background:var(--pos)}
+.step small{margin-left:auto;font:800 13px var(--display);color:var(--ink);opacity:0;transition:opacity .3s}
+.step.ok small{opacity:1}
+.fill{transition:background .4s,color .4s}
+.fill.flash{background:rgba(154,107,255,.10)}
+
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:96ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Pendant qu’Apple Intelligence lit la facture</h1>
+  <p>Retour du 10 nov. : après « Saisir dans Moni », la saisie s’ouvre et rien ne bouge pendant la lecture (quelques secondes). Trois façons de montrer que ça travaille, puis que les champs se remplissent. Animations en boucle, données inventées (facture d’énergie, 84,20 €).</p>
+  <button class="replay" onclick="run()">Rejouer</button>
+</header>
+
+<div class="row">
+  <!-- A -->
+  <div class="col">
+    <div class="phone">
+      <div class="head"><span class="x">✕</span>Nouvelle saisie<span style="width:32px"></span></div>
+      <div class="sheet">
+        <div class="big-doc mark" id="a-doc">
+          <div class="t" style="top:16px;width:45%"></div>
+          <div class="t" style="top:34px;width:70%"></div>
+          <div class="hl" id="a-h1" style="top:28px;height:18px"></div>
+          <div class="t" style="top:62px"></div><div class="t" style="top:76px;width:60%"></div>
+          <div class="t" style="top:90px"></div><div class="t" style="top:104px;width:80%"></div>
+          <div class="hl" id="a-h2" style="top:56px;height:18px;right:60px"></div>
+          <div class="t" style="top:150px;left:70px"></div>
+          <div class="hl" id="a-h3" style="top:143px;height:20px;left:62px"></div>
+          <div class="scan" id="a-scan"></div>
+        </div>
+        <div class="status" id="a-status"><span>Lecture de la facture…</span></div>
+        <div class="found">
+          <div id="a-f1"><span>Montant</span><b>84,20 €</b></div>
+          <div id="a-f2"><span>Date</span><b>3 nov.</b></div>
+          <div id="a-f3"><span>Commerçant</span><b>Engie</b></div>
+          <div id="a-f4"><span>Catégorie</span><b>💡 Électricité</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>A. La facture se lit.</b> La facture en grand, un trait irisé la parcourt ; chaque information trouvée s’allume sur le document et se coche dessous. Puis la saisie normale prend la place, remplie.</div>
+  </div>
+
+  <!-- B -->
+  <div class="col">
+    <div class="phone" id="b-phone">
+      <div class="glow ai-grad" id="b-glow"></div><div class="glow2" id="b-glow2"></div>
+      <div class="head"><span class="x">✕</span>Nouvelle saisie<span style="width:32px"></span></div>
+      <div class="sheet">
+        <div class="amount" id="b-amount"><span class="ghost" style="display:inline-block;width:150px;height:40px;border-radius:12px"></span></div>
+        <div class="pill" id="b-pill"><span class="spark ai-grad"></span>Apple Intelligence lit la facture</div>
+        <div><div class="lbl">C’était pour quoi ?</div><div class="field ghost" id="b-note">.</div></div>
+        <div><div class="lbl">Date</div><div class="field ghost" id="b-date">.</div></div>
+        <div class="grid" id="b-grid">
+          <div class="cell ghost"></div><div class="cell ghost"></div><div class="cell ghost"></div><div class="cell ghost"></div>
+          <div class="cell ghost"></div><div class="cell ghost"></div><div class="cell ghost"></div><div class="cell ghost"></div>
+        </div>
+        <div class="doc"><div class="thumb"></div><div><b>facture-engie.pdf</b><small>jointe</small></div></div>
+      </div>
+    </div>
+    <div class="cap"><b>B. Le contour qui brille.</b> Comme Siri : un liseré irisé tourne autour de l’écran, les champs sont des formes qui scintillent ; ils se remplissent un à un, puis la lueur s’éteint.</div>
+  </div>
+
+  <!-- C -->
+  <div class="col">
+    <div class="phone">
+      <div class="head"><span class="x">✕</span>Nouvelle saisie<span style="width:32px"></span></div>
+      <div class="sheet">
+        <div class="doc"><div class="thumb"></div><div><b>facture-engie.pdf</b><small>jointe à la saisie</small></div></div>
+        <div class="steps mark">
+          <div class="step" id="c-s1"><span class="dot">✓</span>Je lis le document<small>2 pages</small></div>
+          <div class="step" id="c-s2"><span class="dot">✓</span>Je trouve le montant<small>84,20 €</small></div>
+          <div class="step" id="c-s3"><span class="dot">✓</span>Je trouve le commerçant<small>Engie</small></div>
+          <div class="step" id="c-s4"><span class="dot">✓</span>Je choisis la catégorie<small>💡 Électricité</small></div>
+        </div>
+        <div class="amount fill" id="c-amount" style="color:var(--faint)">0,00 €</div>
+        <div><div class="lbl">C’était pour quoi ?</div><div class="field fill" id="c-note" style="color:var(--faint)">Carrefour, loyer…</div></div>
+        <div class="grid">
+          <div class="cell">🛒<br>Courses</div><div class="cell" id="c-cat"><i>💡</i>Électricité</div><div class="cell"><i>🏠</i>Loyer</div><div class="cell"><i>🎁</i>Cadeaux</div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>C. Ce que fait Moni, étape par étape.</b> Une petite liste qui se coche (lire, montant, commerçant, catégorie) au-dessus de la saisie, dont les champs se remplissent en même temps. La liste se replie à la fin.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Dans les trois</b>
+  <ul>
+    <li>Pendant la lecture, la saisie reste utilisable : taper un montant à la main ne sera pas écrasé (comme aujourd’hui).</li>
+    <li>À la fin : vibration légère et « Lu : 84,20 € · 3 nov. · Engie. Vérifiez avant d’enregistrer. » ; la catégorie arrive avec la roulette d’emojis déjà en place.</li>
+    <li>Réduire les animations : pas de mouvement, juste « Lecture de la facture… » puis les champs remplis.</li>
+    <li>Mon choix : <b>B</b> pour l’effet Apple Intelligence reconnaissable sans changer l’écran de saisie ; <b>A</b> si tu veux voir la facture pendant la lecture.</li>
+  </ul>
+</div>
+</div>
+
+<script>
+let timers=[];
+function at(ms,fn){timers.push(setTimeout(fn,ms))}
+function $(id){return document.getElementById(id)}
+function run(){
+  timers.forEach(clearTimeout); timers=[];
+  // A
+  ['a-f1','a-f2','a-f3','a-f4'].forEach(i=>{$(i).style.opacity=.35});
+  ['a-h1','a-h2','a-h3'].forEach(i=>{$(i).style.opacity=0;$(i).style.transition='opacity .35s'});
+  $('a-scan').style.display='block'; $('a-status').innerHTML='<span>Lecture de la facture…</span>';
+  const tick=(id,h)=>{$(id).style.transition='opacity .35s';$(id).style.opacity=1;$(id).insertAdjacentHTML('afterbegin','');if(h)$(h).style.opacity=1};
+  at(1300,()=>tick('a-f3','a-h1')); at(2200,()=>tick('a-f2','a-h2')); at(3100,()=>tick('a-f1','a-h3'));
+  at(3800,()=>{$('a-status').innerHTML='<span>Je choisis la catégorie…</span>'});
+  at(4600,()=>{tick('a-f4');$('a-scan').style.display='none';$('a-status').innerHTML='✓ Lu, vérifiez avant d’enregistrer'});
+  // B
+  ['b-glow','b-glow2','b-pill'].forEach(i=>{$(i).style.transition='opacity .6s';$(i).style.opacity=1});
+  $('b-amount').innerHTML='<span class="ghost" style="display:inline-block;width:150px;height:40px;border-radius:12px"></span>';
+  $('b-note').className='field ghost'; $('b-note').textContent='.';
+  $('b-date').className='field ghost'; $('b-date').textContent='.';
+  const cells=[['🛒','Courses'],['💡','Électricité'],['🏠','Loyer'],['🎁','Cadeaux'],['⛽','Essence'],['📱','Téléphone'],['🎉','Sorties'],['💊','Santé']];
+  $('b-grid').innerHTML=cells.map(()=>'<div class="cell ghost"></div>').join('');
+  at(1400,()=>{$('b-amount').textContent='84,20 €'});
+  at(2100,()=>{$('b-date').className='field';$('b-date').textContent='lundi 3 novembre'});
+  at(2800,()=>{$('b-note').className='field';$('b-note').textContent='Engie'});
+  at(3500,()=>{$('b-grid').innerHTML=cells.map((c,i)=>`<div class="cell${i==1?' on':''}"><i>${c[0]}</i>${c[1]}</div>`).join('')});
+  at(4200,()=>{['b-glow','b-glow2','b-pill'].forEach(i=>$(i).style.opacity=0)});
+  // C
+  ['c-s1','c-s2','c-s3','c-s4'].forEach(i=>$(i).className='step');
+  $('c-amount').textContent='0,00 €';$('c-amount').style.color='var(--faint)';
+  $('c-note').textContent='Carrefour, loyer…';$('c-note').style.color='var(--faint)';$('c-cat').className='cell';
+  const seq=[['c-s1',0,null],['c-s2',1100,()=>{$('c-amount').textContent='84,20 €';$('c-amount').style.color='var(--ink)'}],
+             ['c-s3',2100,()=>{$('c-note').textContent='Engie';$('c-note').style.color='var(--ink)'}],['c-s4',3100,()=>{$('c-cat').className='cell on'}]];
+  seq.forEach(([id,t,fn],k)=>{at(t,()=>$(id).className='step run');at(t+900,()=>{$(id).className='step ok';fn&&fn()})});
+  at(8000,run);
+}
+run();
+</script>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr" data-tint="brique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedy : le bol retravaillé</title>
+<link rel="stylesheet" href="../system/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--fd-bg);color:var(--fd-ink);font-family:var(--fd-font);font-weight:var(--fd-weight-text);font-size:var(--fd-body);line-height:1.5}
+.top{background:var(--fd-tint);color:var(--fd-tint-ink);padding:28px var(--fd-screen-padding) 62px}
+.sheet{background:var(--fd-bg);border-radius:var(--fd-r-sheet) var(--fd-r-sheet) 0 0;margin-top:-34px;padding:28px var(--fd-screen-padding) 80px}
+.in{max-width:1080px;margin:0 auto}
+h1{font-family:var(--fd-font-title);font-weight:800;font-size:var(--fd-screen-title);line-height:1.1;margin:0 0 6px}
+h2{font-family:var(--fd-font-title);font-weight:800;font-size:var(--fd-section-title);line-height:1.2;margin:0 0 2px}
+p{margin:0}
+.soft{color:var(--fd-ink-soft);max-width:72ch}
+.top p{max-width:70ch}
+section{margin-top:36px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{border-radius:var(--fd-r-card);min-height:132px;display:grid;place-items:center;padding:18px}
+.t-white{background:var(--fd-bg);box-shadow:inset 0 0 0 1px var(--fd-separator)}
+.t-card{background:var(--fd-card)}
+.t-ink{background:var(--fd-ink);color:#FFFFFF}
+.t-month{background:var(--fd-tint);color:var(--fd-tint-ink)}
+.logo{display:inline-flex;align-items:center;gap:.2em;font-family:var(--fd-font-title);font-weight:800;font-size:44px;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.logo svg{width:1em;height:1em;flex:none;fill:currentColor;stroke:currentColor}
+.logo span{padding-bottom:.04em}
+.sizes{display:flex;gap:28px;align-items:center;flex-wrap:wrap;background:var(--fd-card);border-radius:var(--fd-r-card);padding:16px 20px}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+.months div{aspect-ratio:1;border-radius:22%;background:var(--fd-tint);color:var(--fd-tint-ink);display:grid;place-items:center}
+.months svg{width:58%;height:58%;fill:currentColor;stroke:currentColor}
+.months small{display:block;text-align:center;font-size:var(--fd-caption);color:var(--fd-ink-soft);margin-top:4px}
+.ask{background:var(--fd-card);border-radius:var(--fd-r-card);padding:var(--fd-card-padding) 20px;max-width:80ch}
+.ask ul{margin:6px 0 0;padding-left:20px}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.months{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- A : le bol d'origine -->
+  <symbol id="b-a" viewBox="0 0 48 48"><path stroke="none" d="M4 21h40a20 20 0 0 1-40 0z"/><rect stroke="none" x="14" y="7" width="20" height="6" rx="3"/></symbol>
+  <!-- B : le bol adouci, aux angles ronds comme les lettres de Gabarito -->
+  <symbol id="b-b" viewBox="0 0 48 48"><path stroke="none" d="M7 19h34a3 3 0 0 1 3 3.2A20 20 0 0 1 4 22.200a3 3 0 0 1 3-3.2z"/><rect stroke="none" x="13" y="5" width="22" height="8" rx="4"/></symbol>
+  <!-- C : le bol fumant -->
+  <symbol id="b-c" viewBox="0 0 48 48"><path stroke="none" d="M7 21h34a3 3 0 0 1 3 3.2A20 20 0 0 1 4 24.200a3 3 0 0 1 3-3.2z"/><path fill="none" stroke-width="4.5" stroke-linecap="round" d="M17.500 4.500q-3 3.250 0 6.500q3 3.250 0 6M30.500 4.500q-3 3.250 0 6.500q3 3.250 0 6"/></symbol>
+  <!-- D : le bol sur son pied -->
+  <symbol id="b-d" viewBox="0 0 48 48"><path stroke="none" d="M7 15h34a3 3 0 0 1 3 3.2A20 20 0 0 1 30 37.200V40h3.500a2.500 2.500 0 0 1 0 5h-19a2.500 2.500 0 0 1 0-5H18v-2.800A20 20 0 0 1 4 18.200a3 3 0 0 1 3-3.2z"/><circle stroke="none" cx="24" cy="6.500" r="4"/></symbol>
+</svg>
+
+<header class="top"><div class="in">
+  <h1>Le bol retravaillé, avec la police de Moni</h1>
+  <p>Quatre dessins du bol, chacun avec le nom en Gabarito 800. La page elle-même utilise le système de Moni : la couleur du mois en haut, la feuille blanche arrondie, les blocs sans ombre.</p>
+</div></header>
+
+<main class="sheet"><div class="in" id="out"></div></main>
+
+<script>
+const V = [
+  ['a', 'A. Le bol d\'origine', 'Le dessin que tu avais validé : un demi-cercle net et un couvercle fin. Rien ne change, sauf la police.'],
+  ['b', 'B. Le bol adouci', 'Les angles du bol sont arrondis et le couvercle est plus épais, pour répondre aux lettres rondes de Gabarito.'],
+  ['c', 'C. Le bol fumant', 'Le couvercle laisse place à deux filets de vapeur. Plus vivant, et on lit tout de suite « plat chaud ».'],
+  ['d', 'D. Le bol sur son pied', 'Un bol posé sur un pied, avec un point au-dessus. Plus proche d\'un objet, mais moins lisible en très petit.'],
+];
+const lg = (k, size, word) => `<span class="logo"${size ? ` style="font-size:${size}px"` : ''}><svg aria-hidden="true"><use href="#b-${k}"/></svg><span>${word || 'feedy'}</span></span>`;
+const T = ['givre','rose','sauge','lilas','beurre','peche','lagon','sable','olive','ambre','brique','sapin'];
+const M = ['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+document.getElementById('out').innerHTML = V.map(([k, n, d]) => `
+  <section>
+    <div><h2>${n}</h2><p class="soft">${d}</p></div>
+    <div class="grid">
+      <div class="tile t-white">${lg(k)}</div>
+      <div class="tile t-card">${lg(k)}</div>
+      <div class="tile t-ink">${lg(k)}</div>
+      <div class="tile t-month">${lg(k)}</div>
+    </div>
+    <div class="sizes">${lg(k, 32)}${lg(k, 22)}${lg(k, 16)}${lg(k, 32, 'Feedy')}<span class="soft" style="font-size:var(--fd-caption)">En 32, 22 et 16 px, puis avec une majuscule.</span></div>
+  </section>`).join('') + `
+  <section>
+    <div><h2>L'icône qui suit le mois</h2><p class="soft">Une idée reprise de Moni : l'icône prend la couleur du mois en cours. Montrée ici avec le bol adouci.</p></div>
+    <div class="months">${M.map((m, i) => `<div style="background:none;display:block"><div data-tint="${T[i]}"><svg aria-hidden="true"><use href="#b-b"/></svg></div><small>${m}</small></div>`).join('')}</div>
+  </section>
+  <section><div class="ask"><h2>Ce que je te demande</h2><ul>
+    <li>Quel bol : A, B, C ou D ?</li>
+    <li>« feedy » en minuscules ou « Feedy » avec une majuscule ?</li>
+    <li>L'icône qui change de couleur chaque mois : on garde l'idée ?</li>
+  </ul></div></section>`;
+</script>
+</body>
+</html>

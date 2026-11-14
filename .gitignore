@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.DS_Store
+*.log
+coverage/
+.turbo/
+design/ecrans/artefacts/*/_apercu.html
+__pycache__/
+
+# Sources du guide unslop : 330 Mo de documents tiers, gardés hors du dépôt
+unslop/sources/

@@ -1,0 +1,38 @@
+"""Écran 16 : l'établissement, sur PC (app Établissements)."""
+from _outil import *
+enreg = '<button class="fd-btn fd-btn--inline" type="button">Enregistrer</button>'
+def jour(nom, midi, soir, ferme=False):
+    h = '<td colspan="2" class="is-soft">Fermé</td>' if ferme else f'<td class="fd-num">{midi}</td><td class="fd-num">{soir}</td>'
+    return f'<tr><td class="is-strong">{nom}</td>{h}<td class="is-num"><button class="fd-btn fd-btn--small" type="button">Modifier</button></td></tr>'
+p1 = reglages("Établissement", "Le Comptoir des Halles", f'''<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px"><div class="col" style="gap:14px"><h2 class="fd-section-title">Coordonnées</h2>
+  <div class="fd-form">{champ("n", "Nom du restaurant", "Le Comptoir des Halles", cls=" is-wide")}{champ("a", "Adresse", "Rue du Marché aux Herbes 14", cls=" is-wide")}{champ("cp", "Code postal", "1000")}{champ("v", "Ville", "Bruxelles")}
+    {champ("t", "Téléphone", "02 512 34 56", 'type="tel"')}{champ("e", "E-mail", "bonjour@comptoir-des-halles.be", 'type="email"')}</div>
+  <h2 class="fd-section-title" style="margin-top:6px">Langue et monnaie</h2><div class="fd-form">{choix("p", "Pays", ["Belgique", "France", "Luxembourg"], "Belgique")}{choix("m", "Monnaie", ["Euro (€)"], "Euro (€)")}{choix("l", "Langue du logiciel", ["Français", "Nederlands", "English"], "Français")}{choix("f", "Fuseau horaire", ["Bruxelles (UTC+1)"], "Bruxelles (UTC+1)")}</div></div>
+  <div class="col"><div class="fd-section-header"><h2>Horaires</h2><a href="#">Ajouter une fermeture</a></div><table class="fd-table"><thead><tr><th>Jour</th><th>Midi</th><th>Soir</th><th></th></tr></thead><tbody>
+  {jour("Lundi", "", "", True)}{jour("Mardi", "12:00 à 14:30", "19:00 à 22:30")}{jour("Mercredi", "12:00 à 14:30", "19:00 à 22:30")}{jour("Jeudi", "12:00 à 14:30", "19:00 à 22:30")}{jour("Vendredi", "12:00 à 14:30", "19:00 à 23:00")}{jour("Samedi", "12:00 à 15:00", "19:00 à 23:00")}{jour("Dimanche", "12:00 à 15:00", "Fermé")}</tbody></table>
+  <div class="fd-banner" style="margin-top:6px">{ic("calendar")}<div class="fd-banner-main"><b>Fermeture prévue du 24 au 26 décembre.</b><span>Vos clients le verront sur la carte et à la réservation.</span></div></div></div></div>''', enreg)
+TEINTES = ["givre", "rose", "sauge", "lilas", "beurre", "peche", "lagon", "sable", "olive", "ambre", "brique", "sapin"]
+nuancier = lambda sel: '<div class="line" style="gap:10px">' + "".join(f'<button class="fd-swatch" type="button" data-tint="{t}" aria-pressed="{"true" if t == sel else "false"}" aria-label="Teinte {t}"></button>' for t in TEINTES) + '</div>'
+apercu = f'''<div data-tint="sapin" data-density="comfort" style="width:300px;border-radius:28px;overflow:hidden;box-shadow:0 0 0 6px var(--fd-ink);background:var(--fd-tint);font-size:16px">
+  <div class="fd-screen-top" style="padding:18px 16px 26px"><div class="line" style="flex-wrap:nowrap;gap:10px"><span class="fd-avatar" style="width:40px;height:40px;font-size:15px;background:var(--fd-tint-ink);color:var(--fd-tint)">CH</span><div><div class="fd-card-title">Le Comptoir des Halles</div><div class="fd-label">Table 12</div></div></div>
+    <div class="fd-pills" style="margin-top:12px;flex-wrap:nowrap;overflow:hidden">{pilule("Entrées", True, True)}{pilule("Plats", False, True)}{pilule("Desserts", False, True)}</div></div>
+  <div class="fd-sheet" style="padding:16px"><h2 class="fd-section-title">Entrées</h2><div class="fd-dish"><div class="fd-dish-main"><div class="fd-dish-name">Burrata, tomates anciennes</div><div class="fd-dish-desc">Pesto de roquette, huile d'olive</div><span class="fd-dish-price">14,00 €</span></div>
+    <div class="fd-dish-media"><img class="fd-dish-photo" src="photos/burrata.jpg" alt="" style="width:72px;height:72px"><button class="fd-add" type="button" aria-label="Ajouter">{ic("plus")}</button></div></div></div></div>'''
+p2 = reglages("Établissement", "Le Comptoir des Halles", f'''<div class="cols" style="grid-template-columns:minmax(0,1fr) 320px;gap:36px"><div class="col" style="gap:18px"><div><h2 class="fd-section-title">Ce que voient vos clients</h2><p style="margin:4px 0 0;color:var(--fd-ink-soft)">Sur la carte, la commande et le paiement, c'est votre restaurant qui s'affiche, pas Feedy.</p></div>
+  <div><div class="fd-label" style="margin-bottom:8px">Votre teinte</div>{nuancier("sapin")}<p class="fd-caption" style="margin:8px 0 0">Elle colore le haut de chaque écran de vos clients.</p></div>
+  <div><div class="fd-label" style="margin-bottom:8px">Votre logo</div><div class="line"><span class="fd-avatar" style="width:52px;height:52px;font-size:19px;background:var(--fd-ink);color:var(--fd-bg)">CH</span><button class="fd-btn fd-btn--small" type="button">{ic("upload")}Déposer un logo</button><span class="fd-caption">Sans logo, vos initiales s'affichent.</span></div></div>
+  <div><h2 class="fd-section-title" style="margin-bottom:6px">Votre équipe</h2><div class="fd-label" style="margin-bottom:8px">La teinte du logiciel pour l'équipe</div>{nuancier("brique")}</div>
+  <div><h2 class="fd-section-title">Ce que vous montrez</h2><label class="fd-setting"><span><b style="font-weight:600">Temps estimé de préparation</b><br><span class="fd-caption">Après l'envoi d'une commande</span></span><input class="fd-switch" type="checkbox" role="switch" checked></label>
+    <label class="fd-setting"><span><b style="font-weight:600">Suivi plat par plat</b><br><span class="fd-caption">Sinon, seulement les quatre étapes</span></span><input class="fd-switch" type="checkbox" role="switch" checked></label>
+    <div class="fd-setting"><span><b style="font-weight:600">Plats indisponibles</b><br><span class="fd-caption">Épuisés, ou désactivés par une rupture</span></span><div class="fd-pills">{pilule("Masqués", True)}{pilule("En gris")}</div></div>
+    <div class="fd-setting"><span><b style="font-weight:600">Pourboire proposé d'avance</b><br><span class="fd-caption">Au moment de payer</span></span><div class="fd-pills">{pilule("Aucun")}{pilule("5 %")}{pilule("10 %", True)}{pilule("15 %")}</div></div></div></div>
+  <div class="col" style="align-items:center"><div class="fd-label">Aperçu sur le téléphone d'un client</div>{apercu}</div></div>''', enreg)
+ETATS = [("Coordonnées et horaires", p1), ("Apparence et affichage", p2)]
+LEG = ["Ce qui décrit le restaurant : où il est, quand il ouvre.", "Ce que voient les clients : la teinte, le logo, et les réglages relevés en dessinant les écrans du client."]
+corps_page = '<div class="larges">' + "".join(large(e[1], e[0], l) for e, l in zip(ETATS, LEG)) + '</div>'
+n = page("16-etablissement.html", 16, "L'établissement", "Établissements", "le gérant, sur PC", "Les réglages du restaurant : ses coordonnées, ses horaires, et la façon dont il se présente à ses clients.", corps_page,
+         notes_html(["<b>Les douze teintes de Moni servent ici</b> : le restaurant en choisit une pour ses clients, une pour son équipe.", "<b>Un aperçu en direct</b> montre le résultat sur un téléphone, avant d'enregistrer.",
+                     "<b>Les réglages que tu as décidés sont là</b> : temps estimé, suivi plat par plat, plats indisponibles masqués ou en gris, pourboire proposé d'avance.", "<b>Les quatre réglages sont des onglets</b> : établissement, équipe et droits, matériel, pays."],
+                    ["La page se termine par un seul bouton « Enregistrer », en haut à droite.", "Une teinte sur mesure (la couleur exacte du restaurant) n'est pas prévue pour l'instant : seulement les douze."]))
+d, f = artefact_large("16-etablissement", "Établissement Feedy", ETATS)
+print("16", n, len(f))

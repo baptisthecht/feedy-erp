@@ -1,0 +1,258 @@
+<title>Prévisionnel v2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Trois iPhone (390 × 844) : le mois, une ligne ouverte (montant et comptes), l'année. Style Saison, mois de décembre. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --month:#C9DDF0; --month-ink:#15283A; --month-chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --neutral:#ECE6DE; --line:#EEE8E2;
+  --ink:#1B1714; --soft:#6F6760; --action:#1B1714; --on-action:#FFFFFF;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C;
+  --bill:#E8DFF5; --exp:#FBE3D3; --sav:#DCEFE2; --inc:#DDEBF7;
+  --display:'Gabarito', 'Avenir Next', system-ui, sans-serif;
+  --text:'Figtree', -apple-system, 'Helvetica Neue', sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 48px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:72ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:12px;width:390px;max-width:100%}
+figcaption h2{font:800 19px var(--display);margin:0 0 4px}
+figcaption p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+.phone{width:390px;max-width:100%;height:844px;border-radius:48px;overflow:hidden;position:relative;
+  background:var(--month);box-shadow:0 0 0 10px #111, 0 18px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;color:var(--ink)}
+.sb{display:flex;justify-content:space-between;padding:16px 30px 0;font:600 15px var(--text);color:var(--month-ink);flex:none}
+.top{padding:8px 20px 0;color:var(--month-ink);flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;height:44px;gap:8px}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--month-chip);display:inline-flex;align-items:center;gap:6px;
+  font:600 14.5px var(--text);color:var(--month-ink);border:0}
+.round{width:36px;padding:0;justify-content:center}
+.seg{display:inline-flex;background:var(--month-chip);border-radius:18px;padding:3px}
+.seg span{height:30px;padding:0 14px;border-radius:15px;display:flex;align-items:center;font:600 14px var(--text);color:var(--month-ink)}
+.seg span.on{background:var(--month-ink);color:var(--month)}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.mhead h3{font:800 40px/1 var(--display);letter-spacing:-1px;margin:0}
+.arrows{display:flex;gap:8px}
+.lbl{font:600 14px var(--text);opacity:.75;margin-top:14px}
+.big{font:800 46px/1.05 var(--display);letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font:600 14px var(--text);opacity:.8;margin-top:4px;line-height:1.4}
+.strip{display:flex;gap:6px;margin-top:14px;overflow:hidden}
+.mc{flex:none;width:62px;height:50px;border-radius:14px;background:var(--month-chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mc b{font:700 12px var(--text)} .mc small{font:700 11px var(--text);font-variant-numeric:tabular-nums}
+.mc.on{background:var(--month-ink);color:var(--month)} .mc.neg small{color:var(--alert)}
+.sheet{background:var(--sheet);border-radius:34px 34px 0 0;margin-top:16px;flex:1;min-height:0;overflow:hidden;padding:20px 20px 0;display:flex;flex-direction:column;gap:14px}
+.flow{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.flow i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 12.5px var(--text);color:var(--soft)}
+.keys span{display:inline-flex;align-items:center;gap:5px}.keys i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.sec{display:flex;flex-direction:column;gap:0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.sh h4{font:800 19px var(--display);margin:0}.sh b{font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:54px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.em{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.nm{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nm b{font:600 15px var(--text)}
+.nm small{font:500 12.5px var(--text);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{margin-left:auto;font:700 15.5px var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.amt small{display:block;font:600 11.5px var(--text);color:var(--soft)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:7px;background:var(--neutral);font:700 11px var(--text);color:var(--soft);margin-left:6px}
+.voucher{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px}
+.voucher .ok{color:var(--pos);font:700 13px var(--text)}
+/* Ligne ouverte */
+.dim{position:absolute;inset:0;background:rgba(21,40,58,.38)}
+.drawer{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:34px 34px 0 0;padding:10px 20px 30px;display:flex;flex-direction:column;gap:14px;height:700px}
+.grab{width:40px;height:5px;border-radius:3px;background:#DDD6CE;margin:0 auto 4px}
+.dh{display:flex;align-items:center;justify-content:space-between}
+.dh h4{font:800 22px var(--display);margin:0;display:flex;align-items:center;gap:8px}
+.bigin{font:800 54px/1 var(--display);letter-spacing:-1px;text-align:center;font-variant-numeric:tabular-nums;margin-top:6px}
+.hint{text-align:center;font:600 13.5px var(--text);color:var(--soft)}
+.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.quick span{height:34px;padding:0 12px;border-radius:17px;background:var(--card);display:inline-flex;align-items:center;font:600 13.5px var(--text)}
+.cap{font:700 14px var(--text);color:var(--soft);margin-bottom:-6px}
+.acc{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.acc:first-child{border-top:0}
+.acc .v{margin-left:auto;height:34px;min-width:96px;padding:0 10px;border-radius:10px;background:var(--sheet);display:flex;align-items:center;justify-content:flex-end;font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.acc .auto{color:var(--soft);background:transparent;font-weight:600}
+.add{color:var(--soft);font:600 14px var(--text)}
+.tog{width:51px;height:31px;border-radius:16px;background:#E2DDD7;position:relative;margin-left:auto;flex:none}
+.tog::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:var(--action)}.tog.on::after{left:22px}
+.cta{height:56px;border-radius:18px;background:var(--action);color:var(--on-action);border:0;width:100%;font:700 17px var(--text);margin-top:auto;display:flex;align-items:center;justify-content:center}
+/* Année */
+.yr{display:flex;flex-direction:column}
+.ym{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--line);padding:0 14px}
+.ym:first-child{border-top:0}
+.ym b{font:700 15px var(--text)} .ym .past{color:var(--soft)}
+.track{height:8px;border-radius:4px;background:var(--neutral);position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--month-ink)}
+.track.neg i{background:var(--alert)}
+.ym .v{font:700 15px var(--text);font-variant-numeric:tabular-nums;text-align:right;min-width:92px}
+.ym .v.neg{color:var(--alert)}
+.ym.now{background:var(--sheet);outline:2px solid var(--action);outline-offset:-2px;border-radius:14px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tot div{background:var(--card);border-radius:16px;padding:10px 12px}
+.tot small{display:block;font:600 12px var(--text);color:var(--soft)} .tot b{font:800 18px var(--display);font-variant-numeric:tabular-nums}
+.alertline{display:flex;gap:10px;align-items:center;background:var(--alert-bg);color:var(--alert);border-radius:14px;padding:10px 12px;font:600 13.5px var(--text)}
+.ico{width:18px;height:18px;flex:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:1240px}
+.legend div{background:#fff;border-radius:18px;padding:16px 18px}
+.legend b{display:block;font:800 16px var(--display);margin-bottom:4px}
+.legend p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Prévisionnel, version 2</h1>
+  <p>Trois écrans à valider avant de coder. Le mois d’abord, avec le seul chiffre qui compte en grand. Une ligne s’ouvre d’un toucher pour régler son montant et le compte qui paie. L’année remplace la grille : une ligne par mois, le découvert saute aux yeux. Exemple : décembre 2026, deux comptes courants, une carte resto.</p>
+</header>
+
+<div class="row">
+  <!-- 1. Le mois -->
+  <figure>
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar">
+          <span class="pill round" aria-label="Retour"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+          <span class="seg"><span class="on">Mois</span><span>Année</span></span>
+          <span class="pill round" aria-label="Outils"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span>
+        </div>
+        <div class="mhead"><h3>Décembre</h3>
+          <div class="arrows">
+            <span class="pill round"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+            <span class="pill round"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </div>
+        </div>
+        <div class="lbl">Il vous restera le 4 janv.</div>
+        <div class="big">1 274,51 €</div>
+        <div class="sub">sur vos 2 comptes · départ 1 044,50 € · reste à répartir 80,01 €</div>
+        <div class="strip">
+          <div class="mc"><b>nov.</b><small>1 044 €</small></div>
+          <div class="mc on"><b>déc.</b><small>1 274 €</small></div>
+          <div class="mc"><b>janv.</b><small>1 410 €</small></div>
+          <div class="mc neg"><b>févr.</b><small>−82 €</small></div>
+          <div class="mc"><b>mars</b><small>95 €</small></div>
+        </div>
+      </div>
+      <div class="sheet">
+        <div>
+          <div class="flow" aria-label="Où va le revenu prévu">
+            <i style="width:46%;background:#B9A4DE"></i><i style="width:32%;background:#F0A878"></i><i style="width:12%;background:#7CC59A"></i><i style="width:10%;background:#D8D2CA"></i>
+          </div>
+          <div class="keys" style="margin-top:8px">
+            <span><i style="background:#B9A4DE"></i>Factures 1 124,99 €</span>
+            <span><i style="background:#F0A878"></i>Dépenses 945 € (dont 150 € resto)</span>
+            <span><i style="background:#7CC59A"></i>Épargne 300 €</span>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sh"><h4>Revenus</h4><b>+2 450,00 €</b></div>
+          <div class="list">
+            <div class="li"><span class="em" style="background:var(--inc)">💼</span><span class="nm"><b>Salaire</b><small>novembre : 2 450,00 €</small></span><span class="amt">2 450,00 €</span></div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sh"><h4>Dépenses</h4><b>945,00 €</b></div>
+          <div class="list">
+            <div class="li"><span class="em" style="background:var(--exp)">🛒</span><span class="nm"><b>Courses<span class="tag">150 € resto</span></b><small>novembre : 276,80 €</small></span><span class="amt">300,00 €</span></div>
+            <div class="li"><span class="em" style="background:var(--exp)">⛽</span><span class="nm"><b>Essence</b><small>novembre : 98,50 €</small></span><span class="amt">120,00 €</span></div>
+            <div class="li"><span class="em" style="background:var(--exp)">🎉</span><span class="nm"><b>Sorties</b><small>novembre : 164,00 €, dépassé</small></span><span class="amt">150,00 €</span></div>
+            <div class="li"><span class="em" style="background:var(--exp)">🎁</span><span class="nm"><b>Cadeaux<span class="tag">mémo 130 €</span></b><small>novembre : rien</small></span><span class="amt">250,00 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>1. Le mois</h2><p>En haut, sur la couleur du mois, une seule question : combien il restera à la fin. La bande des mois montre tout de suite le prochain découvert (février, en rouge). Chaque ligne rappelle le réel du mois d’avant pour régler au plus juste. Factures et épargne suivent plus bas.</p></figcaption>
+  </figure>
+
+  <!-- 2. Une ligne ouverte -->
+  <figure>
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top" style="opacity:.55">
+        <div class="bar"><span class="pill">Mois</span></div>
+        <div class="mhead"><h3>Décembre</h3></div>
+        <div class="big" style="margin-top:12px">1 274,51 €</div>
+      </div>
+      <div class="dim"></div>
+      <div class="drawer">
+        <div class="grab"></div>
+        <div class="dh"><h4><span class="em" style="background:var(--exp)">🛒</span>Courses · décembre</h4><span class="pill" style="background:var(--card);color:var(--ink)">OK</span></div>
+        <div class="bigin">300,00 €</div>
+        <div class="hint">Moyenne des 3 derniers mois : 286,40 €</div>
+        <div class="quick"><span>Comme novembre · 276,80 €</span><span>Moyenne · 286,40 €</span></div>
+        <div class="cap">Payé depuis</div>
+        <div class="list">
+          <div class="acc">🏦 Compte courant<span class="v auto">le reste · 150,00 €</span></div>
+          <div class="acc">🍽️ Carte resto<span class="v">150,00 €</span></div>
+          <div class="acc add">+ Ajouter un compte</div>
+        </div>
+        <div class="list">
+          <div class="acc">Même montant les mois suivants<span class="tog"></span></div>
+          <div class="acc">Répartir un montant sur l’année<span class="v auto" style="min-width:auto">›</span></div>
+        </div>
+        <div class="hint" style="text-align:left">Seuls les 150 € du compte courant comptent dans « Il vous restera ». La carte resto est suivie à part.</div>
+        <button class="cta" type="button">Enregistrer</button>
+      </div>
+    </div>
+    <figcaption><h2>2. Une ligne, d’un toucher</h2><p>Le montant en grand, et des raccourcis tirés de votre réel. « Payé depuis » découpe la prévision entre comptes : le compte principal prend le reste. Les outils de l’ancienne grille (même montant chaque mois, montant annuel réparti) sont ici, au bon endroit.</p></figcaption>
+  </figure>
+
+  <!-- 3. L'année -->
+  <figure>
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar">
+          <span class="pill round"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+          <span class="seg"><span>Mois</span><span class="on">Année</span></span>
+          <span class="pill round"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span>
+        </div>
+        <div class="mhead"><h3>2027</h3>
+          <div class="arrows">
+            <span class="pill round"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>
+            <span class="pill round"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </div>
+        </div>
+        <div class="lbl">Épargne prévue sur l’année</div>
+        <div class="big">3 600,00 €</div>
+        <div class="sub">taux d’épargne 10,2 % · 1 mois à découvert</div>
+      </div>
+      <div class="sheet">
+        <div class="alertline"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>Février : −82 € à la fin du mois. Taxe foncière 640 € prévue.</div>
+        <div class="list yr">
+          <div class="ym"><b>janv.</b><span class="track"><i style="width:72%"></i></span><span class="v">1 410,00 €</span></div>
+          <div class="ym"><b>févr.</b><span class="track neg"><i style="width:6%"></i></span><span class="v neg">−82,00 €</span></div>
+          <div class="ym"><b>mars</b><span class="track"><i style="width:8%"></i></span><span class="v">95,00 €</span></div>
+          <div class="ym"><b>avr.</b><span class="track"><i style="width:30%"></i></span><span class="v">585,00 €</span></div>
+          <div class="ym"><b>mai</b><span class="track"><i style="width:52%"></i></span><span class="v">1 020,00 €</span></div>
+          <div class="ym"><b>juin</b><span class="track"><i style="width:66%"></i></span><span class="v">1 290,00 €</span></div>
+          <div class="ym"><b>juil.</b><span class="track"><i style="width:28%"></i></span><span class="v">540,00 €</span></div>
+          <div class="ym"><b>août</b><span class="track"><i style="width:44%"></i></span><span class="v">860,00 €</span></div>
+          <div class="ym"><b>sept.</b><span class="track"><i style="width:60%"></i></span><span class="v">1 170,00 €</span></div>
+        </div>
+        <div class="tot">
+          <div><small>Revenus prévus</small><b>29 400 €</b></div>
+          <div><small>Dépenses et factures</small><b>25 800 €</b></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>3. L’année, sans grille</h2><p>Une ligne par mois : ce qu’il restera à la fin, avec une barre. Un mois à découvert est en rouge et expliqué en haut. Toucher un mois ouvre la vue du mois. Le tableau complet reste disponible dans le menu, pour l’export.</p></figcaption>
+  </figure>
+</div>
+
+<div class="legend">
+  <div><b>Un seul chiffre en grand</b><p>« Il vous restera » remplace le bloc de calcul (début, + revenus, − factures…). Le détail est dans la barre colorée et les sections.</p></div>
+  <div><b>Saisie sans clavier minuscule</b><p>Fini les petits champs à taper dans la liste : une ligne s’ouvre en tiroir avec un grand montant et des raccourcis (comme le mois dernier, la moyenne).</p></div>
+  <div><b>Comptes et titres-restaurant</b><p>Une prévision se découpe entre comptes. Seule la part des comptes affichés compte dans « Il vous restera » ; la carte resto a sa propre ligne.</p></div>
+  <div><b>Ce qui disparaît</b><p>La grille à défilement horizontal, le menu « Outils » caché, les champs « Recaler sur le réel » en vrac : regroupés dans le menu « … » et dans le tiroir.</p></div>
+</div>
+</div>

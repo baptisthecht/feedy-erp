@@ -1,0 +1,151 @@
+<title>Le point à deux</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 40 : le point budget à deux, une fois par mois, 5 étapes, réponses gardées dans l'espace partagé.
+   Style Saison, décembre (début du mois), données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#CFE0EC; --tint-ink:#13283A; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B3361F; --alert-bg:#F8E1DA; --warn:#C2760C;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.month{font:800 40px var(--display);letter-spacing:-1px;margin-top:8px}
+.invite{background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.invite b{font:800 17px var(--display)} .invite span{font:500 12.5px var(--text);opacity:.8;line-height:1.4}
+.invite .go{align-self:flex-start;background:#fff;color:var(--ink);border-radius:99px;padding:7px 14px;font:700 12.5px var(--text);margin-top:4px}
+.avatars{display:flex} .avatars i{width:26px;height:26px;border-radius:99px;border:2px solid var(--ink);display:grid;place-items:center;font:700 11px var(--text);font-style:normal;color:var(--ink)}
+.avatars i+i{margin-left:-8px}
+.steps{display:flex;gap:4px} .steps i{flex:1;height:4px;border-radius:4px;background:rgba(19,40,58,.2)} .steps i.on{background:var(--tint-ink)}
+.q{font:800 22px/1.15 var(--display);text-wrap:balance}
+.l{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font:600 13.5px var(--text)}
+.l:first-child{border-top:0}
+.l .t{flex:1} .l .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.pill{font:800 12.5px var(--display);border-radius:99px;padding:4px 9px}
+.pill.up{background:var(--alert-bg);color:var(--alert)} .pill.down{background:var(--pos-bg);color:var(--pos)}
+.ch{display:flex;gap:6px;margin-top:6px}
+.ch span{border-radius:99px;padding:6px 11px;font:700 11.5px var(--text);background:var(--sheet);border:1px solid var(--line)}
+.ch span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar{height:6px;border-radius:6px;background:var(--neutral);position:relative;margin-top:6px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--ink)}
+.input{background:var(--card);border-radius:14px;padding:14px;font:500 15px var(--text);min-height:86px;line-height:1.4}
+.sug{display:flex;flex-wrap:wrap;gap:6px}
+.sug span{border-radius:12px;padding:8px 10px;font:600 12px var(--text);background:var(--sheet);border:1px solid var(--line)}
+.btn{background:var(--ink);color:#fff;border-radius:14px;text-align:center;font:700 14px var(--text);padding:12px}
+.hist{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--line)}
+.hist:first-child{border-top:0}
+.hist b{font:800 13px var(--display)} .hist span{font:500 12.5px var(--text);line-height:1.4}
+.hist small{font:600 11px var(--text);color:var(--soft)}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Le point à deux</h1>
+  <p>Proposition 40. Une fois par mois, dans un espace partagé : 5 étapes courtes, à faire ensemble sur un seul téléphone. Les chiffres sont déjà prêts ; on note une décision, gardée dans l’espace. Début décembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="month">Décembre</div><div style="font:600 12px var(--text);opacity:.75">jour 2 sur 31</div></div>
+      <div class="sheet" style="top:150px">
+        <div class="invite">
+          <div class="avatars"><i style="background:#F2CDBE">B</i><i style="background:#DCEFE2">L</i></div>
+          <b>Le point de novembre, à deux</b>
+          <span>5 minutes ensemble : le mois, les écarts, les objectifs, ce qui arrive, une décision.</span>
+          <span class="go">Commencer</span>
+        </div>
+        <div class="card"><div class="k">Enveloppes</div></div>
+        <div class="card"><div class="k">À pointer</div></div>
+        <div class="note">Seulement dans un espace partagé, les 7 premiers jours du mois. Un balayage l’écarte pour ce mois ; désactivable dans Plus.</div>
+      </div>
+    </div>
+    <div class="cap">1. Début de mois, sur l’accueil d’un espace partagé : une carte « Le point de novembre, à deux ». Aussi dans Plus › Le point à deux.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">✕</span><span>Le point à deux</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="steps" style="margin-top:14px"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div>
+      <div class="sheet" style="top:110px">
+        <div class="k">2 sur 5 · Les écarts</div>
+        <div class="q">Deux enveloppes ont bougé en novembre.</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="l"><span class="t">🎉 Sorties<small>194 € pour 150 € prévus</small>
+            <div class="ch"><span>C’était exceptionnel</span><span class="on">Passer à 180 €</span></div></span><span class="pill up">+44 €</span></div>
+          <div class="l"><span class="t">🛒 Courses<small>352 € pour 400 € prévus</small>
+            <div class="ch"><span class="on">On garde</span><span>Passer à 360 €</span></div></span><span class="pill down">−48 €</span></div>
+        </div>
+        <div class="note">« Passer à 180 € » règle décembre directement. Rien n’est obligatoire : on peut passer l’étape.</div>
+        <div class="btn" style="margin-top:auto">Suivant</div>
+      </div>
+    </div>
+    <div class="cap">2. Une étape (ici les écarts) : les chiffres prêts, une question, des réponses d’un toucher. Les 5 étapes : le mois en une phrase, les écarts, les objectifs, ce qui arrive (mémo, échéances), une décision.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Le point à deux</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="steps" style="margin-top:14px"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+      <div class="sheet" style="top:110px">
+        <div class="k">5 sur 5 · Une décision</div>
+        <div class="q">Ce mois-ci, on…</div>
+        <div class="input">met 100 € de côté pour Noël avant le 15, et pas de restau en semaine.</div>
+        <div class="sug"><span>met de côté pour…</span><span>évite les livraisons</span><span>fait les courses une fois par semaine</span></div>
+        <div class="note">Gardée dans l’espace : Lola la retrouve sur son iPhone. Elle revient en tête du point de janvier (« En décembre, vous aviez dit… »).</div>
+        <div class="btn" style="margin-top:auto">Terminer</div>
+      </div>
+    </div>
+    <div class="cap">3. La dernière étape : une phrase libre (ou une suggestion à compléter). C’est la seule chose à écrire.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Le point à deux</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">Vos décisions</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="hist"><b>Décembre</b><span>Mettre 100 € de côté pour Noël avant le 15, pas de restau en semaine.</span><small>Sorties passées à 180 € · le 2 déc.</small></div>
+          <div class="hist"><b>Novembre</b><span>Courses une fois par semaine.</span><small>Courses : 352 € pour 400 € prévus</small></div>
+          <div class="hist"><b>Octobre</b><span>Pas de nouvel abonnement.</span><small>Abonnements : 64 €, comme prévu</small></div>
+        </div>
+        <div class="btn" style="margin-top:auto">Faire le point de décembre</div>
+      </div>
+    </div>
+    <div class="cap">4. Plus › Le point à deux : l’historique des décisions, avec sous chacune ce qui a suivi (le chiffre du mois d’après).</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Espace partagé seulement. Carte sur l’accueil les 7 premiers jours du mois, tant que le point n’est pas fait ; masquable pour le mois, désactivable.</li>
+    <li>5 étapes, toutes facultatives : le mois en une phrase (résultat, enveloppe la plus dépassée, celle qui a le mieux tenu) ; les écarts (enveloppes à plus de 10 % du prévu) ; les objectifs ; ce qui arrive (mémo et échéances du mois) ; une décision en texte libre.</li>
+    <li>Les ajustements se font d’un toucher (prévision du mois). La décision est gardée dans l’espace, visible des deux, rappelée au point suivant.</li>
+    <li>Ton neutre : des chiffres et des questions ouvertes, jamais « qui a dépensé quoi ».</li>
+  </ul>
+</div>
+</div>

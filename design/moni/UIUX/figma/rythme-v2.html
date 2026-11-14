@@ -1,0 +1,163 @@
+<title>À ce rythme</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 27 : « À ce rythme, vous finirez le mois à… ». Style Saison, novembre (mercredi 25), données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.pace{display:flex;flex-direction:column;gap:6px}
+.pace .t{display:flex;justify-content:space-between;align-items:center}
+.pace .v{font:800 26px var(--display);letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.pace .r{font:600 12px var(--text);color:var(--soft)}
+.pace .dots{font:800 16px var(--text);color:var(--soft);letter-spacing:1px}
+svg{display:block;width:100%}
+.legendline{display:flex;gap:12px;font:700 10.5px var(--text);flex-wrap:wrap}
+.legendline span{display:flex;gap:5px;align-items:center}
+.legendline i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.menu{position:absolute;right:22px;top:262px;background:rgba(250,248,246,.97);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);width:210px;overflow:hidden;z-index:3}
+.menu div{padding:11px 14px;font:500 14px -apple-system,sans-serif;border-top:1px solid rgba(0,0,0,.07)}
+.menu div:first-child{border-top:0}
+.menu div.red{color:#D7372B}
+.expl{display:flex;flex-direction:column;gap:7px}
+.expl .l{display:flex;justify-content:space-between;font:600 13px var(--text);padding:6px 0;border-top:1px solid var(--line)}
+.expl .l:first-child{border-top:0}
+.expl .l b{font:800 14px var(--display);font-variant-numeric:tabular-nums}
+.expl .tot{font:800 15px var(--display)}
+.p{margin:0;font:500 13px var(--text);color:var(--soft);line-height:1.5}
+.warnc{background:var(--warn-bg)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>À ce rythme</h1>
+  <p>Point 27. Sur l’accueil : où finira le mois si l’on dépense comme d’habitude d’ici la fin, en plus de ce qui est déjà prévu. Une valeur et une fourchette, la courbe, et le détail au toucher. La carte se masque. Novembre, mercredi 25, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Novembre</div>
+        <div style="font:600 12px var(--text);opacity:.75">jour 21 sur 30 · solde réel 1 284,50 €</div>
+      </div>
+      <div class="sheet" style="top:170px">
+        <div class="card pace">
+          <div class="t"><span class="k">À ce rythme, fin novembre</span><span class="dots">···</span></div>
+          <div class="v">≈ 980&nbsp;€</div>
+          <div class="r">entre 880 € et 1 090 € · d’après vos 6 derniers mois</div>
+          <div class="legendline"><span><i style="background:var(--ink)"></i>Réel</span><span><i style="background:#9C938A"></i>Prévu (récurrences)</span><span><i style="background:var(--pos)"></i>Avec vos habitudes</span></div>
+          <svg viewBox="0 0 270 110" aria-hidden="true">
+            <path d="M190 52 L270 40 L270 76 L190 52 Z" fill="#13734A" opacity=".12"/>
+            <path d="M0 20 L30 26 L60 36 L90 34 L120 44 L150 46 L190 52" fill="none" stroke="#1B1714" stroke-width="2.4"/>
+            <path d="M190 52 L215 48 L240 46 L270 44" fill="none" stroke="#9C938A" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M190 52 L215 54 L240 57 L270 58" fill="none" stroke="#13734A" stroke-width="2.4"/>
+            <circle cx="190" cy="52" r="3.5" fill="#1B1714"/>
+            <g font-family="Figtree" font-weight="700" font-size="8.5" fill="#6F6760"><text x="0" y="106">5 nov.</text><text x="176" y="106">auj.</text><text x="244" y="106">4 déc.</text></g>
+          </svg>
+        </div>
+        <div class="card"><div class="k">Enveloppes</div></div>
+      </div>
+    </div>
+    <div class="cap">1. La carte : la valeur probable, la fourchette, et la courbe (réel, ce qui est prévu, et avec les dépenses habituelles des derniers jours du mois).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Novembre</div>
+        <div style="font:600 12px var(--text);opacity:.75">jour 21 sur 30</div>
+      </div>
+      <div class="sheet" style="top:170px">
+        <div class="card pace" style="opacity:.55">
+          <div class="t"><span class="k">À ce rythme, fin novembre</span><span class="dots">···</span></div>
+          <div class="v">≈ 980&nbsp;€</div>
+          <div class="r">entre 880 € et 1 090 €</div>
+        </div>
+        <div class="card"><div class="k">Enveloppes</div></div>
+      </div>
+      <div class="menu">
+        <div>Comment c’est calculé</div>
+        <div>Masquer cette carte</div>
+        <div>Basé sur : 6 mois ›</div>
+      </div>
+    </div>
+    <div class="cap">2. Les trois points : l’explication, « Masquer cette carte » (elle revient depuis « Personnaliser l’accueil ») et le nombre de mois de référence (3, 6 ou 12).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">✕</span><span style="font:700 15px var(--text)">À ce rythme</span><span class="rb" style="opacity:0"></span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="card expl">
+          <div class="l"><span>Solde réel aujourd’hui</span><b>1&nbsp;284,50&nbsp;€</b></div>
+          <div class="l"><span>À pointer</span><b>−150,40&nbsp;€</b></div>
+          <div class="l"><span>Prévu d’ici le 4 déc. (récurrences)</span><b>+80,00&nbsp;€</b></div>
+          <div class="l"><span>Dépenses habituelles du 26 au 4<small style="display:block;font:500 11px var(--text);color:var(--soft)">non prévues : courses, sorties, essence…</small></span><b>−234,00&nbsp;€</b></div>
+          <div class="l"><span class="tot">À ce rythme</span><b class="tot">≈ 980&nbsp;€</b></div>
+        </div>
+        <p class="p">« Dépenses habituelles » : ce que vous avez dépensé, hors factures et récurrences, entre le jour 22 et la fin du mois, sur vos 6 derniers mois. La fourchette va du mois le plus sage au plus dépensier (sans les extrêmes).</p>
+        <div class="card"><div class="k" style="margin-bottom:6px">Les 6 derniers mois, du 22 à la fin</div>
+          <div style="display:flex;gap:6px;align-items:flex-end;height:56px">
+            <div style="flex:1;background:#E4DDD5;height:60%;border-radius:4px"></div><div style="flex:1;background:#E4DDD5;height:85%;border-radius:4px"></div><div style="flex:1;background:#E4DDD5;height:45%;border-radius:4px"></div><div style="flex:1;background:#E4DDD5;height:70%;border-radius:4px"></div><div style="flex:1;background:#E4DDD5;height:100%;border-radius:4px"></div><div style="flex:1;background:#E4DDD5;height:65%;border-radius:4px"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font:700 9.5px var(--text);color:var(--soft);margin-top:4px"><span>mai</span><span>juin</span><span>juil.</span><span>août</span><span>sept.</span><span>oct.</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">3. « Comment c’est calculé » : le détail ligne par ligne, et les mois de référence.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Novembre</div>
+        <div style="font:600 12px var(--text);opacity:.75">jour 21 sur 30</div>
+      </div>
+      <div class="sheet" style="top:170px">
+        <div class="card pace warnc">
+          <div class="t"><span class="k">À ce rythme, fin novembre</span><span class="dots">···</span></div>
+          <div class="v" style="color:var(--warn)">≈ 120&nbsp;€</div>
+          <div class="r">entre −20 € et 240 € · sous votre plancher de 200 €</div>
+        </div>
+        <div class="card"><div class="k">Enveloppes</div></div>
+      </div>
+    </div>
+    <div class="cap">4. Quand la valeur passe sous le plancher (V2-19), la carte est orange ; sous zéro, rouge.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>À ce rythme = solde à venir des comptes affichés à l’accueil en fin de mois (réel, à pointer, récurrences) − dépenses habituelles du reste du mois.</li>
+    <li>Dépenses habituelles : dépenses et factures hors récurrences, du même jour du mois à la fin, sur les N derniers mois (6 par défaut) ; valeur = médiane, fourchette = 2e et 5e mois sur 6.</li>
+    <li>Rien avant 3 mois d’historique (la carte explique pourquoi). Carte masquable, revient par « Personnaliser l’accueil ».</li>
+  </ul>
+</div>
+</div>

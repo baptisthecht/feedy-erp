@@ -1,0 +1,187 @@
+<title>Regroupements</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 35 : regroupements de catégories de types différents (facture + dépense + crédit), pour voir « ce que
+   coûte ma voiture ». Statistiques seulement, ne touche ni au budget ni aux catégories. Style Saison, novembre,
+   données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --bill:#E3ECF7; --exp:#FBE7DC; --cred:#EDE4F6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:14px 16px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.grp{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.grp:first-child{border-top:0}
+.ic{width:36px;height:36px;border-radius:11px;background:var(--sheet);display:grid;place-items:center;font-size:18px;flex:none}
+.grp .t{flex:1;font:700 13.5px var(--text)} .grp .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.grp b{font:800 15px var(--display);text-align:right} .grp b small{display:block;font:500 10.5px var(--text);color:var(--soft)}
+.big{font:800 38px var(--display);letter-spacing:-1px;line-height:1}
+.bars{display:flex;gap:4px;align-items:flex-end;height:58px}
+.bars div{flex:1;border-radius:4px;background:var(--neutral)}
+.bars div.now{background:var(--ink)}
+.months{display:flex;gap:4px;font:700 8.5px var(--text);color:var(--soft)}
+.months span{flex:1;text-align:center}
+.l{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid var(--line);font:600 13px var(--text)}
+.l:first-child{border-top:0}
+.l .t{flex:1}
+.l b{font:800 13.5px var(--display)}
+.type{font:700 9.5px var(--text);border-radius:99px;padding:3px 7px;color:var(--ink)}
+.type.bill{background:var(--bill)} .type.exp{background:var(--exp)} .type.cred{background:var(--cred)}
+.split{display:flex;height:8px;border-radius:8px;overflow:hidden;gap:2px}
+.split i{display:block;height:100%}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font:600 13px var(--text)}
+.chk:first-child{border-top:0}
+.box{width:20px;height:20px;border-radius:6px;border:2px solid var(--ink);display:grid;place-items:center;font:800 11px var(--text);flex:none;color:#fff}
+.box.on{background:var(--ink)}
+.f{display:flex;justify-content:space-between;align-items:center;min-height:40px;font:600 13px var(--text)}
+.f span:first-child{color:var(--soft)}
+.btn{background:var(--ink);color:#fff;border-radius:14px;text-align:center;font:700 14px var(--text);padding:12px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.explain{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.explain h3{margin:0;font:800 19px var(--display);text-wrap:balance}
+.explain p{margin:0;font:500 12.5px var(--text);color:var(--soft);line-height:1.5}
+.eg{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font:600 11.5px var(--text)}
+.eg .plus{color:var(--soft);font-weight:800}
+.eg .eq{font:800 13px var(--display)}
+.info{display:flex;gap:8px;align-items:flex-start;background:var(--card);border-radius:14px;padding:10px 12px;font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.info b{color:var(--ink)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Regroupements</h1>
+  <p>Proposition 35. Un regroupement additionne des catégories de types différents : une facture (assurance auto), des dépenses (essence, entretien, parking) et un crédit (crédit auto). On voit enfin « ce que coûte ma voiture ». Il ne change rien au budget, c’est seulement une façon de regarder. Novembre 2026, données inventées.</p>
+</header>
+
+<div class="row">
+  <!-- 1. Statistiques, premier passage : explication -->
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Statistiques</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">Regroupements</div>
+        <div class="explain">
+          <h3>Combien vous coûte vraiment votre voiture ?</h3>
+          <p>Ces dépenses sont rangées à plusieurs endroits : l’assurance dans les factures, l’essence dans les dépenses, le crédit à part. Un regroupement les additionne.</p>
+          <div class="eg"><span class="type bill">🛡️ Assurance auto</span><span class="plus">+</span><span class="type exp">⛽️ Essence</span><span class="plus">+</span><span class="type cred">🚗 Crédit auto</span><span class="eq">= 🚘 Voiture</span></div>
+          <p>Votre budget et vos catégories ne bougent pas.</p>
+          <div class="btn">Créer un regroupement</div>
+        </div>
+        <div class="note">Idées : Voiture, Logement (loyer, énergie, assurance habitation, travaux), Animal (croquettes, vétérinaire, assurance), Enfants.</div>
+      </div>
+    </div>
+    <div class="cap">1. Dans Plus › Statistiques, tant qu’il n’y a aucun regroupement : une carte qui explique l’idée avec un exemple en pastilles de type (facture, dépense, crédit), puis le bouton.</div>
+  </div>
+
+  <!-- 2. Création -->
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Annuler</span><span>Regroupement</span><span class="rb">OK</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="card" style="padding:4px 14px">
+          <div class="f"><span>Nom</span><span>🚘 Voiture</span></div>
+        </div>
+        <div class="k">Factures</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="chk"><span class="box on">✓</span>🛡️ Assurance auto</div>
+          <div class="chk"><span class="box">&nbsp;</span>🏠 Loyer</div>
+        </div>
+        <div class="k">Dépenses</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="chk"><span class="box on">✓</span>⛽️ Essence</div>
+          <div class="chk"><span class="box on">✓</span>🔧 Entretien</div>
+          <div class="chk"><span class="box on">✓</span>🅿️ Parking, péages</div>
+          <div class="chk"><span class="box">&nbsp;</span>🛒 Courses</div>
+        </div>
+        <div class="k">Crédits</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="chk"><span class="box on">✓</span>🚗 Crédit auto <span style="margin-left:auto;font:500 11px var(--text);color:var(--soft)">échéances</span></div>
+        </div>
+        <div class="note">Une catégorie peut être dans plusieurs regroupements. Une sous-catégorie seule se coche aussi (ex. Courses › Animal).</div>
+      </div>
+    </div>
+    <div class="cap">2. Créer : un nom (emoji suggéré), puis les catégories à cocher, rangées par type. Les sous-catégories s’ouvrent sous leur catégorie.</div>
+  </div>
+
+  <!-- 3. Détail -->
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>🚘 Voiture</span><span class="rb">···</span></div>
+        <div class="k" style="color:var(--tint-ink);opacity:.7;margin-top:12px">En moyenne par mois, sur 12 mois</div>
+        <div class="big">458&nbsp;€</div>
+        <div style="font:600 12px var(--text);opacity:.8">5 496 € sur un an · novembre 431 €</div></div>
+      <div class="sheet" style="top:190px">
+        <div class="bars"><div style="height:62%"></div><div style="height:58%"></div><div style="height:70%"></div><div style="height:60%"></div><div style="height:64%"></div><div style="height:100%"></div><div style="height:72%"></div><div style="height:66%"></div><div style="height:59%"></div><div style="height:61%"></div><div style="height:57%"></div><div class="now" style="height:55%"></div></div>
+        <div class="months"><span>déc</span><span>janv</span><span>févr</span><span>mars</span><span>avr</span><span>mai</span><span>juin</span><span>juil</span><span>août</span><span>sept</span><span>oct</span><span>nov</span></div>
+        <div class="split"><i style="flex:215;background:#C9B6E4"></i><i style="flex:142;background:#F2B89A"></i><i style="flex:48;background:#A9C4E8"></i><i style="flex:35;background:#F6CFB8"></i><i style="flex:18;background:#F9E0D2"></i></div>
+        <div class="card" style="padding:2px 14px">
+          <div class="l"><span class="t">🚗 Crédit auto</span><span class="type cred">crédit</span><b>215&nbsp;€</b></div>
+          <div class="l"><span class="t">⛽️ Essence</span><span class="type exp">dépense</span><b>142&nbsp;€</b></div>
+          <div class="l"><span class="t">🛡️ Assurance auto</span><span class="type bill">facture</span><b>48&nbsp;€</b></div>
+          <div class="l"><span class="t">🔧 Entretien</span><span class="type exp">dépense</span><b>35&nbsp;€</b></div>
+          <div class="l"><span class="t">🅿️ Parking, péages</span><span class="type exp">dépense</span><b>18&nbsp;€</b></div>
+        </div>
+        <div class="grp" style="border:0;padding:4px 0"><span class="ic" style="background:var(--card)">📍</span><span class="t">0,42 € par kilomètre<small>13 100 km en 12 mois · compteur noté le 2 nov.</small></span></div>
+      </div>
+    </div>
+    <div class="cap">3. Le regroupement : la moyenne mensuelle sur 12 mois en grand, les 12 mois en barres (mai : la révision), la part de chaque catégorie, et le coût au kilomètre si l’on note son compteur (facultatif, menu ···).</div>
+  </div>
+
+  <!-- 4. Liste remplie -->
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Statistiques</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">Regroupements · par mois, sur 12 mois</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="grp"><span class="ic">🚘</span><span class="t">Voiture<small>5 catégories · 0,42 €/km</small></span><b>458&nbsp;€<small>5 496 €/an</small></b></div>
+          <div class="grp"><span class="ic">🏠</span><span class="t">Logement<small>4 catégories</small></span><b>1 012&nbsp;€<small>12 144 €/an</small></b></div>
+          <div class="grp"><span class="ic">🐶</span><span class="t">Filou<small>3 catégories</small></span><b>64&nbsp;€<small>768 €/an</small></b></div>
+          <div class="grp" style="color:var(--soft);font:700 13px var(--text)">＋ Nouveau regroupement</div>
+        </div>
+        <div class="info"><span>💡</span><span><b>À quoi ça sert ?</b> Additionner des catégories de types différents, pour savoir ce que coûte vraiment une chose. Le budget ne change pas.</span></div>
+        <div class="card" style="padding:12px 14px"><div class="k">Dépenses par catégorie</div></div>
+        <div class="card" style="padding:12px 14px"><div class="k">Par jour de la semaine</div></div>
+      </div>
+    </div>
+    <div class="cap">4. Ensuite, la carte « Regroupements » en tête des Statistiques : chaque regroupement avec sa moyenne mensuelle et son total sur un an. Le rappel « À quoi ça sert ? » reste en dessous, discret.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Un regroupement = un nom (avec emoji) et une liste de catégories ou sous-catégories, de n’importe quel type : facture, dépense, crédit, épargne.</li>
+    <li>Statistiques seulement : le budget, les enveloppes et les catégories ne changent pas. Une catégorie peut appartenir à plusieurs regroupements.</li>
+    <li>Coût = ce qui est réellement sorti (dépenses moins remboursements, part personnelle des dépenses partagées), crédits comptés par leurs échéances payées.</li>
+    <li>Chiffre principal : moyenne mensuelle sur les 12 derniers mois (les mois chargés comme une révision sont lissés), plus le mois en cours et le total sur un an.</li>
+    <li>Coût au kilomètre facultatif : on note son compteur de temps en temps ; Moni divise par les kilomètres parcourus entre deux relevés.</li>
+    <li>Explication intégrée : carte d’accueil avec exemple tant qu’il n’y a rien, puis une ligne « À quoi ça sert ? ». Partagé dans l’espace (iCloud), sans changer le schéma.</li>
+  </ul>
+</div>
+</div>

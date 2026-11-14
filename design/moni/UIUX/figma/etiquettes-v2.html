@@ -1,0 +1,214 @@
+<title>Étiquettes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Points 11 et 17 : étiquettes (et projets = étiquette avec budget et dates). Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --tag:#EDE6F7; --tag-ink:#4A3A6B;
+  --exp:#FBE3D3; --bill:#E8DFF5;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:76ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.phone.white{background:var(--sheet)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.title{font:800 26px var(--display)}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);flex:none;display:grid;place-items:center;font:700 14px var(--text)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.big{font:800 30px var(--display);letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 12.5px var(--text);padding:6px 11px;border-radius:99px;background:var(--card);color:var(--ink);white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff}
+.chip.tint{background:var(--chip);color:var(--tint-ink)}
+.tag{display:inline-flex;align-items:center;gap:4px;font:700 11.5px var(--text);padding:3px 9px;border-radius:99px;background:var(--tag);color:var(--tag-ink);white-space:nowrap}
+.tag.lg{font-size:13px;padding:6px 11px}
+.tag .x{opacity:.6;font-weight:800}
+.tx{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.tx:first-child{border-top:0}
+.em{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px;flex:none;background:var(--exp)}
+.tx .n{flex:1;min-width:0;font:600 14px var(--text);display:flex;flex-direction:column;gap:3px}
+.tx .n small{font:500 11.5px var(--text);color:var(--soft);display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.tx .a{font:800 15px var(--display);font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.day{font:700 12px var(--text);color:var(--soft);display:flex;justify-content:space-between;margin-top:4px}
+/* Saisie, étape 2 */
+.amount{font:800 44px var(--display);text-align:center;padding-top:6px;color:var(--tint-ink)}
+.q{font:800 19px var(--display);margin:2px 0 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.cell{background:var(--card);border-radius:13px;padding:8px 4px;text-align:center;font:600 10.5px var(--text)}
+.cell b{display:block;font-size:17px;margin-bottom:2px}
+.cell.on{outline:2.5px solid var(--ink)}
+.field{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font:600 13.5px var(--text)}
+.field span:first-child{color:var(--soft);font-weight:600}
+.banner{background:var(--tag);color:var(--tag-ink);border-radius:14px;padding:9px 12px;font:600 12px var(--text);line-height:1.35}
+.save{background:var(--ink);color:#fff;border-radius:18px;text-align:center;font:700 15px var(--text);padding:14px}
+.suggest{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.suggest .s{font:600 12px var(--text);padding:5px 10px;border-radius:99px;border:1.5px dashed #CFC6BC;color:var(--soft)}
+/* Liste des étiquettes */
+.tl{display:flex;flex-direction:column;gap:9px}
+.tc{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.tc .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tc .h b{font:800 16px var(--display);display:flex;align-items:center;gap:6px}
+.tc .h span{font:800 16px var(--display);font-variant-numeric:tabular-nums}
+.tc .m{font:500 11.5px var(--text);color:var(--soft)}
+.bar{height:8px;border-radius:8px;background:var(--line);position:relative}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--ink)}
+.bar i{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--soft);border-radius:2px}
+.proj{font:700 10px var(--text);color:var(--tint-ink);background:var(--tint);border-radius:99px;padding:2px 7px;line-height:1.3}
+/* Détail */
+.split{display:flex;flex-direction:column;gap:7px}
+.sp{display:grid;grid-template-columns:auto 1fr auto;gap:4px 9px;align-items:center;font:600 13px var(--text)}
+.sp .em{width:26px;height:26px;border-radius:8px;font-size:13px;grid-row:span 2}
+.sp .v{font:800 13.5px var(--display);font-variant-numeric:tabular-nums}
+.sp .bar{grid-column:2/4;height:6px}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:86ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Étiquettes</h1>
+  <p>Points 11 et 17. Une étiquette (« Vacances Espagne », « Travaux SDB ») s’ajoute à n’importe quelle transaction, en plus de sa catégorie, et donne un total. Avec un budget et des dates, elle devient un projet sur plusieurs mois. Novembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <!-- 1. Saisie -->
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top"><span class="rb">✕</span><span style="font:700 15px var(--text)">Dépense</span><span class="rb" style="opacity:0"></span></div>
+        <div class="amount">64,50&nbsp;€</div>
+      </div>
+      <div class="sheet" style="top:150px">
+        <div class="q">C’était pour quoi ?</div>
+        <div class="grid">
+          <div class="cell"><b>🛒</b>Courses</div><div class="cell on"><b>🍽️</b>Restaurant</div><div class="cell"><b>⛽</b>Essence</div><div class="cell"><b>🎉</b>Sorties</div>
+        </div>
+        <div class="banner">En vacances jusqu’au 30 nov. : « Vacances Espagne » est ajoutée à vos saisies.</div>
+        <div>
+          <div class="field"><span>Étiquettes</span><span class="chips"><span class="tag lg">Vacances Espagne <span class="x">✕</span></span></span></div>
+          <div class="suggest"><span class="s">+ Anniversaire Lola</span><span class="s">+ Travaux SDB</span><span class="s">+ Nouvelle</span></div>
+          <div class="field" style="margin-top:6px"><span>Note</span><span>Tapas Barcelone</span></div>
+          <div class="field"><span>Date</span><span>Aujourd’hui</span></div>
+        </div>
+        <div class="save" style="margin-top:auto">Enregistrer</div>
+      </div>
+    </div>
+    <div class="cap">1. Saisie : une ligne « Étiquettes », les dernières utilisées en un toucher. Pendant les dates d’une étiquette, elle s’ajoute toute seule.</div>
+  </div>
+
+  <!-- 2. Transactions -->
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top"><span class="title">Transactions</span><span class="rb">⌕</span></div>
+        <div class="chips" style="margin-top:12px"><span class="chip tint">Novembre</span><span class="chip on" style="background:var(--tint-ink)">Vacances Espagne ✕</span><span class="chip tint">Filtres</span></div>
+      </div>
+      <div class="sheet" style="top:150px">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span class="k" style="font-size:12px">9 transactions</span><span style="font:800 18px var(--display)">−1&nbsp;840,00&nbsp;€</span></div>
+        <div class="day"><span>Aujourd’hui</span><span>−64,50 €</span></div>
+        <div>
+          <div class="tx"><span class="em">🍽️</span><span class="n">Tapas Barcelone<small>Restaurant <span class="tag">Vacances Espagne</span></small></span><span class="a">−64,50&nbsp;€</span><span class="dot"></span></div>
+          <div class="tx"><span class="em">⛽</span><span class="n">Repsol<small>Essence <span class="tag">Vacances Espagne</span></small></span><span class="a">−58,00&nbsp;€</span></div>
+        </div>
+        <div class="day"><span>Mardi 24 novembre</span><span>−412,00 €</span></div>
+        <div>
+          <div class="tx"><span class="em" style="background:var(--bill)">🏠</span><span class="n">Airbnb Valence<small>Logement <span class="tag">Vacances Espagne</span></small></span><span class="a">−412,00&nbsp;€</span></div>
+          <div class="tx"><span class="em">🎟️</span><span class="n">Sagrada Família<small>Loisirs <span class="tag">Vacances Espagne</span></small></span><span class="a">−52,00&nbsp;€</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">2. Listes : l’étiquette en petit sous la transaction ; filtre par étiquette, avec le total. En sélection multiple : « Étiqueter ».</div>
+  </div>
+
+  <!-- 3. Liste des étiquettes -->
+  <div class="col">
+    <div class="phone white">
+      <div class="head" style="color:var(--ink)">
+        <div class="top"><span class="rb" style="background:var(--card)">‹</span><span class="title" style="font-size:22px">Étiquettes</span><span class="rb" style="background:var(--card)">+</span></div>
+      </div>
+      <div class="sheet" style="top:96px;padding-top:6px">
+        <div class="tl">
+          <div class="tc">
+            <div class="h"><b>Travaux SDB<span class="proj">projet</span></b><span>1&nbsp;920&nbsp;€</span></div>
+            <div class="bar"><b style="width:64%"></b><i style="left:50%"></i></div>
+            <div class="m">sur 3 000 € · mars à juin · reste 1 080 €</div>
+          </div>
+          <div class="tc">
+            <div class="h"><b>Vacances Espagne</b><span>1&nbsp;840&nbsp;€</span></div>
+            <div class="m">9 transactions · 21 au 30 nov. · en cours</div>
+          </div>
+          <div class="tc">
+            <div class="h"><b>Anniversaire Lola</b><span>186&nbsp;€</span></div>
+            <div class="m">4 transactions · octobre</div>
+          </div>
+          <div class="tc">
+            <div class="h"><b>Mariage Julie</b><span>640&nbsp;€</span></div>
+            <div class="m">7 transactions · juin à août</div>
+          </div>
+          <div class="tc" style="opacity:.6">
+            <div class="h"><b>Déménagement</b><span>2&nbsp;310&nbsp;€</span></div>
+            <div class="m">terminée · 2025</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">3. Plus › Étiquettes : le total de chacune. Un budget et des dates en font un projet (point 17), avec sa barre et le repère du jour.</div>
+  </div>
+
+  <!-- 4. Détail -->
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top"><span class="rb">‹</span><span class="rb">⋯</span></div>
+        <div style="font:800 26px var(--display);margin-top:8px">Vacances Espagne</div>
+        <div style="font:600 12px var(--text);opacity:.75">21 au 30 novembre · 9 transactions</div>
+        <div class="big" style="margin-top:6px">1&nbsp;840,00&nbsp;€</div>
+      </div>
+      <div class="sheet" style="top:206px">
+        <div class="card">
+          <div class="k" style="margin-bottom:8px">Par catégorie</div>
+          <div class="split">
+            <div class="sp"><span class="em" style="background:var(--bill)">🏠</span><span>Logement</span><span class="v">620&nbsp;€</span><div class="bar"><b style="width:34%"></b></div></div>
+            <div class="sp"><span class="em">🍽️</span><span>Restaurant</span><span class="v">548&nbsp;€</span><div class="bar"><b style="width:30%"></b></div></div>
+            <div class="sp"><span class="em">✈️</span><span>Transport</span><span class="v">412&nbsp;€</span><div class="bar"><b style="width:22%"></b></div></div>
+            <div class="sp"><span class="em">🎟️</span><span>Loisirs</span><span class="v">260&nbsp;€</span><div class="bar"><b style="width:14%"></b></div></div>
+          </div>
+        </div>
+        <div class="card" style="display:flex;justify-content:space-between"><span class="k" style="font-size:12px">Par jour</span><b style="font:800 15px var(--display)">184&nbsp;€</b></div>
+        <div class="chips"><span class="chip">Voir les 9 transactions</span><span class="chip">Ajouter un budget</span></div>
+      </div>
+    </div>
+    <div class="cap">4. Détail : total, répartition par catégorie, par jour ; « Ajouter un budget » en fait un projet.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Plusieurs étiquettes par transaction ; la catégorie, le budget du mois et les soldes ne changent pas.</li>
+    <li>Une étiquette est partagée dans l’espace (Lola voit les mêmes). Renommer ou fusionner deux étiquettes depuis leur page.</li>
+    <li>Dates facultatives : pendant ces dates, l’étiquette est proposée d’office dans la saisie (retirable d’un toucher).</li>
+    <li>Budget facultatif : l’étiquette devient un projet (reste, avancement, repère du jour), qui peut couvrir plusieurs mois.</li>
+    <li>Un champ ajouté dans iCloud : il faudra relancer l’initialisation du schéma sur ton iPhone et le redéployer (comme le 3 nov.).</li>
+  </ul>
+</div>
+</div>

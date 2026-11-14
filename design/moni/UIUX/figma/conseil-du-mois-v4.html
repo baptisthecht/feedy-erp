@@ -1,0 +1,172 @@
+<title>Conseil du mois, version 4</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 80, version 4 (retour du 9 nov.) : la fin du bilan du mois (C) comme moment principal, et les
+   pastilles sur les enveloppes (B), qu'on peut masquer. Style Saison, décembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#CFE0EC; --tint-ink:#13283A; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#C0392B; --story:#1B2A3A; --dim:rgba(20,16,12,.38);
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:2px 14px}
+.row2{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font:600 13.5px var(--text)}
+.row2:first-child{border-top:0}
+.row2 .t{flex:1;min-width:0} .row2 .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.bar{height:6px;border-radius:6px;background:var(--neutral);position:relative;margin-top:5px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--ink)}
+.hint{margin-top:7px;display:flex;align-items:center;gap:8px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 10px;font:600 11.5px var(--text)}
+.hint b{margin-left:auto;font:700 11.5px var(--text);background:var(--ink);color:#fff;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.hint .x{width:24px;height:24px;border-radius:99px;display:grid;place-items:center;color:var(--soft);font:700 12px var(--text);flex:none}
+.hint.ring{outline:2px solid var(--ink);outline-offset:2px}
+.story{position:absolute;inset:0;background:var(--story);color:#fff;padding:52px 22px 26px;display:flex;flex-direction:column;gap:12px}
+.prog{display:flex;gap:4px} .prog i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35)} .prog i.on{background:#fff}
+.story h2{margin:0;font:800 30px/1.1 var(--display);text-wrap:balance}
+.story p{margin:0;font:500 14px var(--text);opacity:.8;line-height:1.5}
+.sbars{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:4px;position:relative}
+.sbars div{flex:1;border-radius:5px;background:rgba(255,255,255,.28)}
+.sbars .line{position:absolute;left:0;right:0;border-top:2px dashed #fff;opacity:.7}
+.slab{display:flex;gap:6px;font:700 10px var(--text);opacity:.65} .slab span{flex:1;text-align:center}
+.sbig{font:800 50px var(--display);letter-spacing:-1px;line-height:1}
+.sbtn{background:#fff;color:var(--story);border-radius:16px;text-align:center;font:700 15px var(--text);padding:14px}
+.sbtn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.slink{text-align:center;font:600 12.5px var(--text);opacity:.7}
+.dim{position:absolute;inset:0;background:var(--dim)}
+.as{position:absolute;left:10px;right:10px;bottom:14px;display:flex;flex-direction:column;gap:8px}
+.as .grp{background:rgba(255,255,255,.96);border-radius:16px;overflow:hidden}
+.as .ttl{padding:12px 14px;text-align:center;font:600 12px var(--text);color:var(--soft);border-bottom:1px solid var(--line);line-height:1.4}
+.as .it{padding:13px;text-align:center;font:600 15px var(--text);color:#1F5FBF;border-top:1px solid var(--line)}
+.as .it:first-of-type{border-top:0}
+.as .cancel{background:#fff;border-radius:16px;padding:13px;text-align:center;font:700 15px var(--text);color:#1F5FBF}
+.f{display:flex;justify-content:space-between;align-items:center;min-height:46px;font:600 14px var(--text);border-top:1px solid var(--sheet);gap:10px}
+.f:first-child{border-top:0}
+.tg{width:44px;height:26px;border-radius:99px;background:var(--pos);position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:99px;background:#fff}
+.tg.off{background:var(--neutral)} .tg.off::after{right:auto;left:3px}
+.muted{font:500 12px var(--text);color:var(--soft)}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Conseil du mois, version 4</h1>
+  <p>Proposition 80 après ton retour. Le moment principal : la dernière page du bilan du mois, qui fait la transition vers le mois suivant. En complément, les pastilles sur les enveloppes dans Budget, qu’on peut masquer pour une enveloppe ou entièrement. Décembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="story">
+        <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div style="font:700 13px var(--text);opacity:.7">Bilan de novembre</div>
+        <h2>Pour décembre, une seule chose.</h2>
+        <p>Vos sorties ont coûté 182 € par mois depuis septembre, pour 150 € prévus.</p>
+        <div class="sbars"><div style="height:82%"></div><div style="height:92%"></div><div style="height:78%"></div><span class="line" style="bottom:66%"></span></div>
+        <div class="slab"><span>sept.</span><span>oct.</span><span>nov.</span></div>
+        <div style="margin-top:6px"><div class="sbig">180&nbsp;€</div><p style="margin-top:4px">pour les sorties en décembre ?</p></div>
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+          <div class="sbtn">Mettre 180 €</div>
+          <div class="sbtn ghost">Garder 150 €</div>
+          <div class="slink">2 autres idées dans Budget</div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">1. Fin du bilan : la proposition la plus utile, avec sa preuve (les 3 mois et la ligne du prévu). « Mettre 180 € » règle la prévision de décembre. S’il y a d’autres idées, un lien discret mène à Budget.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb" style="opacity:0">x</span><span>Budget</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">Enveloppes de décembre</div>
+        <div class="card">
+          <div class="row2"><span class="t">🛒 Courses<small>12 € sur 400 €</small><div class="bar"><i style="width:3%"></i></div></span></div>
+          <div class="row2"><span class="t">🎉 Sorties<small>0 € sur 180 € · réglé depuis le bilan</small><div class="bar"><i style="width:0"></i></div></span></div>
+          <div class="row2"><span class="t">🛍️ Shopping<small>0 € sur 100 € · 54 € en moyenne ces 3 mois</small><div class="bar"><i style="width:0"></i></div>
+            <div class="hint ring">↘ 60 € suffiraient<b>Ajuster</b><span class="x">✕</span></div></span></div>
+          <div class="row2"><span class="t">⛽️ Essence<small>0 € sur 120 € · 141 € en moyenne</small><div class="bar"><i style="width:0"></i></div>
+            <div class="hint">↗ Prévoir 140 € ?<b>Ajuster</b><span class="x">✕</span></div></span></div>
+        </div>
+        <div class="note">Une pastille n’apparaît que si l’écart dure depuis 3 mois et dépasse 10 €. Au plus trois à la fois.</div>
+      </div>
+    </div>
+    <div class="cap">2. Dans Budget : sous l’enveloppe concernée, une pastille avec « Ajuster » et une petite croix. Ce qui a été réglé dans le bilan n’y est plus.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb" style="opacity:0">x</span><span>Budget</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">Enveloppes de décembre</div>
+        <div class="card">
+          <div class="row2"><span class="t">🛒 Courses<small>12 € sur 400 €</small><div class="bar"><i style="width:3%"></i></div></span></div>
+          <div class="row2"><span class="t">🛍️ Shopping<small>0 € sur 100 €</small><div class="bar"><i style="width:0"></i></div>
+            <div class="hint">↘ 60 € suffiraient<b>Ajuster</b><span class="x">✕</span></div></span></div>
+        </div>
+      </div>
+      <div class="dim"></div>
+      <div class="as">
+        <div class="grp">
+          <div class="ttl">Shopping : 60 € suffiraient</div>
+          <div class="it">Masquer pour décembre</div>
+          <div class="it">Ne plus proposer pour Shopping</div>
+          <div class="it">Masquer toutes les suggestions</div>
+        </div>
+        <div class="cancel">Annuler</div>
+      </div>
+    </div>
+    <div class="cap">3. La croix ouvre trois choix : juste ce mois-ci, plus jamais pour cette enveloppe, ou plus du tout. Le dernier se réactive dans les réglages.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Budget</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">Suggestions</div>
+        <div class="card" style="padding:4px 14px">
+          <div class="f"><span>Dans le bilan du mois</span><span class="tg"></span></div>
+          <div class="f"><span>Sur les enveloppes</span><span class="tg off"></span></div>
+        </div>
+        <div class="note">Moni compare le prévu de chaque enveloppe à ce que vous avez dépensé les 3 derniers mois et propose un ajustement. Rien ne change sans votre accord.</div>
+        <div class="k" style="margin-top:6px">Masquées</div>
+        <div class="card" style="padding:4px 14px">
+          <div class="f"><span>🛍️ Shopping</span><span class="muted">Réafficher</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">4. Profil › Budget › Suggestions : deux interrupteurs (bilan, enveloppes) et la liste des enveloppes masquées, qu’on peut réafficher.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Une même règle pour les deux endroits : écart entre le prévu et la moyenne des 3 derniers mois terminés, de plus de 10 € et de plus de 10 %, dans le même sens les 3 mois. Proposition arrondie à 10 €.</li>
+    <li>Bilan : une seule proposition, la plus grosse en euros. Enveloppes : au plus trois pastilles, jamais celle déjà réglée ou refusée dans le bilan.</li>
+    <li>Croix : « Masquer pour ce mois », « Ne plus proposer pour cette enveloppe », « Masquer toutes les suggestions » (réactivable). Les deux interrupteurs sont indépendants.</li>
+    <li>Ton neutre : un chiffre, une proposition, jamais de jugement. Réglages partagés dans l’espace.</li>
+  </ul>
+</div>
+</div>

@@ -1,0 +1,268 @@
+<title>Dépenses de l’an dernier</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Trois iPhone (390 × 844) : le mois, une ligne ouverte (montant et comptes), l'année. Style Saison, mois de décembre. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --month:#C9DDF0; --month-ink:#15283A; --month-chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --neutral:#ECE6DE; --line:#EEE8E2;
+  --ink:#1B1714; --soft:#6F6760; --action:#1B1714; --on-action:#FFFFFF;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C;
+  --bill:#E8DFF5; --exp:#FBE3D3; --sav:#DCEFE2; --inc:#DDEBF7;
+  --display:'Gabarito', 'Avenir Next', system-ui, sans-serif;
+  --text:'Figtree', -apple-system, 'Helvetica Neue', sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 48px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:72ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:12px;width:390px;max-width:100%}
+figcaption h2{font:800 19px var(--display);margin:0 0 4px}
+figcaption p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+.phone{width:390px;max-width:100%;height:844px;border-radius:48px;overflow:hidden;position:relative;
+  background:var(--month);box-shadow:0 0 0 10px #111, 0 18px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;color:var(--ink)}
+.sb{display:flex;justify-content:space-between;padding:16px 30px 0;font:600 15px var(--text);color:var(--month-ink);flex:none}
+.top{padding:8px 20px 0;color:var(--month-ink);flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;height:44px;gap:8px}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--month-chip);display:inline-flex;align-items:center;gap:6px;
+  font:600 14.5px var(--text);color:var(--month-ink);border:0}
+.round{width:36px;padding:0;justify-content:center}
+.seg{display:inline-flex;background:var(--month-chip);border-radius:18px;padding:3px}
+.seg span{height:30px;padding:0 14px;border-radius:15px;display:flex;align-items:center;font:600 14px var(--text);color:var(--month-ink)}
+.seg span.on{background:var(--month-ink);color:var(--month)}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.mhead h3{font:800 40px/1 var(--display);letter-spacing:-1px;margin:0}
+.arrows{display:flex;gap:8px}
+.lbl{font:600 14px var(--text);opacity:.75;margin-top:14px}
+.big{font:800 46px/1.05 var(--display);letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font:600 14px var(--text);opacity:.8;margin-top:4px;line-height:1.4}
+.strip{display:flex;gap:6px;margin-top:14px;overflow:hidden}
+.mc{flex:none;width:62px;height:50px;border-radius:14px;background:var(--month-chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mc b{font:700 12px var(--text)} .mc small{font:700 11px var(--text);font-variant-numeric:tabular-nums}
+.mc.on{background:var(--month-ink);color:var(--month)} .mc.neg small{color:var(--alert)}
+.sheet{background:var(--sheet);border-radius:34px 34px 0 0;margin-top:16px;flex:1;min-height:0;overflow:hidden;padding:20px 20px 0;display:flex;flex-direction:column;gap:14px}
+.flow{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.flow i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 12.5px var(--text);color:var(--soft)}
+.keys span{display:inline-flex;align-items:center;gap:5px}.keys i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.sec{display:flex;flex-direction:column;gap:0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.sh h4{font:800 19px var(--display);margin:0}.sh b{font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:54px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.em{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.nm{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nm b{font:600 15px var(--text)}
+.nm small{font:500 12.5px var(--text);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{margin-left:auto;font:700 15.5px var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.amt small{display:block;font:600 11.5px var(--text);color:var(--soft)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:7px;background:var(--neutral);font:700 11px var(--text);color:var(--soft);margin-left:6px}
+.voucher{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px}
+.voucher .ok{color:var(--pos);font:700 13px var(--text)}
+/* Ligne ouverte */
+.dim{position:absolute;inset:0;background:rgba(21,40,58,.38)}
+.drawer{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:34px 34px 0 0;padding:10px 20px 30px;display:flex;flex-direction:column;gap:14px;height:700px}
+.grab{width:40px;height:5px;border-radius:3px;background:#DDD6CE;margin:0 auto 4px}
+.dh{display:flex;align-items:center;justify-content:space-between}
+.dh h4{font:800 22px var(--display);margin:0;display:flex;align-items:center;gap:8px}
+.bigin{font:800 54px/1 var(--display);letter-spacing:-1px;text-align:center;font-variant-numeric:tabular-nums;margin-top:6px}
+.hint{text-align:center;font:600 13.5px var(--text);color:var(--soft)}
+.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.quick span{height:34px;padding:0 12px;border-radius:17px;background:var(--card);display:inline-flex;align-items:center;font:600 13.5px var(--text)}
+.cap{font:700 14px var(--text);color:var(--soft);margin-bottom:-6px}
+.acc{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.acc:first-child{border-top:0}
+.acc .v{margin-left:auto;height:34px;min-width:96px;padding:0 10px;border-radius:10px;background:var(--sheet);display:flex;align-items:center;justify-content:flex-end;font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.acc .auto{color:var(--soft);background:transparent;font-weight:600}
+.add{color:var(--soft);font:600 14px var(--text)}
+.tog{width:51px;height:31px;border-radius:16px;background:#E2DDD7;position:relative;margin-left:auto;flex:none}
+.tog::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:var(--action)}.tog.on::after{left:22px}
+.cta{height:56px;border-radius:18px;background:var(--action);color:var(--on-action);border:0;width:100%;font:700 17px var(--text);margin-top:auto;display:flex;align-items:center;justify-content:center}
+/* Année */
+.yr{display:flex;flex-direction:column}
+.ym{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--line);padding:0 14px}
+.ym:first-child{border-top:0}
+.ym b{font:700 15px var(--text)} .ym .past{color:var(--soft)}
+.track{height:8px;border-radius:4px;background:var(--neutral);position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--month-ink)}
+.track.neg i{background:var(--alert)}
+.ym .v{font:700 15px var(--text);font-variant-numeric:tabular-nums;text-align:right;min-width:92px}
+.ym .v.neg{color:var(--alert)}
+.ym.now{background:var(--sheet);outline:2px solid var(--action);outline-offset:-2px;border-radius:14px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tot div{background:var(--card);border-radius:16px;padding:10px 12px}
+.tot small{display:block;font:600 12px var(--text);color:var(--soft)} .tot b{font:800 18px var(--display);font-variant-numeric:tabular-nums}
+.alertline{display:flex;gap:10px;align-items:center;background:var(--alert-bg);color:var(--alert);border-radius:14px;padding:10px 12px;font:600 13.5px var(--text)}
+.ico{width:18px;height:18px;flex:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:1240px}
+.legend div{background:#fff;border-radius:18px;padding:16px 18px}
+.legend b{display:block;font:800 16px var(--display);margin-bottom:4px}
+.legend p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+/* V2-04 : dépenses de l'an dernier. Février = rose pâle, mars = sauge. */
+.phone.feb{--month:#F3D6DC;--month-ink:#4A1E2A;background:#F3D6DC}
+.phone.mar{--month:#DDE8CF;--month-ink:#2E4220;background:#DDE8CF}
+.home-hello{display:flex;align-items:center;gap:12px;margin-top:6px}
+.ava{width:44px;height:44px;border-radius:50%;background:var(--month-chip);display:flex;align-items:center;justify-content:center;font:800 18px var(--display)}
+.hello b{display:block;font:800 18px var(--display)} .hello small{font:600 14px var(--text);opacity:.75}
+.suggest{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.suggest .k{font:700 12.5px var(--text);color:var(--soft);display:flex;align-items:center;gap:6px}
+.suggest .k svg{width:14px;height:14px}
+.suggest h5{margin:0;font:800 18px/1.25 var(--display)}
+.suggest p{margin:0;font:500 14px/1.4 var(--text);color:var(--soft)}
+.btns{display:flex;gap:8px}
+.btns span{flex:1;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font:700 15px var(--text);background:var(--sheet)}
+.btns span.main{background:var(--action);color:var(--on-action)}
+.sugg-list .li .go{margin-left:8px;height:32px;padding:0 12px;border-radius:16px;background:var(--action);color:var(--on-action);display:flex;align-items:center;font:700 13px var(--text);flex:none}
+.sugg-list .li .no{margin-left:6px;width:32px;height:32px;border-radius:16px;background:var(--sheet);display:flex;align-items:center;justify-content:center;flex:none}
+.sugg-list .li .no svg{width:14px;height:14px}
+.banner-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.banner-h h4{font:800 19px var(--display);margin:0}.banner-h small{font:600 13px var(--text);color:var(--soft)}
+.form{background:#F5F2EE;border-radius:0;flex:1;padding:16px 16px 0;display:flex;flex-direction:column;gap:18px;margin-top:14px;border-radius:34px 34px 0 0}
+.grp{background:#fff;border-radius:14px;overflow:hidden}
+.grp .r{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:50px;border-top:1px solid var(--line);font:500 16px var(--text)}
+.grp .r:first-child{border-top:0}
+.grp .r .v{margin-left:auto;color:var(--soft);font:500 16px var(--text)}
+.foot{font:500 13px/1.4 var(--text);color:var(--soft);padding:0 16px;margin-top:-10px}
+.ghdr{font:600 13px var(--text);color:var(--soft);padding:0 16px;margin-bottom:-12px}
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="hist" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="fwd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Dépenses de l’an dernier</h1>
+  <p>Proposition 4. Un mois avant, Moni repère les grosses dépenses qui ne reviennent qu’une fois par an (taxe foncière, contrôle technique, cadeaux) et propose de les prévoir. Seulement ce qui n’est pas déjà une récurrence. Désactivable dans les réglages. Exemple : nous sommes le 12 février 2027.</p>
+</header>
+
+<div class="row">
+  <!-- 1. Accueil -->
+  <figure>
+    <div class="phone feb">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="home-hello"><span class="ava">B</span><span class="hello"><b>Bonjour</b><small>vendredi 12 février</small></span></div>
+        <div class="mhead"><h3>Février</h3></div>
+        <div class="lbl">Solde réel</div>
+        <div class="big">1 412,30 €</div>
+      </div>
+      <div class="sheet">
+        <div class="suggest">
+          <div class="k"><svg><use href="#hist"/></svg>L’an dernier en mars</div>
+          <h5>Taxe foncière : 640 € le 15 mars 2026</h5>
+          <p>Rien n’est prévu pour mars 2027. On la prévoit ?</p>
+          <div class="btns"><span class="main">Prévoir</span><span>Non merci</span></div>
+        </div>
+        <div class="banner-h"><h4>Enveloppes</h4><small>Tout voir</small></div>
+        <div class="list">
+          <div class="li"><span class="em" style="background:var(--exp)">🛒</span><span class="nm"><b>Courses</b><small>212 € sur 400 €</small></span><span class="amt">188 € restants</span></div>
+          <div class="li"><span class="em" style="background:var(--exp)">🎉</span><span class="nm"><b>Sorties</b><small>64 € sur 150 €</small></span><span class="amt">86 € restants</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>1. La carte, un mois avant</h2><p>Une dépense à la fois, la plus grosse d’abord. « Non merci » la fait disparaître pour cette année. La carte ne revient pas pour une dépense déjà prévue ou déjà en récurrence.</p></figcaption>
+  </figure>
+
+  <!-- 2. Prévisionnel de mars -->
+  <figure>
+    <div class="phone mar">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar">
+          <span class="pill round"><svg class="ico"><use href="#back"/></svg></span>
+          <span class="seg"><span class="on">Mois</span><span>Année</span></span>
+          <span class="pill round"><svg class="ico"><use href="#more"/></svg></span>
+        </div>
+        <div class="mhead"><h3>Mars</h3>
+          <div class="arrows"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill round"><svg class="ico"><use href="#fwd"/></svg></span></div>
+        </div>
+        <div class="lbl">Il vous restera le 4 avr.</div>
+        <div class="big">1 096,00 €</div>
+        <div class="sub">sans les dépenses de l’an dernier ci-dessous</div>
+      </div>
+      <div class="sheet">
+        <div class="sec sugg-list">
+          <div class="banner-h"><h4>Vu l’an dernier en mars</h4><small>2 dépenses</small></div>
+          <div class="list">
+            <div class="li"><span class="em" style="background:var(--bill)">🏛️</span><span class="nm"><b>Taxe foncière</b><small>640 € le 15 mars 2026</small></span><span class="go" style="margin-left:auto">Prévoir</span><span class="no"><svg><use href="#x"/></svg></span></div>
+            <div class="li"><span class="em" style="background:var(--exp)">🚗</span><span class="nm"><b>Contrôle technique</b><small>89 € le 8 mars 2026</small></span><span class="go" style="margin-left:auto">Prévoir</span><span class="no"><svg><use href="#x"/></svg></span></div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sh"><h4>Factures</h4><b>1 079,99 €</b></div>
+          <div class="list">
+            <div class="li"><span class="em" style="background:var(--bill)">🏠</span><span class="nm"><b>Loyer</b><small>chaque mois</small></span><span class="amt">750,00 €</span></div>
+            <div class="li"><span class="em" style="background:var(--bill)">⚡</span><span class="nm"><b>Électricité</b><small>chaque mois</small></span><span class="amt">85,00 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>2. Dans le prévisionnel du mois</h2><p>En tête du mois concerné, tant qu’elles ne sont ni prévues ni refusées. Toujours visibles ici, même si la carte de l’accueil a été fermée.</p></figcaption>
+  </figure>
+
+  <!-- 3. Prévoir -->
+  <figure>
+    <div class="phone mar">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top" style="opacity:.55"><div class="bar"><span class="pill">Mois</span></div><div class="mhead"><h3>Mars</h3></div></div>
+      <div class="dim"></div>
+      <div class="drawer" style="height:600px">
+        <div class="grab"></div>
+        <div class="dh"><h4><span class="em" style="background:var(--bill)">🏛️</span>Taxe foncière · mars</h4><span class="pill" style="background:var(--card);color:var(--ink)">Annuler</span></div>
+        <div class="bigin">640,00 €</div>
+        <div class="hint">L’an dernier : 640 € le 15 mars 2026</div>
+        <div class="quick"><span>+ 3 % · 659,20 €</span></div>
+        <div class="list">
+          <div class="acc">Catégorie<span class="v auto" style="min-width:auto">Impôts ›</span></div>
+          <div class="acc">En faire une récurrence chaque année<span class="tog on"></span></div>
+        </div>
+        <div class="hint" style="text-align:left">Avec la récurrence, elle sera prévue toute seule chaque mois de mars, et la transaction créée le 15 mars à pointer.</div>
+        <button class="cta" type="button">Prévoir pour mars 2027</button>
+      </div>
+    </div>
+    <figcaption><h2>3. « Prévoir », un toucher de plus</h2><p>Le montant de l’an dernier, modifiable, avec un raccourci « + 3 % » pour les hausses habituelles. Option : en faire une récurrence annuelle (V2-03), pour ne plus jamais y penser.</p></figcaption>
+  </figure>
+
+  <!-- 4. Réglage -->
+  <figure>
+    <div class="phone feb">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill">Prévisions</span></div>
+      </div>
+      <div class="form">
+        <div class="ghdr">Suggestions</div>
+        <div class="grp">
+          <div class="r">Dépenses de l’an dernier<span class="tog on" style="margin-left:auto"></span></div>
+          <div class="r">À partir de<span class="v">100 € ›</span></div>
+        </div>
+        <div class="foot">Un mois avant, Moni propose de prévoir les grosses dépenses qui ne reviennent qu’une fois par an. Rien n’est prévu sans votre accord.</div>
+        <div class="ghdr">Refusées cette année</div>
+        <div class="grp">
+          <div class="r">Cadeaux de fête des pères · juin<span class="v">Reproposer</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>4. Le réglage</h2><p>Actif par défaut, désactivable, avec un seuil (100 € par défaut). Les dépenses refusées sont listées pour les reproposer si besoin.</p></figcaption>
+  </figure>
+</div>
+
+<div class="legend">
+  <div><b>Qu’est-ce qu’une dépense « annuelle » ?</b><p>Une dépense ou facture d’au moins 100 € (réglable), dans une catégorie qui n’a pas de montant comparable les autres mois, ou au libellé qui n’apparaît qu’une fois dans l’année.</p></div>
+  <div><b>Ce qui n’est jamais proposé</b><p>Ce qui est déjà une récurrence, déjà prévu ce mois-là, ou refusé cette année. L’historique importé du Budget Planner compte.</p></div>
+  <div><b>Partagé à deux</b><p>Une suggestion acceptée ou refusée l’est pour tout l’espace : Lola ne la revoit pas.</p></div>
+</div>
+</div>

@@ -1,0 +1,143 @@
+<title>Intérêts à ce jour</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Retour du 8 nov. : voir les intérêts gagnés au jour J, en plus de l'estimation de fin d'année. Style Saison,
+   novembre (mercredi 25), Livret A à 3 %, quinzaines, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.big{font:800 32px var(--display);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.acc{display:flex;align-items:center;gap:10px}
+.acc .ic{width:38px;height:38px;border-radius:12px;background:#DDEBF7;display:grid;place-items:center;font-size:18px;flex:none}
+.acc .t{flex:1;font:700 14px var(--text)}
+.acc .t small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.acc b{font:800 16px var(--display)}
+.gain{display:inline-flex;align-items:center;gap:5px;font:700 12px var(--text);color:var(--pos);background:var(--pos-bg);border-radius:99px;padding:3px 9px;align-self:flex-start}
+.bar{height:10px;border-radius:10px;background:var(--neutral);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:10px;background:var(--pos)}
+.bar u{position:absolute;inset:0 auto 0 0;border-radius:10px;background:repeating-linear-gradient(45deg,rgba(19,115,74,.35) 0 4px,rgba(19,115,74,.15) 4px 8px)}
+.ends{display:flex;justify-content:space-between;font:600 11.5px var(--text);color:var(--soft)}
+.ends b{color:var(--ink)}
+.kv{display:flex;justify-content:space-between;font:600 13px var(--text);padding:7px 0;border-top:1px solid var(--line)}
+.kv:first-child{border-top:0}
+.kv b{font:800 14px var(--display);font-variant-numeric:tabular-nums}
+.ticks{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.ticks span{height:16px;border-radius:3px;background:var(--neutral)}
+.ticks span.d{background:var(--pos)} .ticks span.c{background:repeating-linear-gradient(45deg,var(--pos) 0 3px,#9CCDB4 3px 6px)}
+.months{display:flex;justify-content:space-between;font:700 9.5px var(--text);color:var(--soft)}
+.p{margin:0;font:500 12.5px var(--text);color:var(--soft);line-height:1.5}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Intérêts à ce jour</h1>
+  <p>Retour du 8 novembre. En plus de l’estimation au 31 décembre, ce que le livret a déjà rapporté aujourd’hui (quinzaines écoulées), et ce qu’il rapporte en ce moment. Livret A à 3 %, mercredi 25 novembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div style="font:800 34px var(--display);letter-spacing:-1px;margin-top:8px">Épargnes</div>
+        <div style="font:600 12px var(--text);opacity:.8">7 734,50 € en tout</div></div>
+      <div class="sheet" style="top:130px">
+        <div class="k">Comptes d’épargne</div>
+        <div class="card">
+          <div class="acc"><span class="ic">🏦</span><span class="t">Livret A<small>3 % · quinzaines</small></span><b>3&nbsp;200,00&nbsp;€</b></div>
+          <span class="gain">+79,60 € d’intérêts à ce jour</span>
+          <div class="ends"><span>≈ 91,80 € au 31 décembre</span><span>+0,26 € par jour</span></div>
+        </div>
+        <div class="card">
+          <div class="acc"><span class="ic">💶</span><span class="t">LDDS<small>3 % · quinzaines</small></span><b>1&nbsp;450,00&nbsp;€</b></div>
+          <span class="gain">+36,10 € d’intérêts à ce jour</span>
+          <div class="ends"><span>≈ 41,70 € au 31 décembre</span><span>+0,12 € par jour</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">1. Onglet Épargnes : sous chaque livret, les intérêts gagnés à ce jour en vert, l’estimation de fin d’année et le rythme actuel en petit.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span style="font:700 15px var(--text)">Livret A</span><span class="rb">⋯</span></div></div>
+      <div class="sheet" style="top:100px">
+        <div class="k">Intérêts 2026 à ce jour</div>
+        <div class="big" style="color:var(--pos)">79,60&nbsp;€</div>
+        <div class="bar"><u style="width:100%;width:calc(91.8/91.8*100%)"></u><i style="width:86.7%"></i></div>
+        <div class="ends"><span>1er janvier</span><span>≈ <b>91,80 €</b> au 31 décembre</span></div>
+        <div class="card">
+          <div class="kv"><span>En ce moment</span><b>+0,26 € par jour</b></div>
+          <div class="kv"><span>Quinzaine en cours (16 – 30 nov.)</span><b>+3,90 €</b></div>
+          <div class="kv"><span>Versés par la banque</span><b>le 31 décembre</b></div>
+        </div>
+        <div class="k" style="margin-top:4px">Quinzaines de l’année</div>
+        <div class="ticks">
+          <span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span><span class="d"></span>
+          <span class="d"></span><span class="d"></span><span class="d"></span><span class="c"></span><span></span><span></span>
+        </div>
+        <div class="months"><span>janv.</span><span>avr.</span><span>juil.</span><span>oct.</span><span>déc.</span></div>
+      </div>
+    </div>
+    <div class="cap">2. Fiche du livret : le gagné à ce jour en grand, la barre vers l’estimation du 31 décembre, le rythme du moment et la quinzaine en cours (hachurée).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">✕</span><span style="font:700 15px var(--text)">Comment c’est calculé</span><span class="rb" style="opacity:0"></span></div></div>
+      <div class="sheet" style="top:100px">
+        <div class="card">
+          <div class="kv"><span>21 quinzaines écoulées</span><b>75,70 €</b></div>
+          <div class="kv"><span>Quinzaine en cours, au prorata</span><b>+3,90 €</b></div>
+          <div class="kv"><span style="font-weight:800">À ce jour</span><b>79,60 €</b></div>
+        </div>
+        <p class="p">« À ce jour » : chaque quinzaine terminée rapporte 1/24 du taux sur le plus petit solde de la quinzaine ; la quinzaine en cours est comptée sur le solde d’aujourd’hui. C’est ce que la banque doit déjà, même s’il ne sera versé que le 31 décembre.</p>
+        <p class="p">« Au 31 décembre » : la même chose jusqu’à la fin de l’année, avec vos versements et retraits prévus (récurrences).</p>
+        <div class="card">
+          <div class="kv"><span>Si vous versez 500 € avant le 1er déc.</span><b>+1,25 €</b></div>
+        </div>
+        <div class="card" style="background:#FFF0D6;gap:4px">
+          <div style="font:700 12.5px var(--text);color:#8A4B00">Une estimation, pas le chiffre de la banque</div>
+          <p class="p" style="color:#6B4A1E">Moni calcule avec les dates de vos saisies. Si un versement a été noté un autre jour que celui où il est arrivé sur le livret, le chiffre peut différer de quelques centimes à quelques euros. Le 31 décembre est une projection d’après vos récurrences : un versement en plus ou en moins la change. Le montant qui compte est celui de votre banque.</p>
+        </div>
+      </div>
+    </div>
+    <div class="cap">3. Le détail au toucher, un repère utile (ce qu’un versement maintenant rapporterait), et l’avertissement : estimation d’après les dates saisies et les récurrences, la banque fait foi.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>À ce jour = quinzaines terminées + quinzaine en cours au prorata (méthode « Mensuel » : mois terminés + mois en cours).</li>
+    <li>Le chiffre se met à jour chaque jour ; il ne crée aucune transaction (les intérêts restent versés au 31 décembre, avec la carte de janvier).</li>
+    <li>Rien n’apparaît pour un compte sans taux.</li>
+  </ul>
+</div>
+</div>

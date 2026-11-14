@@ -1,0 +1,472 @@
+/* Feedy : composants repris du design « Saison » de Moni, portés pour le web.
+   Source : design/moni/code/Components.swift, Saison.swift, TabBar.swift. Mesures et couleurs reprises telles quelles.
+   Ce qui n'existe pas chez Moni et a dû être ajouté pour le web est marqué « Ajout web ». */
+
+*, *::before, *::after{ box-sizing: border-box; }
+body{
+  margin: 0; background: var(--fd-bg); color: var(--fd-ink);
+  font-family: var(--fd-font); font-weight: var(--fd-weight-text); font-size: var(--fd-body); line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+/* Ajout web : focus au clavier toujours visible */
+:focus-visible{ outline: 2px solid var(--fd-ink); outline-offset: 2px; }
+.fd-num{ font-variant-numeric: tabular-nums; }
+/* Texte réservé aux lecteurs d'écran (un libellé qu'on ne montre pas) */
+.fd-sr{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fd-icon{ width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ============ Écran : la teinte en haut, la feuille blanche arrondie dessus ============ */
+.fd-screen{ min-height: 100%; background: var(--fd-tint); color: var(--fd-ink); }
+.fd-screen-top{ color: var(--fd-tint-ink); padding: var(--fd-screen-padding) var(--fd-screen-padding) calc(var(--fd-screen-padding) + 6px); }
+.fd-sheet{ background: var(--fd-bg); border-radius: var(--fd-r-sheet) var(--fd-r-sheet) 0 0; padding: var(--fd-screen-padding); }
+/* Feuille des listes et formulaires : teintée, avec des lignes blanches dessus */
+.fd-sheet--form{ background: var(--fd-form-sheet); }
+
+/* ============ Titres ============ */
+.fd-hero{ font: 800 var(--fd-hero)/1.05 var(--fd-font-title); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.fd-screen-title{ font: 800 var(--fd-screen-title)/1.1 var(--fd-font-title); margin: 0; }
+.fd-amount{ font: 800 var(--fd-amount)/1.1 var(--fd-font-title); font-variant-numeric: tabular-nums; }
+.fd-card-title{ font: 800 var(--fd-card-title)/1.2 var(--fd-font-title); margin: 0; }
+.fd-label{ font-size: var(--fd-label); font-weight: 600; }
+.fd-caption{ font-size: var(--fd-caption); color: var(--fd-ink-soft); }
+/* En-tête de section : titre Gabarito 21 et lien à droite */
+.fd-section-header{ display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.fd-section-header h2, .fd-section-title{ font: 800 var(--fd-section-title)/1.2 var(--fd-font-title); margin: 0; }
+.fd-section-header a{ font-size: var(--fd-label); font-weight: 600; color: var(--fd-ink-soft); text-decoration: none; }
+.fd-section-header a:hover{ color: var(--fd-ink); text-decoration: underline; }
+
+/* ============ Bloc : fond discret, coins 18, aucune ombre ============ */
+.fd-card{ background: var(--fd-card); border-radius: var(--fd-r-card); padding: var(--fd-card-padding); }
+
+/* ============ Boutons ============ */
+/* Principal : plein, encre (ambre en sombre), 54 px, coins 18 */
+.fd-btn{
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+  min-height: var(--fd-btn-h); padding: var(--fd-btn-pad-y) var(--fd-btn-pad-x); border: 0; border-radius: var(--fd-r-button);
+  background: var(--fd-action); color: var(--fd-on-action);
+  font: 700 var(--fd-btn-text)/1.2 var(--fd-font); text-align: center; text-decoration: none; cursor: pointer;
+  transition: transform var(--fd-fast) var(--fd-ease), opacity var(--fd-fast) var(--fd-ease);
+}
+.fd-btn:active, .fd-btn.is-press{ transform: scale(.98); opacity: .88; }
+/* Secondaire : contour encre de 1,5 px */
+.fd-btn--secondary{ background: transparent; color: var(--fd-ink); box-shadow: inset 0 0 0 1.500px var(--fd-ink); }
+.fd-btn--secondary:active, .fd-btn--secondary.is-press{ transform: none; opacity: .6; }
+/* Petit bouton dans un bloc : contour fin, 40 px, coins 12 */
+.fd-btn--small{ display: inline-flex; width: auto; min-height: var(--fd-btn-small-h); padding: 0 var(--fd-btn-small-pad); border-radius: var(--fd-btn-small-r); background: transparent; color: var(--fd-ink); box-shadow: inset 0 0 0 1.200px var(--fd-ink); font-size: var(--fd-btn-small-text); }
+.fd-btn--small:active, .fd-btn--small.is-press{ transform: none; opacity: .6; }
+.fd-btn--inline{ display: inline-flex; width: auto; }
+/* Ajout web : survol et désactivé (un bouton iPhone n'a pas de survol) */
+@media (hover: hover){ .fd-btn:hover, .fd-btn.is-hover{ opacity: .88; } .fd-btn--secondary:hover, .fd-btn--small:hover, .fd-btn--secondary.is-hover, .fd-btn--small.is-hover{ opacity: 1; background: var(--fd-card); } }
+.fd-btn:disabled{ opacity: .35; cursor: not-allowed; transform: none; }
+
+/* Bouton rond du haut, posé sur la teinte : 40 px dans une cible de 44 */
+.fd-round{
+  display: inline-grid; place-items: center; width: var(--fd-round); height: var(--fd-round); padding: 0; border: 0; background: none; color: var(--fd-tint-ink); cursor: pointer; border-radius: 50%;
+}
+.fd-round::before{ content: ""; grid-area: 1 / 1; width: calc(var(--fd-round) - 4px); height: calc(var(--fd-round) - 4px); border-radius: 50%; background: var(--fd-on-tint); }
+.fd-round .fd-icon{ grid-area: 1 / 1; width: calc(var(--fd-round) * .43); height: calc(var(--fd-round) * .43); z-index: 1; }
+
+/* ============ Pilules et pastilles ============ */
+/* Pilule de sélection (période, type, catégorie) : 36 px, encre si choisie, bloc sinon */
+.fd-pill{
+  display: inline-flex; align-items: center; gap: 4px; min-height: var(--fd-pill-h); padding: 0 var(--fd-pill-pad); border: 0; border-radius: 999px;
+  background: var(--fd-card); color: var(--fd-ink-soft); font: 600 var(--fd-pill-text)/1 var(--fd-font); white-space: nowrap; cursor: pointer;
+  transition: background-color var(--fd-fast) var(--fd-ease), color var(--fd-fast) var(--fd-ease);
+}
+.fd-pill[aria-pressed="true"], .fd-pill[aria-selected="true"]{ background: var(--fd-action); color: var(--fd-on-action); font-weight: 700; }
+/* La même, posée sur la teinte (filtres, date, compte) */
+.fd-pill--tint{ background: var(--fd-on-tint); color: var(--fd-tint-ink); }
+.fd-pill--tint[aria-pressed="true"], .fd-pill--tint[aria-selected="true"]{ background: var(--fd-tint-ink); color: var(--fd-tint); }
+.fd-pill .fd-icon{ width: 14px; height: 14px; }
+.fd-pills{ display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Étiquette : 12 px gras, coins 8 */
+.fd-tag{ display: inline-flex; align-items: center; gap: 4px; padding: var(--fd-tag-pad); border-radius: var(--fd-tag-r); background: var(--fd-neutral); color: var(--fd-ink); font: 700 var(--fd-tag-text)/1.2 var(--fd-font); white-space: nowrap; }
+.fd-tag--tint{ background: var(--fd-tint); color: var(--fd-tint-ink); }
+.fd-tag--warning{ background: var(--fd-warning-bg); color: var(--fd-warning); }
+.fd-tag--positive{ background: var(--fd-positive-bg); color: var(--fd-positive); }
+.fd-tag--alert{ background: var(--fd-alert-bg); color: var(--fd-alert); }
+.fd-tag--inverted{ background: var(--fd-action); color: var(--fd-on-action); }
+.fd-tag .fd-icon{ width: 12px; height: 12px; stroke-width: 2.4; }
+
+/* Pastille d'une ligne : une icône Lucide sur le pastel de sa catégorie, 42 px, coins au tiers.
+   L'icône prend l'encre du pastel : la même teinte que le fond, en foncé (jamais noire).
+   Chez Moni c'étaient des emojis ; Feedy utilise des icônes (décision du 14 nov. 2026). */
+.fd-badge{ display: inline-grid; place-items: center; flex: none; width: var(--fd-badge); height: var(--fd-badge); border-radius: 33%; background: var(--fd-card); font-size: calc(var(--fd-badge) * .5); line-height: 1; }
+.fd-badge--sm{ width: var(--fd-badge-sm); height: var(--fd-badge-sm); font-size: calc(var(--fd-badge-sm) * .5); }
+.fd-badge .fd-icon{ width: 52%; height: 52%; }
+.fd-badge[data-pastel="1"]{ background: var(--fd-pastel-1); color: var(--fd-pastel-1-ink); } .fd-badge[data-pastel="2"]{ background: var(--fd-pastel-2); color: var(--fd-pastel-2-ink); }
+.fd-badge[data-pastel="3"]{ background: var(--fd-pastel-3); color: var(--fd-pastel-3-ink); } .fd-badge[data-pastel="4"]{ background: var(--fd-pastel-4); color: var(--fd-pastel-4-ink); }
+.fd-badge[data-pastel="5"]{ background: var(--fd-pastel-5); color: var(--fd-pastel-5-ink); } .fd-badge[data-pastel="6"]{ background: var(--fd-pastel-6); color: var(--fd-pastel-6-ink); }
+.fd-badge[data-pastel="7"]{ background: var(--fd-pastel-7); color: var(--fd-pastel-7-ink); } .fd-badge[data-pastel="8"]{ background: var(--fd-pastel-8); color: var(--fd-pastel-8-ink); }
+
+/* Point orange « à traiter » */
+.fd-dot{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--fd-warning); flex: none; }
+
+/* Rond à cocher : vide = à faire, plein = fait. 26 px dans une cible de 44. C'est une vraie case à cocher. */
+.fd-tick{
+  appearance: none; margin: var(--fd-tick-margin); flex: none; width: var(--fd-tick); height: var(--fd-tick); border-radius: 50%; border: 2px solid var(--fd-ink); background: transparent center / 54% 54% no-repeat; cursor: pointer;
+  --_c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.200 8.400l3.100 3.100 6.500-6.800' fill='none' stroke='%23fff' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .fd-tick{ --_c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.200 8.400l3.100 3.100 6.500-6.800' fill='none' stroke='%2317191E' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.fd-tick:checked{ background-color: var(--fd-ink); background-image: var(--_c); }
+
+/* ============ Listes ============ */
+/* En-tête de groupe (un jour, un service) : 13 px gras, total à droite */
+.fd-day{ display: flex; justify-content: space-between; gap: 12px; padding: var(--fd-day-pad) 0 2px; font-size: var(--fd-caption); font-weight: 700; color: var(--fd-ink-soft); font-variant-numeric: tabular-nums; }
+/* Ligne : pastille, titre et détail, montant à droite */
+.fd-row{ display: flex; align-items: center; gap: 12px; min-height: var(--fd-row-h); padding: var(--fd-row-pad) 0; color: inherit; text-decoration: none; }
+.fd-row + .fd-row{ border-top: 1px solid var(--fd-separator); }
+.fd-row-main{ flex: 1; min-width: 0; }
+.fd-row-title{ display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-row-sub{ font-size: var(--fd-caption); color: var(--fd-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-row-end{ font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.fd-row-end.is-positive{ color: var(--fd-positive); }
+/* Ligne choisie (liste à gauche, détail à droite) */
+.fd-row.is-selected{ background: var(--fd-card); border-radius: var(--fd-r-row); margin-inline: -8px; padding-inline: 8px; border-top-color: transparent; }
+.fd-row.is-selected + .fd-row{ border-top-color: transparent; }
+/* Groupe de lignes sur une feuille teintée : fond blanc, coins 14 */
+.fd-group{ background: var(--fd-bg); border-radius: var(--fd-r-row); padding: 0 14px; }
+[data-theme="dark"] .fd-group{ background: var(--fd-surface); }
+
+/* ============ Jauges ============ */
+/* Barre de rythme : rempli = fait ; trait = où l'on devrait être ; orange si trop vite ; rouge hachuré au-delà */
+.fd-pace{ position: relative; height: 10px; border-radius: 999px; background: var(--fd-neutral); --p: 0; --day: 0; --scale: 1; }
+.fd-pace::before{ content: ""; position: absolute; inset: 0 auto 0 0; width: max(10px, calc(min(1, var(--p)) * var(--scale) * 100%)); border-radius: 999px; background: var(--fd-ink); }
+.fd-pace::after{ content: ""; position: absolute; top: -3px; left: calc(min(1, var(--day)) * var(--scale) * 100% - 1px); width: 2px; height: 16px; border-radius: 1px; background: var(--fd-ink); }
+.fd-pace--fast::before{ background: var(--fd-warning); }
+.fd-pace--over::before{ background: var(--fd-alert); }
+.fd-pace--over{ background: var(--fd-neutral) repeating-linear-gradient(-45deg, var(--fd-alert) 0 4px, transparent 4px 7px) right / calc((1 - var(--scale)) * 100%) 100% no-repeat; }
+.fd-pace-foot{ display: flex; justify-content: space-between; gap: 12px; font-size: var(--fd-tag-text); font-weight: 600; color: var(--fd-ink-soft); font-variant-numeric: tabular-nums; }
+.fd-pace-foot .is-fast{ color: var(--fd-warning); } .fd-pace-foot .is-over{ color: var(--fd-alert); }
+
+/* Arc : 240° ouverts en bas. --p de 0 à 1. Orange si --p dépasse le repère, rouge au-delà de 1 (classes). */
+.fd-arc{ display: grid; place-items: center; width: var(--fd-arc); height: var(--fd-arc); flex: none; --p: 0; }
+.fd-arc > *{ grid-area: 1 / 1; }
+.fd-arc > svg{ width: 100%; height: 100%; transform: rotate(150deg); }
+.fd-arc > svg circle{ fill: none; stroke-width: 5.500; stroke-linecap: round; stroke: var(--fd-neutral); stroke-dasharray: 240 360; }
+.fd-arc > svg circle + circle{ stroke: var(--fd-ink); stroke-dasharray: calc(min(1, var(--p)) * 240) 360; }
+.fd-arc--fast > svg circle + circle{ stroke: var(--fd-warning); }
+.fd-arc--over > svg circle{ stroke: color-mix(in srgb, var(--fd-alert) 20%, transparent); }
+.fd-arc--over > svg circle + circle{ stroke: var(--fd-alert); }
+/* Icône au centre d'un arc (à la place d'un emoji) */
+.fd-arc .fd-icon{ display: block; width: calc(var(--fd-arc) * .44); height: calc(var(--fd-arc) * .44); }
+.fd-arc--lg{ width: 132px; height: 132px; }
+.fd-arc--lg > svg circle{ stroke-width: 3; }
+
+/* Petite carte avec arc (chez Moni : une enveloppe) : 124 px, icône dans l'arc, nom, valeur, mention */
+.fd-envelope{ flex: none; width: var(--fd-envelope-w); padding: var(--fd-envelope-pad); border-radius: var(--fd-r-card); background: var(--fd-card); }
+.fd-envelope .fd-arc{ font-size: calc(var(--fd-arc) * .4); }
+.fd-envelope-name{ margin-top: 8px; font-size: var(--fd-label); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fd-envelope-value{ font: 800 var(--fd-envelope-value)/1.2 var(--fd-font-title); font-variant-numeric: tabular-nums; }
+.fd-envelope-note{ font-size: 12px; color: var(--fd-ink-soft); }
+.fd-envelope--over{ background: var(--fd-alert-bg); }
+.fd-envelope--over .fd-envelope-value, .fd-envelope--over .fd-envelope-note{ color: var(--fd-alert); }
+
+/* ============ Barre flottante : capsule de verre et bouton « + » séparé (la seule ombre du système) ============ */
+.fd-tabbar{ display: flex; align-items: center; gap: 10px; padding: 0 16px; }
+.fd-tabbar-items{ flex: 1; display: flex; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--fd-surface) 72%, transparent); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fd-ink) 6%, transparent), 0 6px 24px rgba(0,0,0,.10); }
+.fd-tab{ flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border: 0; border-radius: 999px; background: none; color: var(--fd-ink-soft); font: 600 10px/1.2 var(--fd-font); cursor: pointer; }
+.fd-tab .fd-icon{ width: 22px; height: 22px; stroke-width: 1.800; }
+.fd-tab[aria-selected="true"]{ color: var(--fd-ink); background: color-mix(in srgb, var(--fd-neutral) 75%, transparent); }
+.fd-tab[aria-selected="true"] .fd-icon{ stroke-width: 2.300; }
+.fd-fab{ display: grid; place-items: center; flex: none; width: var(--fd-fab); height: var(--fd-fab); border: 0; border-radius: 50%; background: var(--fd-action); color: var(--fd-on-action); cursor: pointer; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.fd-fab .fd-icon{ width: 45%; height: 45%; stroke-width: 2.400; }
+
+/* ============ État vide : une pastille, une ligne, un bouton ============ */
+.fd-empty{ display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 20px; text-align: center; }
+.fd-empty .fd-badge{ width: 56px; height: 56px; font-size: 28px; margin-bottom: 6px; }
+.fd-empty p{ margin: 0; color: var(--fd-ink-soft); }
+.fd-empty .fd-btn{ margin-top: 10px; }
+
+/* ============ Champs. Ajout web : Moni s'appuie sur les formulaires de l'iPhone, il n'a pas de champ à lui.
+   Dessinés dans son esprit : fond de bloc, coins 14, pas de bordure, texte de 16. ============ */
+.fd-field{ display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fd-field > label, .fd-field-label{ font-size: var(--fd-label); font-weight: 600; }
+.fd-field small{ font-size: var(--fd-caption); color: var(--fd-ink-soft); font-weight: 500; }
+.fd-input{
+  width: 100%; min-height: var(--fd-input-h); padding: 0 var(--fd-input-pad); border: 0; border-radius: var(--fd-r-row);
+  background: var(--fd-card); color: var(--fd-ink); font: 500 var(--fd-body)/1.3 var(--fd-font);
+}
+.fd-sheet--form .fd-input{ background: var(--fd-bg); }
+[data-theme="dark"] .fd-sheet--form .fd-input{ background: var(--fd-surface); }
+.fd-input::placeholder{ color: var(--fd-ink-soft); opacity: .8; }
+.fd-input:focus-visible{ outline: 2px solid var(--fd-ink); outline-offset: 0; }
+.fd-input[aria-invalid="true"]{ box-shadow: inset 0 0 0 2px var(--fd-alert); }
+.fd-input:disabled{ opacity: .5; cursor: not-allowed; }
+textarea.fd-input{ min-height: calc(var(--fd-input-h) * 2); padding: calc(var(--fd-input-pad) - 2px) var(--fd-input-pad); resize: vertical; }
+select.fd-input{ appearance: none; padding-right: 40px; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, var(--fd-ink) 50%), linear-gradient(135deg, var(--fd-ink) 50%, transparent 50%); background-position: calc(100% - 21px) calc(50% + 1px), calc(100% - 15px) calc(50% + 1px); background-size: 6px 6px; background-repeat: no-repeat; }
+.fd-error{ display: flex; align-items: center; gap: 5px; font-size: var(--fd-caption); font-weight: 600; color: var(--fd-alert); }
+/* Interrupteur : une vraie case à cocher avec role="switch" */
+.fd-switch{
+  --_t: calc(var(--fd-switch-h) - 4px);
+  appearance: none; flex: none; margin: 0; width: calc(var(--fd-switch-h) * 1.645); height: var(--fd-switch-h); border-radius: 999px; cursor: pointer;
+  background: var(--fd-neutral) radial-gradient(circle, #FFFFFF 0 calc(var(--_t) / 2 - .5px), transparent calc(var(--_t) / 2)) left 2px center / var(--_t) var(--_t) no-repeat;
+  transition: background-color var(--fd-fast) var(--fd-ease), background-position var(--fd-fast) var(--fd-ease);
+}
+.fd-switch:checked{ background-color: var(--fd-action); background-position: right 2px center; }
+[data-theme="dark"] .fd-switch:checked{ background-image: radial-gradient(circle, #141414 0 calc(var(--_t) / 2 - .5px), transparent calc(var(--_t) / 2)); }
+/* Ligne de réglage : libellé à gauche, contrôle à droite */
+.fd-setting{ display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--fd-btn-h); }
+.fd-setting + .fd-setting{ border-top: 1px solid var(--fd-separator); }
+
+/* ============ Tableau. Ajout web : Moni n'en a pas, un écran dense en a besoin pour comparer des lignes.
+   Dans son esprit : pas de bordures verticales, séparateurs fins, en-têtes discrets, chiffres alignés à droite. ============ */
+.fd-table{ width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.fd-table th{ height: calc(var(--fd-cell-h) - 4px); padding: 0 calc(var(--fd-input-pad) - 2px); text-align: left; font-size: var(--fd-caption); font-weight: 700; color: var(--fd-ink-soft); white-space: nowrap; border-bottom: 1px solid var(--fd-separator); }
+.fd-table td{ height: var(--fd-cell-h); padding: 0 calc(var(--fd-input-pad) - 2px); border-bottom: 1px solid var(--fd-separator); white-space: nowrap; }
+.fd-table tr:last-child td{ border-bottom: 0; }
+.fd-table .is-num{ text-align: right; }
+.fd-table .is-wrap{ white-space: normal; padding-block: 4px; }
+.fd-table .is-strong{ font-weight: 700; }
+.fd-table .is-soft{ color: var(--fd-ink-soft); }
+.fd-table tbody tr:hover td{ background: var(--fd-card); }
+.fd-table tr[aria-selected="true"] td{ background: var(--fd-tint); color: var(--fd-tint-ink); }
+.fd-table tr[aria-selected="true"] td:first-child{ border-radius: var(--fd-r-row) 0 0 var(--fd-r-row); }
+.fd-table tr[aria-selected="true"] td:last-child{ border-radius: 0 var(--fd-r-row) var(--fd-r-row) 0; }
+/* Statut dans une cellule : un mot, une icône, la couleur du statut */
+.fd-status{ display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.fd-status--alert{ color: var(--fd-alert); } .fd-status--positive{ color: var(--fd-positive); } .fd-status--warning{ color: var(--fd-warning); }
+/* Chiffre clé posé sur la teinte : petit libellé, valeur en Gabarito */
+.fd-kpi{ display: flex; flex-direction: column; line-height: 1.15; }
+.fd-kpi span{ font-size: var(--fd-caption); }
+.fd-kpi b{ font: 800 var(--fd-amount)/1.15 var(--fd-font-title); font-variant-numeric: tabular-nums; }
+
+/* ============ Structure PC : menu à gauche (variante « affinée », retenue le 14 nov. 2026). Ajout web.
+   Une colonne teintée porte le logo et la navigation ; tout le contenu tient sur une feuille blanche à coins arrondis.
+   L'élément en cours est marqué par un fond clair et le gras, pas par une pilule foncée. ============ */
+.fd-app{ display: flex; min-height: 100%; background: var(--fd-tint); color: var(--fd-ink); }
+.fd-side{ flex: none; width: var(--fd-side-w); padding: 16px 8px; display: flex; flex-direction: column; gap: 1px; color: var(--fd-tint-ink); }
+.fd-side-logo{ height: 20px; margin: 0 10px 14px; align-self: flex-start; display: block; }
+.fd-nav-item{ display: flex; align-items: center; gap: 9px; min-height: var(--fd-nav-h); padding: 0 10px; border-radius: var(--fd-nav-r); color: inherit; text-decoration: none; font-weight: 500; }
+.fd-nav-item .fd-icon{ width: var(--fd-nav-icon); height: var(--fd-nav-icon); }
+.fd-nav-item:hover{ background: var(--fd-on-tint); }
+.fd-nav-item[aria-current="page"]{ background: var(--fd-on-tint); font-weight: 700; }
+.fd-nav-item .fd-count{ margin-left: auto; }
+.fd-side-foot{ margin-top: auto; padding: 0 10px; font-size: var(--fd-caption); line-height: 1.35; }
+.fd-side-foot b{ display: block; font-weight: 700; }
+.fd-app-sheet{ flex: 1; min-width: 0; margin: var(--fd-app-gap) var(--fd-app-gap) var(--fd-app-gap) 0; padding: var(--fd-app-pad); background: var(--fd-bg); border-radius: var(--fd-r-sheet); }
+/* En-tête d'écran : date et titre à gauche, chiffres clés à droite */
+.fd-app-head{ display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.fd-app-head .fd-kpis{ display: flex; gap: 28px; flex-wrap: wrap; }
+/* Petit nombre dans le menu (réservations à venir, alertes) */
+.fd-count{ display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--fd-tint-ink); color: var(--fd-tint); font: 700 11px/1 var(--fd-font); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px){
+  .fd-app{ flex-direction: column; }
+  .fd-side{ width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .fd-side-logo{ margin: 0 10px 0 4px; }
+  .fd-side-foot{ display: none; }
+  .fd-app-sheet{ margin: 0; border-radius: var(--fd-r-sheet) var(--fd-r-sheet) 0 0; }
+}
+
+/* ====================================================================================================================
+   Briques ajoutées pour le web (14 nov. 2026). Moni s'appuie sur l'iPhone pour ses menus, ses feuilles et ses alertes :
+   elles sont dessinées ici dans son esprit. Formes pleines sans bordure, ombre réservée à ce qui flotte.
+   ==================================================================================================================== */
+
+/* ---- Onglets : changer de vue dans une page. role="tablist" > button role="tab" aria-selected.
+   L'onglet en cours est marqué par un trait ET par le gras. ---- */
+.fd-tabs{ display: flex; gap: calc(var(--fd-pill-pad) * 1.800); border-bottom: 1px solid var(--fd-separator); overflow-x: auto; scrollbar-width: none; }
+.fd-tabs::-webkit-scrollbar{ display: none; }
+.fd-tabs-item{ position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; height: calc(var(--fd-pill-h) + 10px); padding: 0; border: 0; background: none; color: var(--fd-ink-soft); font: 600 var(--fd-pill-text)/1 var(--fd-font); white-space: nowrap; cursor: pointer; }
+.fd-tabs-item:hover{ color: var(--fd-ink); }
+.fd-tabs-item[aria-selected="true"]{ color: var(--fd-ink); font-weight: 700; }
+.fd-tabs-item[aria-selected="true"]::after{ content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--fd-ink); }
+.fd-tabs-item:disabled{ opacity: .4; cursor: not-allowed; }
+
+/* ---- Menu déroulant : une liste d'actions qui flotte sous son bouton. role="menu" > button role="menuitem". ---- */
+.fd-menu-anchor{ position: relative; display: inline-block; }
+.fd-menu{ min-width: 200px; padding: 5px; border-radius: var(--fd-r-card); background: var(--fd-surface); box-shadow: var(--fd-shadow-float); }
+.fd-menu-anchor > .fd-menu{ position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; }
+.fd-menu-anchor > .fd-menu[hidden]{ display: none; }
+.fd-menu-item{ display: flex; align-items: center; gap: 9px; width: 100%; min-height: var(--fd-nav-h); padding: 0 10px; border: 0; border-radius: var(--fd-nav-r); background: none; color: var(--fd-ink); font: 500 var(--fd-body)/1.2 var(--fd-font); text-align: left; text-decoration: none; cursor: pointer; }
+.fd-menu-item .fd-icon{ width: var(--fd-nav-icon); height: var(--fd-nav-icon); color: var(--fd-ink-soft); }
+.fd-menu-item:hover, .fd-menu-item:focus-visible{ background: var(--fd-card); }
+.fd-menu-item.is-danger, .fd-menu-item.is-danger .fd-icon{ color: var(--fd-alert); }
+.fd-menu-item kbd{ margin-left: auto; font: 500 var(--fd-caption) var(--fd-font); color: var(--fd-ink-soft); }
+.fd-menu-sep{ height: 1px; margin: 5px 6px; background: var(--fd-separator); }
+
+/* ---- Fenêtre : une question ou une courte tâche qui bloque l'écran. C'est l'élément natif <dialog> (showModal),
+   donc le clavier, Échap et le piège du focus marchent tout seuls. Sur téléphone, variante --sheet : elle monte du bas. ---- */
+.fd-dialog{ width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: var(--fd-r-sheet); background: var(--fd-bg); color: var(--fd-ink); box-shadow: var(--fd-shadow-float); }
+.fd-dialog::backdrop{ background: var(--fd-backdrop); }
+.fd-dialog-body{ display: flex; flex-direction: column; gap: 10px; padding: calc(var(--fd-screen-padding) + 4px); }
+.fd-dialog-title{ font: 800 calc(var(--fd-section-title) + 3px)/1.2 var(--fd-font-title); margin: 0; }
+.fd-dialog-body p{ margin: 0; color: var(--fd-ink-soft); }
+.fd-dialog-actions{ display: flex; gap: 8px; margin-top: 8px; }
+.fd-dialog--sheet{ width: 100%; max-width: 480px; margin: auto auto 0; border-radius: var(--fd-r-sheet) var(--fd-r-sheet) 0 0; }
+.fd-dialog--sheet .fd-dialog-actions{ flex-direction: column; }
+
+/* ---- Message : confirme ce qui vient de se passer, puis s'efface. role="status". Une action possible (« Annuler »). ---- */
+.fd-toast{ display: inline-flex; align-items: center; gap: 10px; min-height: calc(var(--fd-btn-h) + 4px); max-width: min(480px, calc(100vw - 32px)); padding: 6px 8px 6px 14px; border-radius: var(--fd-r-button); background: var(--fd-ink); color: var(--fd-bg); font-weight: 600; box-shadow: var(--fd-shadow-float); }
+.fd-toast .fd-icon{ width: 1.200em; height: 1.200em; }
+.fd-toast button{ min-height: var(--fd-btn-small-h); padding: 0 var(--fd-btn-small-pad); border: 0; border-radius: var(--fd-btn-small-r); background: color-mix(in srgb, var(--fd-bg) 16%, transparent); color: inherit; font: 700 var(--fd-btn-small-text) var(--fd-font); cursor: pointer; }
+/* En sombre, le message reste une surface sombre : il ne doit pas devenir l'élément le plus lumineux de l'écran */
+[data-theme="dark"] .fd-toast{ background: var(--fd-neutral); color: var(--fd-ink); }
+[data-theme="dark"] .fd-toast button{ background: color-mix(in srgb, var(--fd-ink) 14%, transparent); }
+.fd-toasts{ position: fixed; left: 50%; bottom: 24px; z-index: 50; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.fd-toasts > *{ pointer-events: auto; }
+
+/* ---- Infobulle : le nom d'un bouton sans texte, au survol et au focus. Mettre data-tip ET aria-label :
+   l'infobulle n'est qu'une aide visuelle, le nom accessible reste l'aria-label. ---- */
+[data-tip]{ position: relative; }
+[data-tip]:hover::after, [data-tip]:focus-visible::after{ content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); z-index: 30; transform: translateX(-50%); padding: 4px 8px; border-radius: 6px; background: var(--fd-ink); color: var(--fd-bg); font: 600 12px/1.3 var(--fd-font); white-space: nowrap; pointer-events: none; }
+
+/* ---- Pagination : où l'on est, et deux flèches. ---- */
+.fd-pager{ display: flex; align-items: center; gap: 6px; font-size: var(--fd-caption); color: var(--fd-ink-soft); font-variant-numeric: tabular-nums; }
+.fd-pager-info{ margin-right: auto; }
+.fd-pager-btn{ display: inline-grid; place-items: center; min-width: var(--fd-pill-h); height: var(--fd-pill-h); padding: 0 6px; border: 0; border-radius: 999px; background: var(--fd-card); color: var(--fd-ink); font: 600 var(--fd-pill-text) var(--fd-font); cursor: pointer; }
+.fd-pager-btn .fd-icon{ width: 14px; height: 14px; }
+.fd-pager-btn[aria-current="page"]{ background: var(--fd-action); color: var(--fd-on-action); font-weight: 700; }
+.fd-pager-btn:disabled{ opacity: .4; cursor: not-allowed; }
+
+/* ---- Chargement : un squelette à la forme du contenu attendu, ou une roue dans un bouton. ---- */
+.fd-skeleton{ display: block; min-height: 1em; border-radius: var(--fd-r-row); background: var(--fd-neutral); animation: fd-pulse 1.400s ease-in-out infinite; }
+.fd-skeleton--text{ height: .8em; min-height: 0; border-radius: 999px; }
+.fd-skeleton--badge{ width: var(--fd-badge); height: var(--fd-badge); border-radius: 33%; flex: none; }
+@keyframes fd-pulse{ 50%{ opacity: .45; } }
+.fd-spinner{ display: inline-block; width: 1.100em; height: 1.100em; flex: none; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: fd-spin .7s linear infinite; }
+@keyframes fd-spin{ to{ transform: rotate(360deg); } }
+.fd-btn[aria-busy="true"]{ pointer-events: none; }
+@media (prefers-reduced-motion: reduce){ .fd-skeleton{ animation: none; } .fd-spinner{ animation-duration: 2.400s; } }
+
+/* ---- Bandeau : une information qui reste affichée dans la page. Une icône, une phrase, une action possible. ---- */
+.fd-banner{ display: flex; align-items: flex-start; gap: 10px; padding: var(--fd-card-padding); border-radius: var(--fd-r-card); background: var(--fd-card); }
+.fd-banner > .fd-icon{ margin-top: .100em; color: var(--fd-ink-soft); }
+.fd-banner-main{ flex: 1; min-width: 0; }
+.fd-banner-main b{ display: block; font-weight: 700; }
+.fd-banner-main span{ color: var(--fd-ink-soft); }
+.fd-banner--warning{ background: var(--fd-warning-bg); } .fd-banner--warning > .fd-icon{ color: var(--fd-warning); }
+.fd-banner--alert{ background: var(--fd-alert-bg); } .fd-banner--alert > .fd-icon{ color: var(--fd-alert); }
+.fd-banner--positive{ background: var(--fd-positive-bg); } .fd-banner--positive > .fd-icon{ color: var(--fd-positive); }
+
+/* ---- Compteur de quantité : moins, la valeur, plus. Les deux boutons ont un nom accessible. ---- */
+.fd-stepper{ display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; background: var(--fd-card); }
+.fd-stepper button{ display: grid; place-items: center; width: calc(var(--fd-pill-h) - 2px); height: calc(var(--fd-pill-h) - 2px); padding: 0; border: 0; border-radius: 50%; background: var(--fd-bg); color: var(--fd-ink); cursor: pointer; }
+.fd-stepper button .fd-icon{ width: 14px; height: 14px; stroke-width: 2.400; }
+.fd-stepper button:disabled{ opacity: .35; cursor: not-allowed; }
+.fd-stepper output{ min-width: calc(var(--fd-pill-h) - 2px); padding: 0 2px; text-align: center; font: 700 var(--fd-pill-text) var(--fd-font); font-variant-numeric: tabular-nums; }
+[data-theme="dark"] .fd-stepper button{ background: var(--fd-neutral); }
+
+/* ---- Avatar : les initiales d'une personne sur un pastel. ---- */
+.fd-avatar{ display: inline-grid; place-items: center; flex: none; width: var(--fd-badge); height: var(--fd-badge); border-radius: 50%; background: var(--fd-pastel-5); color: var(--fd-pastel-5-ink); font: 700 calc(var(--fd-badge) * .380)/1 var(--fd-font); }
+.fd-avatar[data-pastel="1"]{ background: var(--fd-pastel-1); color: var(--fd-pastel-1-ink); } .fd-avatar[data-pastel="2"]{ background: var(--fd-pastel-2); color: var(--fd-pastel-2-ink); }
+.fd-avatar[data-pastel="3"]{ background: var(--fd-pastel-3); color: var(--fd-pastel-3-ink); } .fd-avatar[data-pastel="4"]{ background: var(--fd-pastel-4); color: var(--fd-pastel-4-ink); }
+.fd-avatar[data-pastel="6"]{ background: var(--fd-pastel-6); color: var(--fd-pastel-6-ink); } .fd-avatar[data-pastel="7"]{ background: var(--fd-pastel-7); color: var(--fd-pastel-7-ink); }
+.fd-avatar[data-pastel="8"]{ background: var(--fd-pastel-8); color: var(--fd-pastel-8-ink); }
+.fd-avatars{ display: inline-flex; } .fd-avatars .fd-avatar + .fd-avatar{ margin-left: -6px; box-shadow: 0 0 0 2px var(--fd-bg); }
+
+/* ---- Plat sur une carte (côté client). Ajout web. Le nom, une description de deux lignes au plus, ses mentions,
+   le prix, et un bouton pour l'ajouter quand la commande à table est activée. ---- */
+.fd-dish{ display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
+.fd-dish + .fd-dish{ border-top: 1px solid var(--fd-separator); }
+.fd-dish-main{ flex: 1; min-width: 0; }
+.fd-dish-name{ font-weight: 600; }
+.fd-dish-desc{ margin-top: 2px; font-size: var(--fd-caption); color: var(--fd-ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fd-dish-tags{ display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.fd-dish-side{ flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.fd-dish-price{ display: block; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Photo du plat : carrée, à droite, avec le bouton d'ajout posé sur son coin. Un plat sans photo garde la même ligne,
+   sans trou : seul le bouton reste à droite. La photo a toujours un texte de remplacement (le nom du plat). */
+.fd-dish-media{ position: relative; flex: none; align-self: center; }
+.fd-dish-photo{ display: block; width: var(--fd-dish-photo); height: var(--fd-dish-photo); border-radius: var(--fd-r-row); object-fit: cover; background: var(--fd-neutral); }
+.fd-dish-media .fd-add{ position: absolute; right: -6px; bottom: -6px; box-shadow: 0 0 0 3px var(--fd-bg); background: var(--fd-bg); }
+.fd-dish-media .fd-add.is-on{ background: var(--fd-action); }
+.fd-dish-media .fd-tag{ position: absolute; left: 6px; bottom: 6px; background: var(--fd-bg); }
+.fd-dish.is-out .fd-dish-photo{ filter: grayscale(1); opacity: .55; }
+.fd-dish-price{ margin-top: 6px; }
+/* Épuisé : le plat reste visible, grisé, avec le mot. Jamais retiré en silence au milieu d'une lecture. */
+.fd-dish.is-out .fd-dish-name, .fd-dish.is-out .fd-dish-desc, .fd-dish.is-out .fd-dish-price{ color: var(--fd-ink-soft); opacity: .7; }
+/* Bouton d'ajout : rond, 36 px dans une cible de 44 */
+.fd-add{ display: grid; place-items: center; width: var(--fd-add); height: var(--fd-add); padding: 0; border: 0; border-radius: 50%; background: var(--fd-card); color: var(--fd-ink); cursor: pointer; position: relative; }
+.fd-add::after{ content: ""; position: absolute; inset: -4px; }
+.fd-add .fd-icon{ width: 50%; height: 50%; stroke-width: 2.400; }
+.fd-add.is-on{ background: var(--fd-action); color: var(--fd-on-action); font: 700 var(--fd-label) var(--fd-font); font-variant-numeric: tabular-nums; }
+/* Barre de commande : flotte en bas tant que le panier n'est pas vide */
+.fd-cartbar{ display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--fd-btn-h); padding: 0 18px 0 10px; border: 0; border-radius: var(--fd-r-button); background: var(--fd-action); color: var(--fd-on-action); font: 700 var(--fd-btn-text) var(--fd-font); cursor: pointer; box-shadow: var(--fd-shadow-float); }
+.fd-cartbar-n{ display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; background: var(--fd-on-action); color: var(--fd-action); font-variant-numeric: tabular-nums; }
+.fd-cartbar-total{ margin-left: auto; font-variant-numeric: tabular-nums; }
+/* Mention discrète en bas des pages vues par les clients du restaurant */
+.fd-powered{ display: flex; align-items: center; justify-content: center; gap: 6px; padding: 16px 0 4px; font-size: var(--fd-caption); color: var(--fd-ink-soft); text-decoration: none; }
+.fd-powered img{ height: 13px; opacity: .75; }
+[data-theme="dark"] .fd-powered img{ filter: invert(1); }
+/* Logo à l'encre posé sur une surface du thème : il s'inverse en sombre */
+[data-theme="dark"] .fd-logo-ink{ filter: invert(1) brightness(1.150); }
+
+/* ---- Options d'un plat (côté client). Ajout web. Un groupe = une question (accompagnement, cuisson, suppléments).
+   C'est un <fieldset> avec sa <legend> ; chaque choix est un vrai bouton radio ou une vraie case, dans son <label>. ---- */
+.fd-options{ border: 0; margin: 0; padding: 0; min-width: 0; }
+.fd-options > legend{ display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 0 0 2px; font: 800 var(--fd-card-title)/1.2 var(--fd-font-title); }
+.fd-options > legend small{ font: 500 var(--fd-caption) var(--fd-font); color: var(--fd-ink-soft); }
+.fd-option{ display: flex; align-items: center; gap: 10px; min-height: calc(var(--fd-min-touch) + 4px); cursor: pointer; }
+.fd-option + .fd-option{ border-top: 1px solid var(--fd-separator); }
+.fd-option-name{ flex: 1; min-width: 0; }
+.fd-option-price{ color: var(--fd-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fd-option .fd-tick{ margin: 0; }
+/* Un groupe obligatoire resté vide : le mot, l'icône et la couleur d'alerte, jamais la couleur seule */
+.fd-options.is-missing > legend small{ display: inline-flex; align-items: center; gap: 4px; color: var(--fd-alert); font-weight: 700; }
+.fd-options.is-missing .fd-radio{ border-color: var(--fd-alert); }
+/* Bouton radio : un seul choix. Même taille que le rond à cocher. */
+.fd-radio{ appearance: none; flex: none; margin: 0; width: var(--fd-tick); height: var(--fd-tick); border-radius: 50%; border: 2px solid var(--fd-ink); background: transparent; cursor: pointer; }
+.fd-radio:checked{ border-width: calc(var(--fd-tick) * .300); }
+
+/* ---- Ligne de commande (côté client). Ajout web. Qui a ajouté le plat, le plat et ses choix, la quantité, le prix. ---- */
+.fd-cart-line{ display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; }
+.fd-cart-line + .fd-cart-line{ border-top: 1px solid var(--fd-separator); }
+.fd-cart-main{ flex: 1; min-width: 0; }
+.fd-cart-name{ font-weight: 600; }
+.fd-cart-opt{ margin-top: 1px; font-size: var(--fd-caption); color: var(--fd-ink-soft); }
+.fd-cart-side{ flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.fd-cart-price{ font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Plat devenu indisponible : barré, avec le mot et l'icône, et il ne compte plus dans le total */
+.fd-cart-line.is-out .fd-cart-name, .fd-cart-line.is-out .fd-cart-price{ text-decoration: line-through; color: var(--fd-ink-soft); }
+.fd-cart-alert{ display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: var(--fd-caption); font-weight: 700; color: var(--fd-alert); }
+/* Lignes de total : libellé à gauche, montant à droite ; la dernière en grand */
+.fd-sum{ display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 3px 0; color: var(--fd-ink-soft); font-variant-numeric: tabular-nums; }
+.fd-sum--total{ padding-top: 8px; color: var(--fd-ink); font-weight: 600; }
+.fd-sum--total b{ font: 800 var(--fd-balance)/1.1 var(--fd-font-title); }
+
+/* ---- Étapes : où en est une chose qui avance (une commande, une livraison). Ajout web.
+   Liste ordonnée. Chaque étape a son mot ; l'état se lit aussi à la forme du rond (coché, en cours, vide). ---- */
+.fd-steps{ list-style: none; margin: 0; padding: 0; }
+.fd-step{ position: relative; display: flex; align-items: flex-start; gap: 12px; padding-bottom: 18px; color: var(--fd-ink-soft); }
+.fd-step:last-child{ padding-bottom: 0; }
+.fd-step::before{ content: ""; position: absolute; left: 11px; top: 26px; bottom: 2px; width: 2px; border-radius: 1px; background: var(--fd-neutral); }
+.fd-step:last-child::before{ display: none; }
+.fd-step-dot{ flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--fd-neutral); background: var(--fd-bg); color: var(--fd-on-action); }
+.fd-step-dot .fd-icon{ width: 13px; height: 13px; stroke-width: 3; }
+.fd-step-main{ flex: 1; min-width: 0; padding-top: 1px; }
+.fd-step-main small{ display: block; font-size: var(--fd-caption); }
+.fd-step-time{ font-size: var(--fd-caption); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.fd-step.is-done{ color: var(--fd-ink); }
+.fd-step.is-done .fd-step-dot{ border-color: var(--fd-action); background: var(--fd-action); }
+.fd-step.is-done::before{ background: var(--fd-action); }
+.fd-step.is-now{ color: var(--fd-ink); font-weight: 700; }
+.fd-step.is-now .fd-step-dot{ border-color: var(--fd-action); }
+.fd-step.is-now .fd-step-dot::after{ content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--fd-action); animation: fd-pulse 1.400s ease-in-out infinite; }
+.fd-step.is-late .fd-step-dot{ border-color: var(--fd-warning); }
+.fd-step.is-late .fd-step-dot::after{ background: var(--fd-warning); }
+.fd-step.is-late .fd-step-main small{ color: var(--fd-warning); font-weight: 700; }
+@media (prefers-reduced-motion: reduce){ .fd-step.is-now .fd-step-dot::after{ animation: none; } }
+
+/* ---- Pavé de saisie d'un montant. Repris du pavé de Moni (EntryKeypad) : trois colonnes, écart de 6, touches de 46 px
+   sur fond de bloc, coins 14. Chaque touche est un vrai bouton ; « effacer » a un nom accessible. ---- */
+.fd-keypad{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.fd-keypad button{ display: grid; place-items: center; min-height: 46px; border: 0; border-radius: var(--fd-r-row); background: var(--fd-card); color: var(--fd-ink); font: 600 25px/1 var(--fd-font); font-variant-numeric: tabular-nums; cursor: pointer; }
+.fd-keypad button:active{ opacity: .6; }
+.fd-keypad .fd-icon{ width: 24px; height: 24px; stroke-width: 1.800; }
+
+/* Thème sombre du système, quand la personne n'a rien choisi */
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .fd-tick{ --_c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.200 8.400l3.100 3.100 6.500-6.800' fill='none' stroke='%2317191E' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:root:not([data-theme="light"]) .fd-group{ background: var(--fd-surface); }
+:root:not([data-theme="light"]) .fd-sheet--form .fd-input{ background: var(--fd-surface); }
+:root:not([data-theme="light"]) .fd-switch:checked{ background-image: radial-gradient(circle, #141414 0 calc(var(--_t) / 2 - .5px), transparent calc(var(--_t) / 2)); }
+/* En sombre, le message reste une surface sombre : il ne doit pas devenir l'élément le plus lumineux de l'écran */
+:root:not([data-theme="light"]) .fd-toast{ background: var(--fd-neutral); color: var(--fd-ink); }
+:root:not([data-theme="light"]) .fd-toast button{ background: color-mix(in srgb, var(--fd-ink) 14%, transparent); }
+:root:not([data-theme="light"]) .fd-stepper button{ background: var(--fd-neutral); }
+:root:not([data-theme="light"]) .fd-powered img{ filter: invert(1); }
+/* Logo à l'encre posé sur une surface du thème : il s'inverse en sombre */
+:root:not([data-theme="light"]) .fd-logo-ink{ filter: invert(1) brightness(1.150); }
+}

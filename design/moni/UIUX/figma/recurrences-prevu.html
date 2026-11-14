@@ -1,0 +1,273 @@
+<title>Récurrences et prévu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Trois iPhone (390 × 844) : le mois, une ligne ouverte (montant et comptes), l'année. Style Saison, mois de décembre. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --month:#C9DDF0; --month-ink:#15283A; --month-chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --neutral:#ECE6DE; --line:#EEE8E2;
+  --ink:#1B1714; --soft:#6F6760; --action:#1B1714; --on-action:#FFFFFF;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C;
+  --bill:#E8DFF5; --exp:#FBE3D3; --sav:#DCEFE2; --inc:#DDEBF7;
+  --display:'Gabarito', 'Avenir Next', system-ui, sans-serif;
+  --text:'Figtree', -apple-system, 'Helvetica Neue', sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 48px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:72ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:12px;width:390px;max-width:100%}
+figcaption h2{font:800 19px var(--display);margin:0 0 4px}
+figcaption p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+.phone{width:390px;max-width:100%;height:844px;border-radius:48px;overflow:hidden;position:relative;
+  background:var(--month);box-shadow:0 0 0 10px #111, 0 18px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;color:var(--ink)}
+.sb{display:flex;justify-content:space-between;padding:16px 30px 0;font:600 15px var(--text);color:var(--month-ink);flex:none}
+.top{padding:8px 20px 0;color:var(--month-ink);flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;height:44px;gap:8px}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--month-chip);display:inline-flex;align-items:center;gap:6px;
+  font:600 14.5px var(--text);color:var(--month-ink);border:0}
+.round{width:36px;padding:0;justify-content:center}
+.seg{display:inline-flex;background:var(--month-chip);border-radius:18px;padding:3px}
+.seg span{height:30px;padding:0 14px;border-radius:15px;display:flex;align-items:center;font:600 14px var(--text);color:var(--month-ink)}
+.seg span.on{background:var(--month-ink);color:var(--month)}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.mhead h3{font:800 40px/1 var(--display);letter-spacing:-1px;margin:0}
+.arrows{display:flex;gap:8px}
+.lbl{font:600 14px var(--text);opacity:.75;margin-top:14px}
+.big{font:800 46px/1.05 var(--display);letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font:600 14px var(--text);opacity:.8;margin-top:4px;line-height:1.4}
+.strip{display:flex;gap:6px;margin-top:14px;overflow:hidden}
+.mc{flex:none;width:62px;height:50px;border-radius:14px;background:var(--month-chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mc b{font:700 12px var(--text)} .mc small{font:700 11px var(--text);font-variant-numeric:tabular-nums}
+.mc.on{background:var(--month-ink);color:var(--month)} .mc.neg small{color:var(--alert)}
+.sheet{background:var(--sheet);border-radius:34px 34px 0 0;margin-top:16px;flex:1;min-height:0;overflow:hidden;padding:20px 20px 0;display:flex;flex-direction:column;gap:14px}
+.flow{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.flow i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 12.5px var(--text);color:var(--soft)}
+.keys span{display:inline-flex;align-items:center;gap:5px}.keys i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.sec{display:flex;flex-direction:column;gap:0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.sh h4{font:800 19px var(--display);margin:0}.sh b{font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:54px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.em{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.nm{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nm b{font:600 15px var(--text)}
+.nm small{font:500 12.5px var(--text);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{margin-left:auto;font:700 15.5px var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.amt small{display:block;font:600 11.5px var(--text);color:var(--soft)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:7px;background:var(--neutral);font:700 11px var(--text);color:var(--soft);margin-left:6px}
+.voucher{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px}
+.voucher .ok{color:var(--pos);font:700 13px var(--text)}
+/* Ligne ouverte */
+.dim{position:absolute;inset:0;background:rgba(21,40,58,.38)}
+.drawer{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:34px 34px 0 0;padding:10px 20px 30px;display:flex;flex-direction:column;gap:14px;height:700px}
+.grab{width:40px;height:5px;border-radius:3px;background:#DDD6CE;margin:0 auto 4px}
+.dh{display:flex;align-items:center;justify-content:space-between}
+.dh h4{font:800 22px var(--display);margin:0;display:flex;align-items:center;gap:8px}
+.bigin{font:800 54px/1 var(--display);letter-spacing:-1px;text-align:center;font-variant-numeric:tabular-nums;margin-top:6px}
+.hint{text-align:center;font:600 13.5px var(--text);color:var(--soft)}
+.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.quick span{height:34px;padding:0 12px;border-radius:17px;background:var(--card);display:inline-flex;align-items:center;font:600 13.5px var(--text)}
+.cap{font:700 14px var(--text);color:var(--soft);margin-bottom:-6px}
+.acc{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.acc:first-child{border-top:0}
+.acc .v{margin-left:auto;height:34px;min-width:96px;padding:0 10px;border-radius:10px;background:var(--sheet);display:flex;align-items:center;justify-content:flex-end;font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.acc .auto{color:var(--soft);background:transparent;font-weight:600}
+.add{color:var(--soft);font:600 14px var(--text)}
+.tog{width:51px;height:31px;border-radius:16px;background:#E2DDD7;position:relative;margin-left:auto;flex:none}
+.tog::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:var(--action)}.tog.on::after{left:22px}
+.cta{height:56px;border-radius:18px;background:var(--action);color:var(--on-action);border:0;width:100%;font:700 17px var(--text);margin-top:auto;display:flex;align-items:center;justify-content:center}
+/* Année */
+.yr{display:flex;flex-direction:column}
+.ym{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--line);padding:0 14px}
+.ym:first-child{border-top:0}
+.ym b{font:700 15px var(--text)} .ym .past{color:var(--soft)}
+.track{height:8px;border-radius:4px;background:var(--neutral);position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--month-ink)}
+.track.neg i{background:var(--alert)}
+.ym .v{font:700 15px var(--text);font-variant-numeric:tabular-nums;text-align:right;min-width:92px}
+.ym .v.neg{color:var(--alert)}
+.ym.now{background:var(--sheet);outline:2px solid var(--action);outline-offset:-2px;border-radius:14px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tot div{background:var(--card);border-radius:16px;padding:10px 12px}
+.tot small{display:block;font:600 12px var(--text);color:var(--soft)} .tot b{font:800 18px var(--display);font-variant-numeric:tabular-nums}
+.alertline{display:flex;gap:10px;align-items:center;background:var(--alert-bg);color:var(--alert);border-radius:14px;padding:10px 12px;font:600 13.5px var(--text)}
+.ico{width:18px;height:18px;flex:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:1240px}
+.legend div{background:#fff;border-radius:18px;padding:16px 18px}
+.legend b{display:block;font:800 16px var(--display);margin-bottom:4px}
+.legend p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+/* Ajouts V2-03 : récurrences dans le prévu, part fixe, rythme du report */
+.phone{--month:#DCE6F0;--month-ink:#1E3346}
+.rec{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px;border-radius:6px;background:var(--inc);font:700 11px var(--text);color:#1E4A6E;margin-right:5px;vertical-align:1px}
+.rec svg{width:11px;height:11px}
+.parts{background:var(--card);border-radius:18px;overflow:hidden}
+.part{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.part:first-child{border-top:0}
+.part small{display:block;font:500 12.5px var(--text);color:var(--soft)}
+.part .v{margin-left:auto;font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.part .edit{height:34px;min-width:96px;padding:0 10px;border-radius:10px;background:var(--sheet);display:flex;align-items:center;justify-content:flex-end}
+.warnbox{background:var(--warn-bg,#FFF0D6);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.warnbox p{margin:0;font:600 14px/1.4 var(--text);color:#7A4A06}
+.warnbox .btns{display:flex;flex-direction:column;gap:8px}
+.warnbox .btns span{height:44px;border-radius:14px;background:var(--sheet);display:flex;align-items:center;justify-content:center;font:600 14.5px var(--text)}
+.warnbox .btns span.main{background:var(--action);color:var(--on-action)}
+.opts{display:flex;flex-direction:column;background:var(--card);border-radius:18px;overflow:hidden}
+.opt{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:52px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.opt:first-child{border-top:0}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #CFC7BE;margin-left:auto;flex:none}
+.radio.on{border:7px solid var(--action)}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.months span{height:40px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font:700 12.5px var(--text);color:var(--soft)}
+.months span.on{background:var(--action);color:var(--on-action)}
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="rep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="fwd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Récurrences et prévu</h1>
+  <p>Proposition 3, avec ta remarque sur le minimum. Les récurrences (mensuelles, tous les 3 mois, annuelles) remplissent le prévu aux bons mois, marquées d’un symbole de répétition. Dans une ligne, la récurrence est une <b>part fixe</b> et on règle seulement « En plus » : on ne peut pas descendre sous la récurrence par mégarde, sans être bloqué pour autant. Exemple : janvier 2027.</p>
+</header>
+
+<div class="row">
+  <!-- 1. Le mois -->
+  <figure>
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar">
+          <span class="pill round"><svg class="ico"><use href="#back"/></svg></span>
+          <span class="seg"><span class="on">Mois</span><span>Année</span></span>
+          <span class="pill round"><svg class="ico"><use href="#more"/></svg></span>
+        </div>
+        <div class="mhead"><h3>Janvier</h3>
+          <div class="arrows"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill round"><svg class="ico"><use href="#fwd"/></svg></span></div>
+        </div>
+        <div class="lbl">Il vous restera le 4 févr.</div>
+        <div class="big">1 186,40 €</div>
+        <div class="sub">sur vos 2 comptes · reste à répartir 64,00 €</div>
+      </div>
+      <div class="sheet">
+        <div class="sec">
+          <div class="sh"><h4>Factures</h4><b>1 291,99 €</b></div>
+          <div class="list">
+            <div class="li"><span class="em" style="background:var(--bill)">🏠</span><span class="nm"><b>Loyer</b><small><span class="rec"><svg><use href="#rep"/></svg>chaque mois</span>le 5</small></span><span class="amt">750,00 €</span></div>
+            <div class="li"><span class="em" style="background:var(--bill)">🚗</span><span class="nm"><b>Assurance auto</b><small><span class="rec"><svg><use href="#rep"/></svg>tous les 3 mois</span>puis avril</small></span><span class="amt">186,00 €</span></div>
+            <div class="li"><span class="em" style="background:var(--bill)">🏡</span><span class="nm"><b>Assurance habitation</b><small><span class="rec"><svg><use href="#rep"/></svg>chaque année</span>en janvier</small></span><span class="amt">312,00 €</span></div>
+            <div class="li"><span class="em" style="background:var(--bill)">📺</span><span class="nm"><b>Streaming</b><small><span class="rec"><svg><use href="#rep"/></svg>chaque mois</span>le 12</small></span><span class="amt">13,99 €</span></div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="sh"><h4>Dépenses</h4><b>80,00 €</b></div>
+          <div class="list">
+            <div class="li"><span class="em" style="background:var(--exp)">🏋️</span><span class="nm"><b>Sport</b><small><span class="rec"><svg><use href="#rep"/></svg>50 €</span>+ 30 € en plus</small></span><span class="amt">80,00 €</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>1. Les récurrences aux bons mois</h2><p>Chaque montant venu d’une récurrence porte 🔁 et son rythme. L’assurance trimestrielle n’apparaît qu’en janvier, avril, juillet, octobre ; l’annuelle seulement en janvier. Changer la récurrence met à jour tous les mois à venir.</p></figcaption>
+  </figure>
+
+  <!-- 2. Ligne ouverte : part fixe + en plus -->
+  <figure>
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top" style="opacity:.55"><div class="bar"><span class="pill">Mois</span></div><div class="mhead"><h3>Janvier</h3></div></div>
+      <div class="dim"></div>
+      <div class="drawer">
+        <div class="grab"></div>
+        <div class="dh"><h4><span class="em" style="background:var(--exp)">🏋️</span>Sport · janvier</h4><span class="pill" style="background:var(--card);color:var(--ink)">OK</span></div>
+        <div class="bigin">80,00 €</div>
+        <div class="hint">Prévu au total pour janvier</div>
+        <div class="parts">
+          <div class="part"><span class="em" style="background:var(--inc);width:30px;height:30px;font-size:15px">🔁</span><div>Salle de sport<small>Récurrence, chaque mois le 3</small></div><span class="v">50,00 €</span></div>
+          <div class="part"><span class="em" style="background:var(--card);width:30px;height:30px;font-size:15px">＋</span><div>En plus ce mois-ci<small>Stage de janvier</small></div><span class="v edit">30,00 €</span></div>
+        </div>
+        <div class="quick"><span>Rien en plus</span><span>Comme décembre · +18 €</span></div>
+        <div class="list">
+          <div class="acc">Modifier la récurrence<span class="v auto" style="min-width:auto">›</span></div>
+          <div class="acc">Pas de salle de sport en janvier<span class="v auto" style="min-width:auto">›</span></div>
+        </div>
+        <div class="hint" style="text-align:left">Le total ne descend jamais sous la récurrence ; s’il passe dessous, il la suit.</div>
+        <button class="cta" type="button">Enregistrer</button>
+      </div>
+    </div>
+    <figcaption><h2>2. La récurrence est une part fixe</h2><p>Ta règle du minimum, sans blocage : le grand montant = récurrence + « En plus ». On ne tape que la part en plus. Pour descendre sous 50 €, on le dit explicitement (« Pas de salle de sport en janvier » ou modifier la récurrence).</p></figcaption>
+  </figure>
+
+  <!-- 3. Taper moins que la récurrence -->
+  <figure>
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top" style="opacity:.55"><div class="bar"><span class="pill">Mois</span></div><div class="mhead"><h3>Janvier</h3></div></div>
+      <div class="dim"></div>
+      <div class="drawer">
+        <div class="grab"></div>
+        <div class="dh"><h4><span class="em" style="background:var(--exp)">🏋️</span>Sport · janvier</h4><span class="pill" style="background:var(--card);color:var(--ink)">OK</span></div>
+        <div class="bigin">35,00 €</div>
+        <div class="hint">Total tapé directement</div>
+        <div class="warnbox" style="--warn-bg:#FFF0D6">
+          <p>La salle de sport (🔁 50 €) est prévue en janvier. 35 €, c’est moins que la récurrence seule.</p>
+          <div class="btns">
+            <span class="main">Garder 50 € de salle, total 50 €</span>
+            <span>Pas de salle en janvier, total 35 €</span>
+            <span>La salle passe à 35 € définitivement</span>
+          </div>
+        </div>
+        <div class="hint" style="text-align:left">Ce n’est pas un blocage : on choisit, et c’est terminé. Le message n’apparaît que si on tape un total plus bas que les récurrences.</div>
+        <button class="cta" type="button" style="opacity:.4">Enregistrer</button>
+      </div>
+    </div>
+    <figcaption><h2>3. Si on tape moins quand même</h2><p>Si on touche le grand montant et qu’on tape sous la récurrence, Moni demande ce qu’on veut dire, avec trois réponses d’un toucher. La première garde le minimum ; les deux autres l’enlèvent pour ce mois ou pour toujours.</p></figcaption>
+  </figure>
+
+  <!-- 4. Reporter avec un rythme -->
+  <figure>
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top" style="opacity:.55"><div class="bar"><span class="pill">Mois</span></div><div class="mhead"><h3>Mars</h3></div></div>
+      <div class="dim"></div>
+      <div class="drawer">
+        <div class="grab"></div>
+        <div class="dh"><h4><span class="em" style="background:var(--bill)">🏛️</span>Taxe · mars</h4><span class="pill" style="background:var(--card);color:var(--ink)">OK</span></div>
+        <div class="bigin">640,00 €</div>
+        <div class="cap" style="margin-top:4px">Reporter ce montant</div>
+        <div class="opts">
+          <div class="opt">Seulement ce mois-ci<span class="radio"></span></div>
+          <div class="opt">Chaque mois<span class="radio"></span></div>
+          <div class="opt">Tous les 3 mois<span class="radio"></span></div>
+          <div class="opt">Chaque année<span class="radio on"></span></div>
+        </div>
+        <div class="months">
+          <span>janv.</span><span>févr.</span><span class="on">mars</span><span>avr.</span><span>mai</span><span>juin</span>
+          <span>juil.</span><span>août</span><span>sept.</span><span>oct.</span><span>nov.</span><span>déc.</span>
+        </div>
+        <div class="hint" style="text-align:left">Prévu en mars 2027, puis mars 2028. Pour qu’elle soit aussi saisie dans les transactions, faites-en une récurrence.</div>
+        <button class="cta" type="button">Enregistrer</button>
+      </div>
+    </div>
+    <figcaption><h2>4. « Reporter » avec un rythme</h2><p>Pour ce qui n’est pas en récurrence : le rythme remplace « Reporter sur les 12 mois suivants ». L’aperçu des mois montre où le montant tombera.</p></figcaption>
+  </figure>
+</div>
+
+<div class="legend">
+  <div><b>Rien de caché</b><p>Tout montant venu d’une récurrence est marqué 🔁. Une prévision tapée à la main sur une catégorie sans récurrence reste comme aujourd’hui.</p></div>
+  <div><b>Le minimum, sans blocage</b><p>La récurrence est une part fixe ; on règle « En plus ». Descendre sous la récurrence demande un choix explicite, jamais une impasse.</p></div>
+  <div><b>Une seule source</b><p>Modifier la récurrence (montant, jour, rythme) met à jour le prévu de tous les mois à venir. Les mois passés ne bougent pas.</p></div>
+</div>
+</div>

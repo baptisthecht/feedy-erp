@@ -1,0 +1,186 @@
+<title>Récurrences v2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Récurrences, refonte (11 nov.) : la liste actuelle est une suite de grosses cartes, icône de type générique,
+   emoji tantôt présent tantôt absent, texte qui passe à la ligne, bouton d'ajout coupé en bas.
+   Deux pistes, en Nuit (mode de Baptist) et en clair. Données inventées. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E7E0D8; --ink:#1B1714; --soft:#6F6760; --faint:#B5ACA3;
+  --pos:#13734A; --warn:#B4610E; --action:#1B1714; --on-action:#fff;
+  --p-home:#F6DCCB; --p-pay:#D8EEDD; --p-save:#DCE6F7; --p-sub:#EADDF5; --p-car:#F7E7C4; --p-bolt:#FBEFB8;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+.nuit{
+  --tint:#2C1C16; --tint-ink:#F0C9B6; --chip:rgba(255,255,255,.10);
+  --sheet:#0E0F12; --card:#17191E; --line:#24272E; --ink:#F3EFEA; --soft:#9A948E; --faint:#5E5953;
+  --pos:#4CC38A; --warn:#FFB547; --action:#FFB547; --on-action:#1B1714;
+  --p-home:#3A2A22; --p-pay:#1E3428; --p-save:#1F2A3C; --p-sub:#2E2539; --p-car:#3A3020; --p-bolt:#3A3519;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+h2{font:800 22px var(--display);margin:0 0 4px}
+header p,.intro{margin:0;max-width:82ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.45}
+.cap b{color:var(--page-ink)}
+.phone{width:320px;max-width:100%;height:680px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:50px 16px 0;color:var(--tint-ink);display:flex;align-items:center;justify-content:space-between;font:800 18px var(--display)}
+.rb{width:34px;height:34px;border-radius:99px;background:var(--chip);display:grid;place-items:center}
+.rb svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sum{display:flex;gap:8px;padding:16px 16px 0}
+.sum div{flex:1;background:var(--chip);border-radius:16px;padding:10px 12px;color:var(--tint-ink)}
+.sum small{display:block;font:600 11.5px var(--text);opacity:.8}
+.sum b{font:800 19px var(--display);letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px 14px 20px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:8px 6px 0;font:700 13px var(--text);color:var(--soft)}
+.sec span{font:700 12.5px var(--text);font-variant-numeric:tabular-nums}
+.group{background:var(--card);border-radius:18px;overflow:hidden}
+.r{display:flex;align-items:center;gap:11px;padding:10px 12px;min-height:54px;position:relative}
+.r+.r::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:var(--line)}
+.badge{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:none}
+.mid{flex:1;min-width:0}
+.t{font:600 14px var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d{font:500 12px var(--text);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d .soon{color:var(--warn);font-weight:700}
+.amt{text-align:right;flex:none}
+.amt b{display:block;font:800 15px var(--display);font-variant-numeric:tabular-nums}
+.amt small{font:500 11px var(--text);color:var(--soft)}
+.in b{color:var(--pos)}
+.paused{opacity:.45}
+.tag{font:700 10.5px var(--text);padding:2px 6px;border-radius:6px;background:var(--line);color:var(--soft);margin-left:4px;vertical-align:1px}
+/* Piste B : frise */
+.day{width:40px;flex:none;text-align:center;line-height:1}
+.day b{display:block;font:800 19px var(--display)}
+.day small{font:700 10px var(--text);color:var(--soft);letter-spacing:.3px}
+.r.b .badge{width:28px;height:28px;border-radius:9px;font-size:14px}
+/* Avant */
+.old{background:var(--card);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
+.old .ic{width:22px;height:22px;border:2px solid var(--ink);border-radius:4px;flex:none;opacity:.8}
+.old .t{white-space:normal}
+.old .d{white-space:normal}
+.cta{position:absolute;left:14px;right:14px;bottom:-14px;height:40px;border-radius:18px;background:var(--action)}
+.note{background:var(--card);border-radius:18px;padding:14px 16px;max-width:1000px;font-size:14.5px;line-height:1.55;color:var(--page-ink)}
+.note ul{margin:6px 0 0;padding-left:20px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Récurrences, refonte</h1>
+  <p>Aujourd’hui : une grosse carte par règle, une icône de type générique (le même document pour le loyer et l’abonnement), l’emoji présent ou non selon le nom, des textes sur deux lignes et le bouton d’ajout coupé sous la barre. Deux pistes ci‑dessous, avec des données inventées, en Nuit puis en clair.</p>
+</header>
+
+<!-- ===================== PISTE A ===================== -->
+<section>
+  <h2>Piste A · par nature, avec le total du mois</h2>
+  <p class="intro">En haut, ce qui sort et ce qui rentre chaque mois. Puis trois blocs groupés comme Réglages : Revenus, Factures et abonnements, Épargne. Une ligne par règle, l’emoji de la catégorie sur sa pastille, une seule ligne de détail. Le « + » passe en haut à droite.</p>
+</section>
+<div class="row">
+  <div class="col">
+    <div class="phone nuit">
+      <div class="head"><div class="rb"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></div>Récurrences<div class="rb"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+      <div class="sum">
+        <div><small>Sort chaque mois</small><b>1 337,72 €</b></div>
+        <div><small>Rentre chaque mois</small><b>≈ 2 400 €</b></div>
+      </div>
+      <div class="sheet" style="top:178px">
+        <div class="sec">Revenus<span>≈ 2 400,00 €</span></div>
+        <div class="group">
+          <div class="r in"><div class="badge" style="background:var(--p-pay)">💼</div><div class="mid"><div class="t">Salaire</div><div class="d">le 1 du mois · dans 20 jours</div></div><div class="amt"><b>≈ 2 400,00 €</b></div></div>
+        </div>
+        <div class="sec">Factures et abonnements<span>737,72 €</span></div>
+        <div class="group">
+          <div class="r"><div class="badge" style="background:var(--p-home)">🏠</div><div class="mid"><div class="t">Loyer</div><div class="d">le 1 du mois · dans 20 jours</div></div><div class="amt"><b>620,00 €</b></div></div>
+          <div class="r"><div class="badge" style="background:var(--p-bolt)">⚡️</div><div class="mid"><div class="t">Électricité</div><div class="d"><span class="soon">demain</span> · à valider</div></div><div class="amt"><b>≈ 64,00 €</b></div></div>
+          <div class="r"><div class="badge" style="background:var(--p-car)">🚗</div><div class="mid"><div class="t">Assurance auto</div><div class="d">le 10 du mois</div></div><div class="amt"><b>38,90 €</b></div></div>
+          <div class="r"><div class="badge" style="background:var(--p-sub)">📺</div><div class="mid"><div class="t">Streaming</div><div class="d">le 14 du mois</div></div><div class="amt"><b>13,49 €</b></div></div>
+          <div class="r"><div class="badge" style="background:var(--p-sub)">🌐</div><div class="mid"><div class="t">Nom de domaine</div><div class="d">chaque année le 3 mars</div></div><div class="amt"><b>16,00 €</b><small>1,33 €/mois</small></div></div>
+        </div>
+        <div class="sec">Épargne<span>600,00 €</span></div>
+        <div class="group">
+          <div class="r"><div class="badge" style="background:var(--p-save)">🏖️</div><div class="mid"><div class="t">Vacances</div><div class="d">le 5 du mois</div></div><div class="amt"><b>150,00 €</b></div></div>
+          <div class="r"><div class="badge" style="background:var(--p-save)">💰</div><div class="mid"><div class="t">Livret A</div><div class="d">le 10 du mois</div></div><div class="amt"><b>450,00 €</b></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>Nuit.</b> Les montants annuels donnent leur part mensuelle. Le salaire en vert (entrée d’argent). « Demain » en orange quand c’est tout proche.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="rb"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></div>Récurrences<div class="rb"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+      <div class="sum">
+        <div><small>Sort chaque mois</small><b>1 337,72 €</b></div>
+        <div><small>Rentre chaque mois</small><b>≈ 2 400 €</b></div>
+      </div>
+      <div class="sheet" style="top:178px">
+        <div class="sec">Revenus<span>≈ 2 400,00 €</span></div>
+        <div class="group">
+          <div class="r in"><div class="badge" style="background:var(--p-pay)">💼</div><div class="mid"><div class="t">Salaire</div><div class="d">le 1 du mois · dans 20 jours</div></div><div class="amt"><b>≈ 2 400,00 €</b></div></div>
+        </div>
+        <div class="sec">Factures et abonnements<span>737,72 €</span></div>
+        <div class="group">
+          <div class="r"><div class="badge" style="background:var(--p-home)">🏠</div><div class="mid"><div class="t">Loyer</div><div class="d">le 1 du mois · dans 20 jours</div></div><div class="amt"><b>620,00 €</b></div></div>
+          <div class="r"><div class="badge" style="background:var(--p-bolt)">⚡️</div><div class="mid"><div class="t">Électricité</div><div class="d"><span class="soon">demain</span> · à valider</div></div><div class="amt"><b>≈ 64,00 €</b></div></div>
+          <div class="r"><div class="badge" style="background:var(--p-car)">🚗</div><div class="mid"><div class="t">Assurance auto</div><div class="d">le 10 du mois</div></div><div class="amt"><b>38,90 €</b></div></div>
+          <div class="r"><div class="badge" style="background:var(--p-sub)">📺</div><div class="mid"><div class="t">Streaming</div><div class="d">le 14 du mois</div></div><div class="amt"><b>13,49 €</b></div></div>
+          <div class="r paused"><div class="badge" style="background:var(--p-sub)">🎮</div><div class="mid"><div class="t">Jeux <span class="tag">suspendue</span></div><div class="d">le 20 du mois</div></div><div class="amt"><b>9,99 €</b></div></div>
+          <div class="r"><div class="badge" style="background:var(--p-sub)">🌐</div><div class="mid"><div class="t">Nom de domaine</div><div class="d">chaque année le 3 mars</div></div><div class="amt"><b>16,00 €</b><small>1,33 €/mois</small></div></div>
+        </div>
+        <div class="sec">Épargne<span>600,00 €</span></div>
+      </div>
+    </div>
+    <div class="cap"><b>Clair.</b> Une règle suspendue reste à sa place, estompée, avec son étiquette.</div>
+  </div>
+</div>
+
+<!-- ===================== PISTE B ===================== -->
+<section>
+  <h2>Piste B · frise des prochaines échéances</h2>
+  <p class="intro">Même résumé en haut, mais la liste suit le calendrier : « Ce mois-ci » puis « Le mois prochain », avec le jour en gros à gauche, comme un agenda. Pratique pour voir ce qui tombe avant la paie ; moins pour retrouver une règle par son type.</p>
+</section>
+<div class="row">
+  <div class="col">
+    <div class="phone nuit">
+      <div class="head"><div class="rb"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></div>Récurrences<div class="rb"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div></div>
+      <div class="sum">
+        <div><small>Sort chaque mois</small><b>1 337,72 €</b></div>
+        <div><small>Rentre chaque mois</small><b>≈ 2 400 €</b></div>
+      </div>
+      <div class="sheet" style="top:178px">
+        <div class="sec">D’ici la fin du mois<span>77,49 €</span></div>
+        <div class="group">
+          <div class="r b"><div class="day"><b>12</b><small>NOV.</small></div><div class="badge" style="background:var(--p-bolt)">⚡️</div><div class="mid"><div class="t">Électricité</div><div class="d"><span class="soon">demain</span> · à valider</div></div><div class="amt"><b>≈ 64,00 €</b></div></div>
+          <div class="r b"><div class="day"><b>14</b><small>NOV.</small></div><div class="badge" style="background:var(--p-sub)">📺</div><div class="mid"><div class="t">Streaming</div><div class="d">chaque mois</div></div><div class="amt"><b>13,49 €</b></div></div>
+        </div>
+        <div class="sec">Décembre<span>808,90 € · +2 400 €</span></div>
+        <div class="group">
+          <div class="r b in"><div class="day"><b>1</b><small>DÉC.</small></div><div class="badge" style="background:var(--p-pay)">💼</div><div class="mid"><div class="t">Salaire</div><div class="d">chaque mois</div></div><div class="amt"><b>≈ 2 400,00 €</b></div></div>
+          <div class="r b"><div class="day"><b>1</b><small>DÉC.</small></div><div class="badge" style="background:var(--p-home)">🏠</div><div class="mid"><div class="t">Loyer</div><div class="d">chaque mois</div></div><div class="amt"><b>620,00 €</b></div></div>
+          <div class="r b"><div class="day"><b>5</b><small>DÉC.</small></div><div class="badge" style="background:var(--p-save)">🏖️</div><div class="mid"><div class="t">Vacances</div><div class="d">épargne · chaque mois</div></div><div class="amt"><b>150,00 €</b></div></div>
+          <div class="r b"><div class="day"><b>10</b><small>DÉC.</small></div><div class="badge" style="background:var(--p-car)">🚗</div><div class="mid"><div class="t">Assurance auto</div><div class="d">chaque mois</div></div><div class="amt"><b>38,90 €</b></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>Nuit.</b> Chaque règle n’apparaît qu’une fois, à sa prochaine date ; les annuelles se rangent sous leur mois.</div>
+  </div>
+</div>
+
+<div class="note">
+  <b>Mon avis : piste A.</b> L’écran sert surtout à <i>gérer</i> ses règles (retrouver le loyer, suspendre un abonnement) ; le calendrier des échéances existe déjà dans Accueil et Échéances de l’année. A dans le détail :
+  <ul>
+    <li>« + » en haut à droite, plus de gros bouton coupé en bas ; « À valider » et les suggestions restent au‑dessus des blocs.</li>
+    <li>Emoji de la catégorie sur sa pastille (comme dans Transactions) à la place de l’icône de type ; l’emoji n’est plus collé dans le nom.</li>
+    <li>Détail sur une ligne : « le 1 du mois », « chaque année le 3 mars », et « dans 3 jours » ou « demain » quand c’est proche ; « à confirmer », « jour ouvré » restent dans la fiche.</li>
+    <li>Totaux mensuels en haut et par bloc ; les annuelles comptent leur part mensuelle.</li>
+  </ul>
+</div>
+</div>

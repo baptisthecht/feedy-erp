@@ -1,0 +1,225 @@
+<title>Animations IA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Retours du 11 nov. sur les fonctions IA : 3 (ticket depuis la saisie), 4 (recherche), 6 (message de remboursement),
+   7 (relevé PDF). Même langage que la lecture de facture : couleurs IA (orange, rose, violet, bleu), contour qui tourne,
+   reflet qui passe. Style Saison, novembre, données inventées. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --ink:#1B1714; --soft:#6F6760; --faint:#C9C0B7;
+  --pos:#13734A; --pos-bg:#DCEFE2; --action:#1B1714;
+  --ai1:#FF8A3D; --ai2:#F2547D; --ai3:#9A6BFF; --ai4:#3FA2FF;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+h2{font:800 22px var(--display);margin:0 0 4px}
+.intro{margin:0;max-width:82ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.45}
+.cap b{color:var(--page-ink)}
+.phone{width:320px;max-width:100%;height:660px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:48px 16px 0;color:var(--tint-ink);display:flex;align-items:center;justify-content:space-between;font:800 17px var(--display)}
+.rb{width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.hero{text-align:center;color:var(--tint-ink);padding-top:18px}
+.hero b{font:800 44px var(--display);letter-spacing:-1px;display:block;line-height:1.1}
+.hero small{font:600 12.5px var(--text);opacity:.75}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+.ai-ring{position:relative}
+.ai-ring::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;
+  background:conic-gradient(from var(--a),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1));animation:spin 1.6s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.ai-glow{box-shadow:0 0 0 4px rgba(154,107,255,.10),0 8px 26px rgba(242,84,125,.16)}
+.shimmer{background:linear-gradient(90deg,var(--soft) 0%,var(--soft) 35%,var(--ink) 50%,var(--soft) 65%,var(--soft) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.8s linear infinite}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,#EEE8E1 0%,#EEE8E1 30%,rgba(242,84,125,.18) 42%,rgba(63,162,255,.22) 52%,#EEE8E1 64%,#EEE8E1 100%);background-size:260% 100%;animation:shine 1.5s linear infinite}
+.spark{font-size:13px;background:linear-gradient(135deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+
+/* 3 — saisie */
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
+.keys div{height:46px;border-radius:14px;background:var(--card);display:grid;place-items:center;font:700 20px var(--display)}
+.cta{height:48px;border-radius:18px;background:var(--action);color:#fff;display:grid;place-items:center;font:800 15px var(--display)}
+.from-doc{align-self:center;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:var(--chip);color:var(--tint-ink);font:700 13px var(--text);margin-top:12px}
+.menu{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:8px;display:flex;flex-direction:column}
+.menu div{padding:13px 12px;font:600 14.5px var(--text);display:flex;gap:10px;align-items:center;border-radius:12px}
+.menu div+div{border-top:1px solid var(--line)}
+.dim{position:absolute;inset:0;background:rgba(27,23,20,.35)}
+
+/* 4 — recherche */
+.search{border-radius:14px;background:var(--card);min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;font:600 14px var(--text)}
+.search.ai-ring{background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 10px;border-radius:99px;font:700 12px var(--text);background:var(--card)}
+.chip.ai{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4)) border-box;border:1.5px solid transparent}
+.tx{display:flex;align-items:center;gap:10px;padding:9px 2px}
+.tx i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:17px;background:#F6DCCB;flex:none}
+.tx .m{flex:1;min-width:0}
+.tx .m b{display:block;font:600 14px var(--text)}
+.tx .m small{font:500 12px var(--text);color:var(--soft)}
+.tx>b{font:800 14.5px var(--display)}
+.state{font:700 12.5px var(--text);display:flex;align-items:center;gap:6px}
+
+/* 6 — remboursement */
+.msg{border-radius:18px;background:var(--card);padding:14px;font:500 14px/1.45 var(--text);position:relative}
+.msg.ai-ring{background:#fff}
+.lbl{font:700 12.5px var(--text);color:var(--soft);margin-top:2px}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px;gap:3px}
+.seg span{flex:1;text-align:center;padding:7px 4px;border-radius:9px;font:700 12.5px var(--text);color:var(--soft)}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.gen{height:46px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:8px;font:800 15px var(--display);color:#fff;
+  background:linear-gradient(100deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4));background-size:200% 100%;animation:shine 4s linear infinite}
+.ghost{height:44px;border-radius:18px;border:1.5px solid var(--line);display:grid;place-items:center;font:700 14px var(--text)}
+.quote{font:600 12px var(--text);color:var(--soft);display:flex;gap:6px;align-items:center}
+
+/* 7 — relevé */
+.pages{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.pg{width:56px;height:74px;border-radius:7px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}
+.pg::after{content:"";position:absolute;left:7px;right:7px;top:10px;height:50px;background:repeating-linear-gradient(#ECE6DF 0 3px,transparent 3px 8px)}
+.pg.done{border-color:rgba(19,115,74,.5)}
+.pg.now .scan{position:absolute;left:0;right:0;height:20px;top:-20px;z-index:1;background:linear-gradient(180deg,transparent,rgba(63,162,255,.28) 50%,transparent);animation:scan2 1.4s ease-in-out infinite}
+.pg.now .scan::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4))}
+@keyframes scan2{to{top:78px}}
+.pg .ok{position:absolute;right:4px;bottom:4px;width:16px;height:16px;border-radius:99px;background:var(--pos);color:#fff;font:800 9px var(--text);display:grid;place-items:center;z-index:2}
+.count{text-align:center}
+.count b{font:800 34px var(--display);display:block;line-height:1}
+.count small{font:600 12.5px var(--text);color:var(--soft)}
+.bar{height:6px;border-radius:3px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;width:55%;border-radius:3px;background:linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4));background-size:200% 100%;animation:shine 2s linear infinite}
+.feed{display:flex;flex-direction:column;gap:2px}
+.feed .tx{animation:pop .45s cubic-bezier(.2,.85,.25,1) both}
+.feed .tx:nth-child(2){animation-delay:.15s}.feed .tx:nth-child(3){animation-delay:.3s}.feed .tx:nth-child(4){animation-delay:.45s}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+.note{background:var(--card);border-radius:18px;padding:14px 16px;max-width:1000px;font-size:14.5px;line-height:1.55}
+.note ul{margin:6px 0 0;padding-left:20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Animations IA</h1>
+  <p class="intro">Tes retours du 11 nov. sur les points 3, 4, 6 et 7. Partout le même langage que la lecture de facture, que tu as validée : les quatre couleurs IA, un contour qui tourne autour de ce qui travaille, un reflet qui passe sur le texte. On écrit « par IA », jamais « Apple Intelligence ». Données inventées.</p>
+</header>
+
+<!-- 3 -->
+<section><h2>3 · Ticket ou facture dès la première étape</h2>
+<p class="intro">Sur le pavé, sous le montant : « Depuis un ticket ou une facture ». Plus besoin de taper un montant puis de descendre tout en bas. Le menu propose photo, scan ou fichier, puis l’écran de lecture (déjà fait pour le partage) remplit tout.</p></section>
+<div class="row">
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">✕</div>Nouvelle dépense<div class="rb">⇄</div></div>
+    <div class="hero"><b>0,00 €</b><small>Dépense · aujourd’hui · Compte courant</small></div>
+    <div style="display:flex;justify-content:center"><div class="from-doc">📄 Depuis un ticket ou une facture</div></div>
+    <div class="sheet" style="top:262px">
+      <div class="keys"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>,</div><div>0</div><div>⌫</div></div>
+      <div class="cta">Continuer</div>
+    </div>
+  </div><div class="cap"><b>Étape 1.</b> La pastille sur la couleur du mois, sous le montant : visible sans chercher.</div></div>
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">✕</div>Nouvelle dépense<div class="rb">⇄</div></div>
+    <div class="hero"><b>0,00 €</b><small>Dépense · aujourd’hui · Compte courant</small></div>
+    <div class="sheet" style="top:262px"><div class="keys"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>,</div><div>0</div><div>⌫</div></div><div class="cta">Continuer</div></div>
+    <div class="dim"></div>
+    <div class="menu"><div>📷 Scanner un ticket</div><div>🖼️ Choisir une photo</div><div>📄 Choisir un fichier (PDF)</div></div>
+  </div><div class="cap"><b>Au toucher.</b> Puis l’écran de lecture de la facture, le même que pour le partage.</div></div>
+</div>
+
+<!-- 4 -->
+<section><h2>4 · Recherche en phrase</h2>
+<p class="intro">La recherche rapide reste prioritaire. Quand l’IA prend le relais : le champ prend le contour irisé qui tourne, trois lignes fantômes passent sous un reflet coloré, puis les critères compris apparaissent en pastilles (supprimables) au-dessus des résultats.</p></section>
+<div class="row">
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">‹</div>Transactions<div class="rb">⋯</div></div>
+    <div class="sheet" style="top:100px">
+      <div class="search ai-ring ai-glow" style="border-radius:14px">🔍 le cadeau pour maman l’an dernier</div>
+      <div class="state"><span class="spark">✦</span><span class="shimmer">Recherche par IA…</span></div>
+      <div class="tx"><i style="background:#EEE8E1"></i><div class="m"><div class="skel" style="width:60%"></div><div class="skel" style="width:35%;margin-top:6px;height:9px"></div></div></div>
+      <div class="tx"><i style="background:#EEE8E1"></i><div class="m"><div class="skel" style="width:72%"></div><div class="skel" style="width:30%;margin-top:6px;height:9px"></div></div></div>
+      <div class="tx"><i style="background:#EEE8E1"></i><div class="m"><div class="skel" style="width:50%"></div><div class="skel" style="width:40%;margin-top:6px;height:9px"></div></div></div>
+    </div>
+  </div><div class="cap"><b>Pendant.</b> Le contour tourne, les lignes fantômes brillent aux couleurs IA.</div></div>
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">‹</div>Transactions<div class="rb">⋯</div></div>
+    <div class="sheet" style="top:100px">
+      <div class="search">🔍 le cadeau pour maman l’an dernier</div>
+      <div class="chips"><span class="chip ai">🎁 Cadeaux ✕</span><span class="chip ai">2025 ✕</span><span class="chip ai">« maman » ✕</span></div>
+      <div class="state" style="color:var(--soft)"><span class="spark">✦</span>Compris par IA</div>
+      <div class="tx"><i>🎁</i><div class="m"><b>Cadeau maman</b><small>12 mai 2025</small></div><b>64,90 €</b></div>
+      <div class="tx"><i>🎁</i><div class="m"><b>Fleurs maman</b><small>24 déc. 2025</small></div><b>32,00 €</b></div>
+    </div>
+  </div><div class="cap"><b>Après.</b> Les critères compris en pastilles au liseré irisé ; un ✕ retire un critère.</div></div>
+</div>
+
+<!-- 6 -->
+<section><h2>6 · Message de remboursement</h2>
+<p class="intro">Le message par défaut reste (sans IA). « Reformuler par IA » ouvre les réglages : tutoiement ou vouvoiement, ton, longueur, moyen de paiement. L’IA parle de l’achat (« les 10 € du resto de jeudi »), pas seulement du montant. Pendant la rédaction, la bulle du message prend le contour irisé.</p></section>
+<div class="row">
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">✕</div>Demander à Léa<div class="rb">⋯</div></div>
+    <div class="sheet" style="top:100px">
+      <div class="lbl">Message</div>
+      <div class="msg">Salut Léa, pour le resto de jeudi (10,00 €), tu peux me rembourser ? Wero : 06 12 34 56 78</div>
+      <div class="gen">✦ Reformuler par IA</div>
+      <div class="ghost">Envoyer…</div>
+    </div>
+  </div><div class="cap"><b>Par défaut.</b> Le message simple, déjà correct, sans attendre.</div></div>
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">✕</div>Demander à Léa<div class="rb">⋯</div></div>
+    <div class="sheet" style="top:100px">
+      <div class="lbl">Formule</div><div class="seg"><span class="on">Tu</span><span>Vous</span></div>
+      <div class="lbl">Ton</div><div class="seg"><span class="on">Sympa</span><span>Cordial</span><span>Ferme</span><span>Drôle</span></div>
+      <div class="lbl">Longueur</div><div class="seg"><span class="on">Court</span><span>Détaillé</span></div>
+      <div class="lbl">Paiement</div><div class="seg"><span class="on">Wero</span><span>RIB</span><span>Aucun</span></div>
+      <div class="msg ai-ring ai-glow"><div class="skel" style="width:90%"></div><div class="skel" style="width:70%;margin-top:8px"></div><div class="skel" style="width:40%;margin-top:8px"></div></div>
+      <div class="state"><span class="spark">✦</span><span class="shimmer">Rédaction par IA…</span></div>
+    </div>
+  </div><div class="cap"><b>Rédaction.</b> Changer un réglage relance la rédaction ; le montant est vérifié (jamais inventé).</div></div>
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">✕</div>Demander à Léa<div class="rb">⋯</div></div>
+    <div class="sheet" style="top:100px">
+      <div class="lbl">Formule</div><div class="seg"><span class="on">Tu</span><span>Vous</span></div>
+      <div class="lbl">Ton</div><div class="seg"><span>Sympa</span><span>Cordial</span><span class="on">Ferme</span><span>Drôle</span></div>
+      <div class="lbl">Longueur</div><div class="seg"><span class="on">Court</span><span>Détaillé</span></div>
+      <div class="lbl">Paiement</div><div class="seg"><span class="on">Wero</span><span>RIB</span><span>Aucun</span></div>
+      <div class="msg" style="box-shadow:0 0 0 2px rgba(19,115,74,.3)">Léa, ça fait deux semaines pour les 10,00 € du resto de jeudi 30 oct. : tu peux me les rendre cette semaine ? Wero : 06 12 34 56 78</div>
+      <div class="quote"><span class="spark">✦</span>Rédigé par IA · montant vérifié</div>
+      <div class="ghost">Envoyer…</div>
+    </div>
+  </div><div class="cap"><b>Résultat.</b> L’achat, sa date et le délai sont repris ; le reste vient des réglages.</div></div>
+</div>
+
+<!-- 7 -->
+<section><h2>7 · Relevé PDF</h2>
+<p class="intro">On voit les pages du relevé ; celle en cours est parcourue par le trait irisé, les finies se cochent. Le compteur monte et les opérations trouvées tombent une à une en dessous. (Le fait qu’il n’en trouve qu’une sur ton relevé est un bug à part, à corriger avec ton PDF.)</p></section>
+<div class="row">
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">‹</div>Importer un relevé<div class="rb">⋯</div></div>
+    <div class="sheet" style="top:100px">
+      <div class="state" style="justify-content:center"><span class="spark">✦</span><span class="shimmer">Lecture du relevé par IA…</span></div>
+      <div class="pages"><div class="pg done"><span class="ok">✓</span></div><div class="pg now"><span class="scan"></span></div><div class="pg"></div><div class="pg"></div></div>
+      <div class="count"><b>23</b><small>opérations trouvées · page 2 sur 4</small></div>
+      <div class="bar"><i></i></div>
+      <div class="feed">
+        <div class="tx"><i>🛒</i><div class="m"><b>Carrefour</b><small>14 oct.</small></div><b>52,30 €</b></div>
+        <div class="tx"><i style="background:#D8EEDD">💼</i><div class="m"><b>Salaire</b><small>1 oct.</small></div><b style="color:var(--pos)">+2 400,00 €</b></div>
+        <div class="tx"><i style="background:#FBEFB8">⚡</i><div class="m"><b>Électricité</b><small>3 oct.</small></div><b>64,00 €</b></div>
+        <div class="tx"><i style="background:#EADDF5">📺</i><div class="m"><b>Streaming</b><small>5 oct.</small></div><b>13,49 €</b></div>
+      </div>
+    </div>
+  </div><div class="cap"><b>Pendant.</b> On voit que ça avance et ce qui est trouvé, page après page.</div></div>
+</div>
+
+<div class="note"><b>Points 1 et 5, à discuter</b>
+<ul>
+<li><b>1 · Catégorie par IA.</b> Proposition : remonter le libellé au-dessus de la grille à l’étape 2 (« C’était pour quoi ? » devient un champ, la grille dessous se réordonne dès qu’on tape). La roulette tournerait alors avant qu’on choisisse.</li>
+<li><b>5 · « Pourquoi ? ».</b> L’appui long n’est pas découvrable et le « par jour » n’a pas de texte IA. Je propose de le retirer, ou d’en faire un petit bouton « Pourquoi ? » visible sous le résultat du mois.</li>
+</ul></div>
+</div>

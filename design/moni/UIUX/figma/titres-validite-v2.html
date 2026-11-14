@@ -1,0 +1,131 @@
+<title>Validité des titres</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Retour du 8 nov. : chaque rechargement de titres (chèques-repas, éco-chèques) a sa validité ; on dépense le plus
+   ancien d'abord ; ce qui reste expire tout seul. Pour tous les pays. Style Saison, novembre, données inventées. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6; --alert:#B3261E;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.amount{font:800 40px var(--display);text-align:center;margin-top:8px}
+.sub{font:600 12.5px var(--text);text-align:center;opacity:.75}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:0 14px}
+.f{display:flex;justify-content:space-between;align-items:center;min-height:44px;font:600 13.5px var(--text);border-top:1px solid var(--sheet)}
+.f:first-child{border-top:0}
+.f span:first-child{color:var(--soft)}
+.k{font:700 11px var(--text);color:var(--soft)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:700 12.5px var(--text);padding:7px 12px;border-radius:99px;background:var(--card)}
+.pill.on{background:var(--ink);color:#fff}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.btn{background:var(--ink);color:#fff;border-radius:16px;text-align:center;font:700 15px var(--text);padding:13px;margin-top:auto}
+.big{font:800 34px var(--display);letter-spacing:-.5px}
+.lot{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.lot:first-child{border-top:0}
+.lot .t{flex:1;font:600 13.5px var(--text)} .lot .t small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.lot b{font:800 15px var(--display)}
+.bar{height:6px;border-radius:6px;background:var(--neutral);position:relative;margin-top:5px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--ink)}
+.warn{background:var(--warn-bg);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.warn .ic{font-size:18px}
+.warn b{font:800 14px var(--display);display:block}
+.warn span{font:500 12.5px var(--text);color:#6B4A1E}
+.tx{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font:600 13.5px var(--text)}
+.tx small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Validité des titres</h1>
+  <p>Retour du 8 novembre. Chaque rechargement de titres (chèques-repas, éco-chèques, titres-restaurant…) a sa propre date de fin. Moni dépense le plus ancien d’abord, prévient un mois avant, et ce qui reste expire tout seul. Pour tous les pays, rien de spécial à la Belgique. Données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Annuler</span><span>Revenu</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="amount">176,00&nbsp;€</div><div class="sub">Chèques-repas · 2 nov.</div></div>
+      <div class="sheet" style="top:170px">
+        <div class="card">
+          <div class="f"><span>Vers</span><span>🎫 Chèques-repas</span></div>
+          <div class="f"><span>Date</span><span>2 nov. 2026</span></div>
+        </div>
+        <div class="k">Valable</div>
+        <div class="pills"><span class="pill">3 mois</span><span class="pill on">1 an</span><span class="pill">2 ans</span><span class="pill">Une date…</span><span class="pill">Sans fin</span></div>
+        <div class="note">Jusqu’au 2 novembre 2027. Ce qui en reste ce jour-là expire tout seul (dépense « Titres expirés »).</div>
+        <div class="btn">Enregistrer</div>
+      </div>
+    </div>
+    <div class="cap">1. Un rechargement vers un compte titres : « Valable », 1 an d’office (la durée habituelle du compte), modifiable. Rien à faire de plus.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>🎫 Chèques-repas</span><span class="rb">⋯</span></div>
+        <div class="k" style="color:var(--tint-ink);opacity:.7;margin-top:14px">Solde</div><div class="big">214,00&nbsp;€</div></div>
+      <div class="sheet" style="top:186px">
+        <div class="k">Par rechargement, le plus ancien d’abord</div>
+        <div class="card" style="padding:4px 14px">
+          <div class="lot"><span class="t">Décembre 2025<small>expire le 2 déc. · dépensé en premier</small><div class="bar"><i style="width:81%"></i></div></span><b style="color:var(--warn)">38,00&nbsp;€</b></div>
+          <div class="lot"><span class="t">Novembre 2026<small>valable jusqu’au 2 nov. 2027</small><div class="bar"><i style="width:0%"></i></div></span><b>176,00&nbsp;€</b></div>
+        </div>
+        <div class="card">
+          <div class="f"><span>Durée habituelle</span><span>1 an ›</span></div>
+          <div class="f"><span>Plafond par jour</span><span>désactivé ›</span></div>
+        </div>
+        <div class="note">Pour des éco-chèques : un autre compte titres, « Éco-chèques », avec une durée habituelle de 2 ans.</div>
+      </div>
+    </div>
+    <div class="cap">2. La fiche du compte : ce qui reste de chaque rechargement, avec sa date de fin. Les dépenses puisent dans le plus ancien. La durée habituelle se règle ici.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Novembre</div><div style="font:600 12px var(--text);opacity:.75">jour 21 sur 30</div></div>
+      <div class="sheet" style="top:150px">
+        <div class="warn"><span class="ic">🎫</span><div><b>38 € de chèques-repas expirent le 2 décembre</b><span>Le reste de décembre 2025. Dépensez-les d’abord : Moni les prend en premier.</span></div></div>
+        <div class="k" style="margin-top:6px">Le 2 décembre</div>
+        <div class="card" style="padding:4px 14px">
+          <div class="tx"><span>🎫 Titres expirés<small>Chèques-repas · rechargement de décembre 2025</small></span><b style="color:var(--alert)">−38,00&nbsp;€</b></div>
+        </div>
+        <div class="note">Créée toute seule à la date, hors budget (ce n’est pas une dépense de la vie courante) : le solde colle à la réalité. Si l’émetteur a prolongé, supprimez-la ou changez la date du rechargement.</div>
+      </div>
+    </div>
+    <div class="cap">3. Un mois avant : la carte de l’accueil, précise au rechargement. À la date : l’expiration enregistrée toute seule.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Pour tous les comptes titres, dans tous les pays : chèques-repas, éco-chèques, titres-restaurant, chèques cadeaux.</li>
+    <li>Chaque entrée d’argent sur le compte (revenu ou virement) est un rechargement, avec une date de fin (durée habituelle du compte, modifiable ; « sans fin » possible).</li>
+    <li>Les dépenses puisent dans le rechargement le plus ancien encore valable (comme les émetteurs).</li>
+    <li>Alerte un mois avant ; à la date, ce qui reste devient une dépense « Titres expirés », hors budget.</li>
+    <li>Remplace l’expiration unique du compte d’aujourd’hui (reprise comme durée habituelle).</li>
+  </ul>
+</div>
+</div>

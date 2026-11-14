@@ -1,0 +1,218 @@
+<title>Widgets interactifs</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 52 : widgets interactifs. Style Saison, novembre. Données inventées. Page claire volontairement (maquette d'écran). */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#EEE8E2;
+  --ink:#1B1714; --soft:#6F6760; --tint:#F2CDBE; --tint-ink:#3A1D13;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#E8A23A;
+  --exp:#FBE3D3; --bill:#E8DFF5; --inc:#DDEBF7;
+  --sb-red:#FF3B30;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif;
+  --text:'Figtree',-apple-system,'Helvetica Neue',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+header h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p,.sec p{margin:0;max-width:72ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.sec{display:flex;flex-direction:column;gap:14px}
+.sec h2{font:800 22px var(--display);margin:0}
+.row{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.cap{font:600 12.5px var(--text);color:var(--page-soft);text-align:center;max-width:340px;line-height:1.4}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.num{font-variant-numeric:tabular-nums}
+
+/* Écran d'accueil */
+.phone{width:390px;max-width:100%;height:844px;border-radius:54px;padding:62px 22px 30px;position:relative;overflow:hidden;
+  background:linear-gradient(170deg,#C98F78 0%,#8E5E58 38%,#4A3C52 75%,#2A2638 100%);box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.phone .time{position:absolute;top:18px;left:44px;color:#fff;font:600 16px -apple-system,sans-serif}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 18px}
+.app{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font:500 11px -apple-system,sans-serif}
+.app i{width:62px;height:62px;border-radius:14px;background:rgba(255,255,255,.28);display:block}
+.app i.moni{background:#E3DDFB;display:grid;place-items:center;font:800 40px var(--display);color:#111;font-style:normal}
+
+/* Widgets */
+.w{background:var(--sheet);border-radius:22px;color:var(--ink);position:relative;overflow:hidden}
+.w.s{width:158px;height:158px;padding:14px}
+.w.m{width:338px;max-width:100%;height:158px;padding:14px 14px 12px}
+.span2{grid-column:span 2}.span4{grid-column:span 4}
+.wlabel{font:700 12px var(--text);color:var(--soft);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.wlabel .cnt{background:var(--warn);color:#fff;border-radius:99px;font:800 11px var(--display);padding:1px 7px}
+.big{font:800 26px var(--display);letter-spacing:-.3px}
+.small{font:500 11px var(--text);color:var(--soft)}
+.bar{height:7px;border-radius:7px;background:var(--card);overflow:hidden;position:relative}
+.bar b{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:7px}
+.bar.over b{background:var(--alert)}
+.bar .today{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--soft);border-radius:2px}
+
+/* À pointer */
+.tx{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid var(--line)}
+.tx:first-of-type{border-top:0}
+.emoji{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none}
+.tx .n{flex:1;min-width:0;font:600 13px var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .n small{display:block;font:500 10.5px var(--text);color:var(--soft)}
+.tx .a{font:800 14px var(--display)}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--warn);flex:none;display:grid;place-items:center;position:relative}
+.ck.on{background:var(--pos);border-color:var(--pos)}
+.ck.on::after{content:"";width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.tx.done .n,.tx.done .a{color:var(--soft)}
+.touch{position:absolute;width:38px;height:38px;border-radius:50%;background:rgba(27,23,20,.14);border:2px solid rgba(27,23,20,.25);pointer-events:none}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.empty .ok{width:34px;height:34px;border-radius:50%;background:var(--pos-bg);display:grid;place-items:center}
+.empty .ok::after{content:"";width:12px;height:6px;border:3px solid var(--pos);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-2px)}
+
+/* Enveloppe */
+.next{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.next svg{width:15px;height:15px}
+.dots{display:flex;gap:4px;justify-content:center}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.tag{display:inline-block;font:700 10px var(--text);color:var(--alert);background:var(--alert-bg);border-radius:99px;padding:2px 7px}
+
+/* Veille */
+.standby{width:844px;max-width:100%;aspect-ratio:844/390;border-radius:44px;background:#000;color:#fff;padding:5% 6%;
+  display:grid;grid-template-columns:1fr 1fr;gap:5%;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.sbw{border-radius:28px;background:#1C1C1E;padding:7%;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.sbw .k{font:700 clamp(11px,1.8vw,16px) var(--text);color:#B9B3AE}
+.sbw .v{font:800 clamp(34px,7.6vw,74px)/1 var(--display);letter-spacing:-1px}
+.sbw .u{font:600 clamp(11px,1.8vw,16px) var(--text);color:#B9B3AE}
+.sbw .bar{background:#38383A;height:10px}.sbw .bar b{background:#F2CDBE}
+.clock{display:flex;flex-direction:column;justify-content:center;align-items:center;font:800 clamp(48px,11vw,110px)/1 var(--display);color:#F2CDBE;letter-spacing:-2px}
+.clock small{font:600 clamp(12px,1.9vw,17px) var(--text);color:#B9B3AE;letter-spacing:0}
+.standby.night{color:var(--sb-red)}
+.night .sbw{background:#000;border:1px solid #3A0A08}
+.night .sbw .k,.night .sbw .u,.night .clock small{color:#8E1F18}
+.night .sbw .v,.night .clock{color:var(--sb-red)}
+.night .sbw .bar{background:#2A0806}.night .sbw .bar b{background:var(--sb-red)}
+
+.note{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.5;max-width:80ch}
+.note b{font-family:var(--display)}
+@media (max-width:640px){.phone{height:auto;padding-bottom:40px}.standby{grid-template-columns:1fr;aspect-ratio:auto;padding:22px}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Widgets interactifs</h1>
+  <p>Point 52. Trois ajouts pour se servir de Moni sans l’ouvrir : pointer depuis l’écran d’accueil, changer d’enveloppe d’un toucher, et un grand « reste à vivre » en mode Veille. Novembre, données inventées.</p>
+</header>
+
+<section class="sec">
+  <h2>Sur l’écran d’accueil</h2>
+  <div class="row">
+    <div class="col">
+      <div class="phone">
+        <div class="time">9:41</div>
+        <div class="grid">
+          <div class="w m span4" style="grid-column:span 4">
+            <div class="wlabel"><span>À pointer</span><span class="cnt num">3</span></div>
+            <div style="margin-top:6px">
+              <div class="tx"><span class="emoji" style="background:var(--exp)">🛒</span><span class="n">Carrefour<small>Aujourd’hui · Compte courant</small></span><span class="a num">52,30&nbsp;€</span><span class="ck"></span></div>
+              <div class="tx"><span class="emoji" style="background:var(--exp)">🥖</span><span class="n">Boulangerie<small>Hier</small></span><span class="a num">4,20&nbsp;€</span><span class="ck"></span></div>
+              <div class="tx"><span class="emoji" style="background:var(--exp)">⛽</span><span class="n">Essence<small>23 nov.</small></span><span class="a num">61,00&nbsp;€</span><span class="ck"></span></div>
+            </div>
+          </div>
+          <div class="w s span2">
+            <div class="wlabel"><span>🍽️ Sorties</span></div>
+            <a class="next" aria-label="Enveloppe suivante"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1714" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+            <div style="margin-top:22px"><span class="tag">Dépassé</span></div>
+            <div class="big num" style="color:var(--alert);margin-top:4px">14&nbsp;€</div>
+            <div class="bar over" style="margin-top:8px"><b style="width:100%"></b></div>
+            <div class="dots" style="margin-top:10px"><i></i><i class="on"></i><i></i><i></i></div>
+          </div>
+          <div class="w s span2">
+            <div class="wlabel"><span>Reste à vivre</span></div>
+            <div class="big num" style="margin-top:30px">38&nbsp;€</div>
+            <div class="small">par jour · 9 jours</div>
+            <div class="bar" style="margin-top:10px"><b style="width:72%"></b><span class="today" style="left:69%"></span></div>
+          </div>
+          <div class="app"><i class="moni">m</i>Moni</div><div class="app"><i></i>Plans</div><div class="app"><i></i>Photos</div><div class="app"><i></i>Météo</div>
+        </div>
+      </div>
+      <div class="cap">Le widget « À pointer » en taille moyenne, l’enveloppe avec sa flèche, le reste à vivre (déjà existant).</div>
+    </div>
+
+    <div class="col" style="align-items:flex-start;gap:18px">
+      <div class="col">
+        <div class="w m" style="background:var(--sheet)">
+          <div class="wlabel"><span>À pointer</span><span class="cnt num">2</span></div>
+          <div style="margin-top:6px">
+            <div class="tx done"><span class="emoji" style="background:var(--exp)">🛒</span><span class="n">Carrefour<small>Pointée</small></span><span class="a num">52,30&nbsp;€</span><span class="ck on"></span></div>
+            <div class="tx"><span class="emoji" style="background:var(--exp)">🥖</span><span class="n">Boulangerie<small>Hier</small></span><span class="a num">4,20&nbsp;€</span><span class="ck"></span></div>
+            <div class="tx"><span class="emoji" style="background:var(--exp)">⛽</span><span class="n">Essence<small>23 nov.</small></span><span class="a num">61,00&nbsp;€</span><span class="ck"></span></div>
+          </div>
+          <span class="touch" style="right:8px;top:36px"></span>
+        </div>
+        <div class="cap">1. On touche le rond : coche verte, « tic » et vibration. La ligne reste grisée jusqu’au prochain rafraîchissement, puis la suivante remonte.</div>
+      </div>
+      <div class="row" style="gap:18px">
+        <div class="col">
+          <div class="w s">
+            <div class="wlabel"><span>À pointer</span><span class="cnt num">3</span></div>
+            <div style="margin-top:4px">
+              <div class="tx"><span class="n">Carrefour</span><span class="ck" style="width:22px;height:22px"></span></div>
+              <div class="tx"><span class="n">Boulangerie</span><span class="ck" style="width:22px;height:22px"></span></div>
+              <div class="tx"><span class="n">Essence</span><span class="ck" style="width:22px;height:22px"></span></div>
+            </div>
+          </div>
+          <div class="cap">Petit format : noms seuls.</div>
+        </div>
+        <div class="col">
+          <div class="w s"><div class="empty"><span class="ok"></span><b style="font:800 15px var(--display)">Tout est pointé</b><span class="small">Rien en attente</span></div></div>
+          <div class="cap">Plus rien à pointer.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>L’enveloppe qui change d’un toucher</h2>
+  <p>La flèche passe à l’enveloppe suivante (celles que tu suis), dans l’ordre du budget ; les points en bas disent où on en est. Le choix « fixe » dans le menu de modification du widget reste possible.</p>
+  <div class="row">
+    <div class="col"><div class="w s">
+      <div class="wlabel"><span>🛒 Courses</span></div><a class="next"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1714" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+      <div class="small" style="margin-top:24px">Reste</div><div class="big num">147,60&nbsp;€</div>
+      <div class="bar" style="margin-top:8px"><b style="width:58%"></b><span class="today" style="left:69%"></span></div>
+      <div class="dots" style="margin-top:10px"><i class="on"></i><i></i><i></i><i></i></div></div><div class="cap">Courses</div></div>
+    <div class="col"><div class="w s">
+      <div class="wlabel"><span>🍽️ Sorties</span></div><a class="next"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1714" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+      <div style="margin-top:22px"><span class="tag">Dépassé</span></div><div class="big num" style="color:var(--alert);margin-top:4px">14&nbsp;€</div>
+      <div class="bar over" style="margin-top:8px"><b style="width:100%"></b></div>
+      <div class="dots" style="margin-top:10px"><i></i><i class="on"></i><i></i><i></i></div></div><div class="cap">un toucher : Sorties</div></div>
+    <div class="col"><div class="w s">
+      <div class="wlabel"><span>🚗 Transport</span></div><a class="next"><svg viewBox="0 0 24 24" fill="none" stroke="#1B1714" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></a>
+      <div class="small" style="margin-top:24px">Reste</div><div class="big num">39&nbsp;€</div>
+      <div class="bar" style="margin-top:8px"><b style="width:74%;background:var(--warn)"></b><span class="today" style="left:69%"></span></div>
+      <div class="dots" style="margin-top:10px"><i></i><i></i><i class="on"></i><i></i></div></div><div class="cap">encore un : Transport (un peu vite, en orange)</div></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>Mode Veille</h2>
+  <p>iPhone en charge, posé à l’horizontale. À gauche le widget Moni, à droite l’horloge d’iOS. La nuit, iOS passe tout en rouge ; le widget suit.</p>
+  <div class="row">
+    <div class="col">
+      <div class="standby">
+        <div class="sbw"><div class="k">Reste à vivre</div><div><div class="v num">38&nbsp;€</div><div class="u">par jour · encore 9 jours</div></div><div class="bar"><b style="width:72%"></b></div></div>
+        <div class="clock">9:41<small>mercredi 25 novembre</small></div>
+      </div>
+      <div class="cap">Le jour</div>
+    </div>
+    <div class="col">
+      <div class="standby night">
+        <div class="sbw"><div class="k">Reste à vivre</div><div><div class="v num">38&nbsp;€</div><div class="u">par jour · encore 9 jours</div></div><div class="bar"><b style="width:72%"></b></div></div>
+        <div class="clock">23:12<small>mercredi 25 novembre</small></div>
+      </div>
+      <div class="cap">La nuit</div>
+    </div>
+  </div>
+</section>
+
+<div class="note"><b>À savoir.</b> Un widget n’écrit pas directement dans tes données : le pointage est mis en file et appliqué dès que Moni s’ouvre (ou se réveille en arrière-plan), comme le widget favori aujourd’hui. Le widget, lui, montre la coche tout de suite. En lecture seule (abonnement fini, rôle lecteur), les ronds disparaissent et un toucher ouvre Moni. Le mode discret masque les montants partout.</div>
+</div>

@@ -1,0 +1,129 @@
+<title>Un seul « par jour »</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Retour du 9 nov. : l'accueil disait 27 € par jour et « Jusqu'à la paie » 54 €. Deux calculs (budget, compte) sous le
+   même nom. Ici : un seul chiffre partout, le plus prudent des deux, et l'autre expliqué. Données inventées. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.month{font:800 40px var(--display);letter-spacing:-1px;margin-top:8px}
+.perday{display:inline-flex;align-items:center;gap:6px;font:700 12.5px var(--text);background:var(--chip);border-radius:99px;padding:6px 11px;margin-top:8px}
+.ring{outline:2px solid var(--tint-ink);outline-offset:2px}
+.big{font:800 40px var(--display);letter-spacing:-1px;line-height:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two div{background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.two div.on{background:var(--ink);color:#fff}
+.two div.on small{color:rgba(255,255,255,.7)}
+.two b{font:800 19px var(--display)}
+.two small{font:600 10.5px var(--text);color:var(--soft);line-height:1.35}
+.l{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font:600 13px var(--text)}
+.l:first-child{border-top:0}
+.l .t{flex:1} .l .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.l b{font:800 13.5px var(--display)}
+.tag{display:inline-block;font:700 11px var(--text);border-radius:99px;padding:4px 9px;background:var(--warn-bg);color:var(--warn)}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Un seul « par jour »</h1>
+  <p>Avant : l’accueil donnait le « par jour » du budget (ce qui reste dans les enveloppes) et « Jusqu’à la paie » celui du compte (le solde moins les factures). Deux chiffres différents sous le même nom. Ici, l’accueil et « Jusqu’à la paie » montrent le même chiffre : le plus prudent des deux. L’autre est expliqué juste en dessous. Données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="month">Novembre</div><div style="font:600 12px var(--text);opacity:.75">jour 9 sur 30 · encore 22 jours</div>
+        <div class="perday ring">18,40 € par jour jusqu’au 30 nov.</div></div>
+      <div class="sheet" style="top:186px">
+        <div class="card"><div class="k">Enveloppes</div></div>
+        <div class="card"><div class="k">À pointer</div></div>
+      </div>
+    </div>
+    <div class="cap">1. L’accueil, inchangé : le « par jour » (ici 18,40 €, d’après le budget). Le toucher ouvre « Jusqu’à la paie ».</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Fermer</span><span>Jusqu’à la paie</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="k" style="color:var(--tint-ink);opacity:.7;margin-top:14px">Par jour d’ici le 30 nov.</div>
+        <div class="big">18,40&nbsp;€</div>
+        <div style="font:600 12px var(--text);opacity:.8">22 jours · d’après votre budget</div></div>
+      <div class="sheet" style="top:206px">
+        <div class="two">
+          <div class="on"><small>Selon votre budget</small><b>18,40 €</b><small>ce qui reste dans vos enveloppes</small></div>
+          <div><small>Selon votre compte</small><b>41,20 €</b><small>le solde, une fois les factures payées</small></div>
+        </div>
+        <div class="note">Votre compte suit sans souci : il permettrait 41,20 € par jour. C’est votre budget qui fixe le rythme.</div>
+        <div class="k">Factures d’ici la paie</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="l"><span class="t">Assurance moto<small>10 nov.</small></span><b>49,20&nbsp;€</b></div>
+        </div>
+        <div class="k">Peut passer au mois suivant</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="l"><span class="t">Cadeau anniversaire<small>12 nov.</small></span><span class="tag" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">Décaler</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">2. Cas courant : le budget est plus serré que le compte. Le grand chiffre est le même que sur l’accueil ; les deux calculs côte à côte, le retenu en noir, et une phrase qui dit pourquoi.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Fermer</span><span>Jusqu’à la paie</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="k" style="color:var(--tint-ink);opacity:.7;margin-top:14px">Par jour d’ici le 30 nov.</div>
+        <div class="big">12,50&nbsp;€</div>
+        <div style="font:600 12px var(--text);opacity:.8">22 jours · limité par votre compte</div></div>
+      <div class="sheet" style="top:206px">
+        <div class="two">
+          <div><small>Selon votre budget</small><b>30,00 €</b><small>ce qui reste dans vos enveloppes</small></div>
+          <div class="on"><small>Selon votre compte</small><b>12,50 €</b><small>le solde, une fois les factures payées</small></div>
+        </div>
+        <div class="note">Vos enveloppes permettraient 30 € par jour, mais le compte ne suivrait pas avec les factures à venir. Décaler ce qui peut attendre donnerait 19,80 € par jour.</div>
+        <div class="k">Factures d’ici la paie</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="l"><span class="t">Loyer<small>15 nov.</small></span><b>750&nbsp;€</b></div>
+          <div class="l"><span class="t">Énergie<small>20 nov.</small></span><b>82&nbsp;€</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">3. Cas plus rare : le compte est plus serré que le budget. C’est lui qui passe en grand, « limité par votre compte », et l’accueil affiche le même 12,50 €.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Par jour selon le budget : prévu moins dépensé des enveloppes du mois, divisé par les jours restants (comme aujourd’hui sur l’accueil).</li>
+    <li>Par jour selon le compte : solde des comptes de l’accueil, moins les factures et ce qui peut attendre d’ici la paie, divisé par les jours jusqu’à la paie.</li>
+    <li>Le chiffre affiché partout (accueil, « Jusqu’à la paie », widget) est le plus petit des deux ; la vue « Jusqu’à la paie » montre les deux et dit lequel fixe le rythme.</li>
+    <li>Sans budget prévisionnel : seul le calcul du compte existe, il est affiché seul.</li>
+  </ul>
+</div>
+</div>

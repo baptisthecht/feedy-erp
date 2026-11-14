@@ -1,0 +1,180 @@
+<title>Pourquoi ce résultat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Retours du 11 nov. sur les fonctions IA : 3 (ticket depuis la saisie), 4 (recherche), 6 (message de remboursement),
+   7 (relevé PDF). Même langage que la lecture de facture : couleurs IA (orange, rose, violet, bleu), contour qui tourne,
+   reflet qui passe. Style Saison, novembre, données inventées. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --ink:#1B1714; --soft:#6F6760; --faint:#C9C0B7;
+  --pos:#13734A; --pos-bg:#DCEFE2; --action:#1B1714;
+  --ai1:#FF8A3D; --ai2:#F2547D; --ai3:#9A6BFF; --ai4:#3FA2FF;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+h2{font:800 22px var(--display);margin:0 0 4px}
+.intro{margin:0;max-width:82ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.45}
+.cap b{color:var(--page-ink)}
+.phone{width:320px;max-width:100%;height:660px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:48px 16px 0;color:var(--tint-ink);display:flex;align-items:center;justify-content:space-between;font:800 17px var(--display)}
+.rb{width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.hero{text-align:center;color:var(--tint-ink);padding-top:18px}
+.hero b{font:800 44px var(--display);letter-spacing:-1px;display:block;line-height:1.1}
+.hero small{font:600 12.5px var(--text);opacity:.75}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+.ai-ring{position:relative}
+.ai-ring::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;
+  background:conic-gradient(from var(--a),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1));animation:spin 1.6s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.ai-glow{box-shadow:0 0 0 4px rgba(154,107,255,.10),0 8px 26px rgba(242,84,125,.16)}
+.shimmer{background:linear-gradient(90deg,var(--soft) 0%,var(--soft) 35%,var(--ink) 50%,var(--soft) 65%,var(--soft) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.8s linear infinite}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,#EEE8E1 0%,#EEE8E1 30%,rgba(242,84,125,.18) 42%,rgba(63,162,255,.22) 52%,#EEE8E1 64%,#EEE8E1 100%);background-size:260% 100%;animation:shine 1.5s linear infinite}
+.spark{font-size:13px;background:linear-gradient(135deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+
+/* 3 — saisie */
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
+.keys div{height:46px;border-radius:14px;background:var(--card);display:grid;place-items:center;font:700 20px var(--display)}
+.cta{height:48px;border-radius:18px;background:var(--action);color:#fff;display:grid;place-items:center;font:800 15px var(--display)}
+.from-doc{align-self:center;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:var(--chip);color:var(--tint-ink);font:700 13px var(--text);margin-top:12px}
+.menu{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.25);padding:8px;display:flex;flex-direction:column}
+.menu div{padding:13px 12px;font:600 14.5px var(--text);display:flex;gap:10px;align-items:center;border-radius:12px}
+.menu div+div{border-top:1px solid var(--line)}
+.dim{position:absolute;inset:0;background:rgba(27,23,20,.35)}
+
+/* 4 — recherche */
+.search{border-radius:14px;background:var(--card);min-height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;font:600 14px var(--text)}
+.search.ai-ring{background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 10px;border-radius:99px;font:700 12px var(--text);background:var(--card)}
+.chip.ai{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4)) border-box;border:1.5px solid transparent}
+.tx{display:flex;align-items:center;gap:10px;padding:9px 2px}
+.tx i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:17px;background:#F6DCCB;flex:none}
+.tx .m{flex:1;min-width:0}
+.tx .m b{display:block;font:600 14px var(--text)}
+.tx .m small{font:500 12px var(--text);color:var(--soft)}
+.tx>b{font:800 14.5px var(--display)}
+.state{font:700 12.5px var(--text);display:flex;align-items:center;gap:6px}
+
+/* 6 — remboursement */
+.msg{border-radius:18px;background:var(--card);padding:14px;font:500 14px/1.45 var(--text);position:relative}
+.msg.ai-ring{background:#fff}
+.lbl{font:700 12.5px var(--text);color:var(--soft);margin-top:2px}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px;gap:3px}
+.seg span{flex:1;text-align:center;padding:7px 4px;border-radius:9px;font:700 12.5px var(--text);color:var(--soft)}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.gen{height:46px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:8px;font:800 15px var(--display);color:#fff;
+  background:linear-gradient(100deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4));background-size:200% 100%;animation:shine 4s linear infinite}
+.ghost{height:44px;border-radius:18px;border:1.5px solid var(--line);display:grid;place-items:center;font:700 14px var(--text)}
+.quote{font:600 12px var(--text);color:var(--soft);display:flex;gap:6px;align-items:center}
+
+/* 7 — relevé */
+.pages{display:flex;gap:8px;justify-content:center;margin-top:4px}
+.pg{width:56px;height:74px;border-radius:7px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden}
+.pg::after{content:"";position:absolute;left:7px;right:7px;top:10px;height:50px;background:repeating-linear-gradient(#ECE6DF 0 3px,transparent 3px 8px)}
+.pg.done{border-color:rgba(19,115,74,.5)}
+.pg.now .scan{position:absolute;left:0;right:0;height:20px;top:-20px;z-index:1;background:linear-gradient(180deg,transparent,rgba(63,162,255,.28) 50%,transparent);animation:scan2 1.4s ease-in-out infinite}
+.pg.now .scan::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4))}
+@keyframes scan2{to{top:78px}}
+.pg .ok{position:absolute;right:4px;bottom:4px;width:16px;height:16px;border-radius:99px;background:var(--pos);color:#fff;font:800 9px var(--text);display:grid;place-items:center;z-index:2}
+.count{text-align:center}
+.count b{font:800 34px var(--display);display:block;line-height:1}
+.count small{font:600 12.5px var(--text);color:var(--soft)}
+.bar{height:6px;border-radius:3px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;width:55%;border-radius:3px;background:linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4));background-size:200% 100%;animation:shine 2s linear infinite}
+.feed{display:flex;flex-direction:column;gap:2px}
+.feed .tx{animation:pop .45s cubic-bezier(.2,.85,.25,1) both}
+.feed .tx:nth-child(2){animation-delay:.15s}.feed .tx:nth-child(3){animation-delay:.3s}.feed .tx:nth-child(4){animation-delay:.45s}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+.note{background:var(--card);border-radius:18px;padding:14px 16px;max-width:1000px;font-size:14.5px;line-height:1.55}
+.note ul{margin:6px 0 0;padding-left:20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<style>
+.res{margin:14px 16px 0;color:var(--tint-ink)}
+.res small{font:600 12.5px var(--text);opacity:.8}
+.res b{display:block;font:800 40px var(--display);letter-spacing:-1px;line-height:1.1}
+.cmp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font:600 12.5px var(--text)}
+.why{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;background:var(--chip);font:700 12.5px var(--text);color:var(--tint-ink)}
+.why .spark{font-size:12px}
+.blk{background:var(--card);border-radius:18px;padding:14px}
+.blk h4{margin:0 0 6px;font:800 15px var(--display)}
+.rs{display:flex;align-items:center;gap:10px;padding:9px 0}
+.rs+.rs{border-top:1px solid var(--line)}
+.rs i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:16px;flex:none}
+.rs .m{flex:1;min-width:0}
+.rs .m b{display:block;font:600 14px var(--text)}
+.rs .m small{font:500 12px var(--text);color:var(--soft)}
+.delta{font:800 14px var(--display);text-align:right}
+.delta.up{color:#B4232C}.delta.down{color:var(--pos)}
+.dbar{height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
+.dbar span{display:block;height:100%;border-radius:3px}
+.ai-box{border-radius:18px;padding:14px;background:#fff;font:500 14.5px/1.5 var(--text)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;font:800 16px var(--display)}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--faint);margin:0 auto 6px}
+.overlay{position:absolute;inset:0;background:rgba(27,23,20,.35)}
+.bs{position:absolute;left:0;right:0;bottom:0;top:150px;background:var(--sheet);border-radius:28px 28px 0 0;padding:10px 16px 18px;display:flex;flex-direction:column;gap:12px}
+</style>
+<div class="wrap">
+<header><h1>Pourquoi ce résultat ?</h1>
+<p class="intro">Retour du 11 nov. : l’appui long ne se découvre pas et le « par jour » n’a rien d’utile. Proposition : un seul « Pourquoi ? » visible, sur le résultat du mois, à côté de la comparaison avec le mois d’avant. La feuille montre d’abord les raisons calculées (immédiates, sans IA), et la phrase rédigée par IA arrive au-dessus avec le contour irisé. Le « Pourquoi » du par jour est retiré. Données inventées.</p></header>
+<div class="row">
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">☰</div>Novembre<div class="rb">⋯</div></div>
+    <div class="res"><small>Résultat du mois</small><b>+212,40 €</b>
+      <div class="cmp">268 € de moins qu’en octobre à la même date <span class="why"><span class="spark">✦</span>Pourquoi ?</span></div></div>
+    <div class="sheet" style="top:230px">
+      <div class="blk"><h4>Par jour</h4><div style="font:800 26px var(--display)">24,50 €</div><small style="color:var(--soft);font:500 12.5px var(--text)">jusqu’au 4 déc.</small></div>
+      <div class="blk"><h4>Enveloppes</h4><div class="skel" style="width:80%;animation:none"></div><div class="skel" style="width:60%;margin-top:8px;animation:none"></div></div>
+    </div>
+  </div><div class="cap"><b>Accueil.</b> « Pourquoi ? » en pastille, à côté de la comparaison : visible, un seul toucher. N’apparaît que s’il y a un écart d’au moins 1 €.</div></div>
+
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">☰</div>Novembre<div class="rb">⋯</div></div>
+    <div class="overlay"></div>
+    <div class="bs">
+      <div class="grab"></div>
+      <div class="sheet-head">Pourquoi ce résultat ?<span class="rb" style="background:var(--card)">✕</span></div>
+      <div style="font:800 19px/1.25 var(--display)">+212 € ce mois-ci, contre +480 € en octobre à la même date.</div>
+      <div class="ai-box ai-ring ai-glow"><div class="skel" style="width:95%"></div><div class="skel" style="width:85%;margin-top:9px"></div><div class="skel" style="width:50%;margin-top:9px"></div></div>
+      <div class="state"><span class="spark">✦</span><span class="shimmer">Analyse de vos chiffres par IA…</span></div>
+      <div class="blk">
+        <div class="rs"><i style="background:#F6DCCB">🍽️</i><div class="m"><b>Restaurants</b><small>148 € contre 42 €</small><div class="dbar"><span style="width:78%;background:#E9A3A8"></span></div></div><div class="delta up">+106 €</div></div>
+        <div class="rs"><i style="background:#F7E7C4">🚗</i><div class="m"><b>Voiture</b><small>210 € contre 95 €</small><div class="dbar"><span style="width:60%;background:#E9A3A8"></span></div></div><div class="delta up">+115 €</div></div>
+        <div class="rs"><i style="background:#D8EEDD">🛒</i><div class="m"><b>Courses</b><small>180 € contre 227 €</small><div class="dbar"><span style="width:25%;background:#9FD3B5"></span></div></div><div class="delta down">−47 €</div></div>
+      </div>
+    </div>
+  </div><div class="cap"><b>Ouverture.</b> Les raisons sont là tout de suite ; seule la phrase attend, dans sa bulle au contour irisé.</div></div>
+
+  <div class="col"><div class="phone">
+    <div class="head"><div class="rb">☰</div>Novembre<div class="rb">⋯</div></div>
+    <div class="overlay"></div>
+    <div class="bs">
+      <div class="grab"></div>
+      <div class="sheet-head">Pourquoi ce résultat ?<span class="rb" style="background:var(--card)">✕</span></div>
+      <div style="font:800 19px/1.25 var(--display)">+212 € ce mois-ci, contre +480 € en octobre à la même date.</div>
+      <div class="ai-box" style="background:var(--card)">Surtout la voiture (+115 €, la révision) et les restaurants (+106 €). Les courses compensent un peu : 47 € de moins.</div>
+      <div class="quote"><span class="spark">✦</span>Rédigé par IA à partir de vos chiffres</div>
+      <div class="blk">
+        <div class="rs"><i style="background:#F7E7C4">🚗</i><div class="m"><b>Voiture</b><small>210 € contre 95 €</small><div class="dbar"><span style="width:60%;background:#E9A3A8"></span></div></div><div class="delta up">+115 €</div></div>
+        <div class="rs"><i style="background:#F6DCCB">🍽️</i><div class="m"><b>Restaurants</b><small>148 € contre 42 €</small><div class="dbar"><span style="width:78%;background:#E9A3A8"></span></div></div><div class="delta up">+106 €</div></div>
+        <div class="rs"><i style="background:#D8EEDD">🛒</i><div class="m"><b>Courses</b><small>180 € contre 227 €</small><div class="dbar"><span style="width:25%;background:#9FD3B5"></span></div></div><div class="delta down">−47 €</div></div>
+      </div>
+      <div class="cap" style="align-self:center">Toucher une raison ouvre la catégorie.</div>
+    </div>
+  </div><div class="cap"><b>Rédigé.</b> La phrase cite seulement des montants calculés par Moni (vérifié). Sans IA, la feuille reste utile : constat et raisons.</div></div>
+</div>
+</div>

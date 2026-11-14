@@ -1,0 +1,185 @@
+<title>Solde plancher</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 19 : solde plancher. Style Saison, novembre (mercredi 25), données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C; --warn-bg:#FFF0D6; --on:#34C759;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:78ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.phone.white{background:var(--sheet)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.title{font:800 26px var(--display)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+/* Réglages */
+.nav{padding:46px 16px 8px;display:flex;align-items:center;gap:10px}
+.nav b{font:800 21px var(--display)}
+.group{background:var(--card);border-radius:16px;margin:0 14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font:600 14.5px var(--text)}
+.item:first-child{border-top:0}
+.item small{display:block;font:500 12px var(--text);color:var(--soft);margin-top:2px}
+.tog{width:44px;height:26px;border-radius:13px;background:var(--on);position:relative;flex:none}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.foot{margin:6px 26px 14px;font:500 12px var(--text);color:var(--soft);line-height:1.45}
+.sh{margin:14px 26px 6px;font:700 12px var(--text);color:var(--soft)}
+.big{font:800 22px var(--display);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;margin:8px 14px 0}
+.chips span{font:700 12px var(--text);padding:6px 9px;border-radius:99px;background:var(--card);white-space:nowrap}
+.chips span.on{background:var(--ink);color:#fff}
+/* Prévisionnel */
+.mo{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.mo:first-child{border-top:0}
+.mo .n{font:700 14.5px var(--text)}
+.mo .n small{display:block;font:600 11.5px var(--text);color:var(--soft)}
+.mo .v{font:800 16px var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.mo .v small{display:block;font:700 10.5px var(--text)}
+.mo.w{background:var(--warn-bg);margin:0 -10px;padding:11px 10px;border-radius:12px;border-top-color:transparent}
+.mo.w .v,.mo.w .v small{color:var(--warn)}
+.mo.r .v,.mo.r .v small{color:var(--alert)}
+/* Projection */
+.proj svg{width:100%;height:150px;display:block}
+.sentence{font:700 13px var(--text);color:var(--warn);display:flex;gap:6px;align-items:center}
+/* Calendrier */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .d{font:700 10px var(--text);color:var(--soft);padding-bottom:2px}
+.cal span{font:700 12.5px var(--text);padding:6px 0;border-radius:10px;position:relative}
+.cal span.past{color:#B8AFA6}
+.cal span.today{outline:2px solid var(--ink)}
+.cal span.w{background:var(--warn-bg);color:var(--warn)}
+.cal span.dot::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--soft)}
+.daybox{display:flex;flex-direction:column;gap:6px}
+.mv{display:flex;justify-content:space-between;font:600 13px var(--text)}
+.mv b{font:800 13.5px var(--display)}
+.warnline{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:9px 11px;font:700 12.5px var(--text)}
+/* Notification */
+.notif{border-radius:20px;background:rgba(245,242,238,.95);padding:11px 13px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.notif .top{display:flex;align-items:center;gap:8px;font:600 11.5px -apple-system,sans-serif;color:#5E5852}
+.notif .ic{width:20px;height:20px;border-radius:6px;background:#E3DDFB;display:grid;place-items:center;font:800 13px var(--display);color:#111}
+.notif .tt{font:700 14px -apple-system,sans-serif;margin-top:5px}
+.notif .b{font:400 13.5px -apple-system,sans-serif;line-height:1.3}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Solde plancher</h1>
+  <p>Point 19. Un coussin à ne pas franchir, par exemple 200 € : Moni prévient quand le solde prévu passe dessous, pas seulement sous zéro. Orange sous le plancher, rouge sous zéro. Désactivé par défaut. Novembre, mercredi 25, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone white">
+      <div class="nav"><span class="rb" style="background:var(--card)">‹</span><b>Clôture et prévisions</b></div>
+      <div class="sh">Solde plancher</div>
+      <div class="group">
+        <div class="item"><span>Prévenir sous un plancher<small>en plus du découvert</small></span><span class="tog"></span></div>
+        <div class="item"><span>Plancher</span><span class="big">200&nbsp;€</span></div>
+      </div>
+      <div class="chips"><span>100 €</span><span class="on">200 €</span><span>300 €</span><span>500 €</span><span>Autre</span></div>
+      <div class="foot">Porte sur les comptes affichés à l’accueil (Compte courant). Commun à l’espace : Lola voit le même. Aucun montant n’est bloqué, c’est une ligne d’alerte.</div>
+    </div>
+    <div class="cap">1. Plus › Clôture et prévisions : l’interrupteur et le montant (choix rapides ou montant libre).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="title">Prévisionnel</span><span class="rb">⋯</span></div></div>
+      <div class="sheet" style="top:100px">
+        <div class="k">Solde prévu en fin de mois · Compte courant</div>
+        <div>
+          <div class="mo"><span class="n">Novembre<small>fin le 4 déc.</small></span><span class="v">1&nbsp;134,10&nbsp;€</span></div>
+          <div class="mo w"><span class="n">Décembre<small>fin le 4 janv. · Noël, assurance</small></span><span class="v">142,60&nbsp;€<small>sous le plancher de 200 €</small></span></div>
+          <div class="mo"><span class="n">Janvier<small>fin le 4 févr.</small></span><span class="v">486,20&nbsp;€</span></div>
+          <div class="mo r"><span class="n">Février<small>fin le 4 mars · taxe foncière</small></span><span class="v">−38,00&nbsp;€<small>découvert</small></span></div>
+          <div class="mo"><span class="n">Mars<small>fin le 4 avr.</small></span><span class="v">412,90&nbsp;€</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">2. Prévisionnel : décembre passe sous 200 € (orange, la raison en petit) ; février sous zéro (rouge, comme aujourd’hui).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Novembre</div>
+        <div style="font:600 12px var(--text);opacity:.75">jour 21 sur 30</div>
+      </div>
+      <div class="sheet" style="top:170px">
+        <div class="card proj">
+          <div class="k">Projection · 90 jours</div>
+          <svg viewBox="0 0 280 150" aria-hidden="true">
+            <line x1="0" y1="118" x2="280" y2="118" stroke="#B42318" stroke-width="1" opacity=".5"/>
+            <text x="278" y="114" text-anchor="end" font-family="Figtree" font-weight="700" font-size="9" fill="#B42318" opacity=".7">0 €</text>
+            <line x1="0" y1="96" x2="280" y2="96" stroke="#C2760C" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <text x="278" y="91" text-anchor="end" font-family="Figtree" font-weight="700" font-size="9" fill="#C2760C">plancher 200 €</text>
+            <path d="M0 30 L18 34 L30 70 L52 74 L70 78 L84 104 L96 106 L120 64 L150 62 L166 70 L184 72 L200 122 L214 124 L232 80 L256 82 L280 84" fill="none" stroke="#1B1714" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M84 104 L96 106 L102 96 L80 96 Z" fill="#C2760C" opacity=".35"/>
+            <circle cx="84" cy="104" r="4" fill="#C2760C"/>
+            <circle cx="0" cy="30" r="4" fill="#1B1714"/>
+          </svg>
+          <div class="sentence">● Passe sous 200 € le 28 déc. (142,60 €)</div>
+        </div>
+        <div class="notif">
+          <div class="top"><span class="ic">m</span>MONI<span style="margin-left:auto">9:00</span></div>
+          <div class="tt">Solde prévu sous 200 €</div>
+          <div class="b">Le 28 déc. : 142,60 € sur le compte courant.</div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">3. Accueil : la projection montre le plancher en pointillé et la date du passage dessous. La notification « Découvert prévu » prévient aussi pour le plancher (même réglage).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span style="font:800 20px var(--display)">Décembre</span><span class="rb">›</span></div></div>
+      <div class="sheet" style="top:100px">
+        <div class="cal">
+          <span class="d">L</span><span class="d">M</span><span class="d">M</span><span class="d">J</span><span class="d">V</span><span class="d">S</span><span class="d">D</span>
+          <span class="past">30</span><span>1</span><span>2</span><span>3</span><span>4</span><span class="dot">5</span><span>6</span>
+          <span>7</span><span class="dot">8</span><span>9</span><span class="dot">10</span><span>11</span><span>12</span><span>13</span>
+          <span>14</span><span class="dot">15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+          <span>21</span><span>22</span><span class="dot">23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+          <span class="w dot">28</span><span class="w">29</span><span class="w">30</span><span class="w">31</span><span class="w">1</span><span class="w">2</span><span class="w">3</span>
+        </div>
+        <div class="card daybox">
+          <div class="k">Lundi 28 décembre</div>
+          <div class="mv"><span>🛡️ Assurance auto</span><b>−186,00&nbsp;€</b></div>
+          <div class="mv"><span>Solde prévu le soir</span><b style="color:var(--warn)">142,60&nbsp;€</b></div>
+          <div class="warnline">Sous le plancher de 200 € jusqu’au 4 janv. (salaire).</div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">4. Calendrier des échéances : les jours sous le plancher en orange ; le jour du passage dit pourquoi et jusqu’à quand.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Réglage de l’espace, désactivé par défaut ; un seul montant, sur les comptes affichés à l’accueil (le cumul s’il y en a plusieurs).</li>
+    <li>Orange sous le plancher, rouge sous zéro : Prévisionnel, Projection, Calendrier des échéances. Aucun calcul ne change.</li>
+    <li>La notification « Découvert prévu » (9 h, la veille) prévient aussi du passage sous le plancher, une fois par passage.</li>
+  </ul>
+</div>
+</div>

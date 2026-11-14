@@ -1,0 +1,186 @@
+<title>Budget à la semaine</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 18 : budget à la semaine pour certaines catégories. Style Saison, novembre (mercredi 25), données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C; --warn-bg:#FFF0D6; --exp:#FBE3D3; --on:#34C759;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:78ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.phone.white{background:var(--sheet)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.title{font:800 26px var(--display)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.bar{height:9px;border-radius:9px;background:var(--neutral);position:relative}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--ink)}
+.bar i{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--soft);border-radius:2px}
+.bar.w b{background:var(--warn)}
+.days{display:flex;justify-content:space-between;font:700 9.5px var(--text);color:var(--soft);margin-top:4px;padding:0 1px}
+.days span.on{color:var(--ink)}
+/* Réglage catégorie */
+.nav{padding:46px 16px 8px;display:flex;align-items:center;gap:10px}
+.nav b{font:800 21px var(--display)}
+.group{background:var(--card);border-radius:16px;margin:0 14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font:600 14.5px var(--text)}
+.item:first-child{border-top:0}
+.item small{display:block;font:500 12px var(--text);color:var(--soft);margin-top:2px}
+.tog{width:44px;height:26px;border-radius:13px;background:var(--on);position:relative;flex:none}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tog.off{background:var(--neutral)}.tog.off::after{right:auto;left:2px}
+.seg{display:flex;background:var(--neutral);border-radius:10px;padding:2px;margin:0 14px}
+.seg span{flex:1;text-align:center;font:600 13px var(--text);padding:7px 0;border-radius:8px}
+.seg span.on{background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.foot{margin:6px 26px 14px;font:500 12px var(--text);color:var(--soft);line-height:1.45}
+.sh{margin:14px 26px 6px;font:700 12px var(--text);color:var(--soft)}
+.big{font:800 26px var(--display);font-variant-numeric:tabular-nums}
+/* Budget */
+.line{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.line:first-child{border-top:0}
+.line .h{display:flex;align-items:center;gap:9px}
+.em{width:30px;height:30px;border-radius:9px;background:var(--exp);display:grid;place-items:center;font-size:14px;flex:none}
+.line .n{flex:1;font:600 14px var(--text)}
+.line .n small{display:block;font:600 11.5px var(--text);color:var(--soft)}
+.line .v{font:800 14px var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.line .v small{display:block;font:600 11px var(--text);color:var(--soft)}
+.wk{font:700 10px var(--text);color:var(--tint-ink);background:var(--tint);border-radius:99px;padding:2px 7px;margin-left:5px}
+.weeks{display:flex;gap:4px}
+.weeks span{flex:1;height:5px;border-radius:5px;background:var(--neutral)}
+.weeks span.ok{background:var(--pos)}.weeks span.ko{background:var(--alert)}.weeks span.cur{background:var(--warn)}
+/* Détail */
+.wrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font:600 13.5px var(--text)}
+.wrow:first-child{border-top:0}
+.wrow small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.wrow b{font:800 14px var(--display);font-variant-numeric:tabular-nums}
+.st{font:700 11px var(--text);border-radius:99px;padding:2px 8px}
+.st.ok{color:var(--pos);background:var(--pos-bg)}.st.ko{color:var(--alert);background:var(--alert-bg)}.st.cur{color:var(--warn);background:var(--warn-bg)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Budget à la semaine</h1>
+  <p>Point 18. Une catégorie peut se suivre à la semaine : « Courses, 100 € par semaine ». Le mois reste la règle (le prévu du mois devient 100 € × le nombre de jours ÷ 7), mais la barre et le reste sont ceux de la semaine en cours, du lundi au dimanche. Novembre, mercredi 25, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone white">
+      <div class="nav"><span class="rb" style="background:var(--card)">‹</span><b>🛒 Courses</b></div>
+      <div class="sh">Budget</div>
+      <div class="seg"><span>Par mois</span><span class="on">Par semaine</span></div>
+      <div class="group" style="margin-top:10px">
+        <div class="item"><span>Par semaine</span><span class="big">100&nbsp;€</span></div>
+        <div class="item"><span>Semaine du<small>pour les barres et le reste</small></span><span>lundi au dimanche ›</span></div>
+      </div>
+      <div class="foot">Prévu de novembre : <b>428,57 €</b> (30 jours, soit 4,3 semaines). Le budget du mois, le résultat et le prévisionnel l’utilisent comme avant.</div>
+      <div class="sh">Reste d’une semaine</div>
+      <div class="group">
+        <div class="item"><span>Reporter sur la suivante<small>30 € non dépensés donnent 130 € la semaine d’après</small></span><span class="tog off"></span></div>
+      </div>
+      <div class="foot">Désactivé : chaque semaine repart à 100 €.</div>
+    </div>
+    <div class="cap">1. Dans la fiche de la catégorie : « Par mois » ou « Par semaine ». Le prévu du mois se calcule tout seul.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="title">Budget</span><span class="rb">⋯</span></div>
+        <div style="font:600 12px var(--text);opacity:.75;margin-top:4px">Novembre · jour 21 sur 30</div></div>
+      <div class="sheet" style="top:120px">
+        <div class="k">Dépenses</div>
+        <div>
+          <div class="line">
+            <div class="h"><span class="em">🛒</span><span class="n">Courses<span class="wk">semaine</span><small>cette semaine · lun 23 au dim 29</small></span><span class="v" style="color:var(--warn)">38&nbsp;€<small>reste sur 100 €</small></span></div>
+            <div class="bar w"><b style="width:62%"></b><i style="left:43%"></i></div>
+            <div class="weeks"><span class="ok"></span><span class="ko"></span><span class="ok"></span><span class="cur"></span><span></span></div>
+          </div>
+          <div class="line">
+            <div class="h"><span class="em">⛽</span><span class="n">Essence<small>novembre</small></span><span class="v">70&nbsp;€<small>reste sur 180 €</small></span></div>
+            <div class="bar"><b style="width:61%"></b><i style="left:70%"></i></div>
+          </div>
+          <div class="line">
+            <div class="h"><span class="em">🎉</span><span class="n">Sorties<span class="wk">semaine</span><small>cette semaine · lun 23 au dim 29</small></span><span class="v">24&nbsp;€<small>reste sur 30 €</small></span></div>
+            <div class="bar"><b style="width:20%"></b><i style="left:43%"></i></div>
+            <div class="weeks"><span class="ok"></span><span class="ok"></span><span class="ko"></span><span class="cur" style="background:var(--ink)"></span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">2. Budget : la catégorie hebdomadaire montre la semaine en cours (repère du jour sur 7 jours : mercredi = 43 %) et, dessous, un trait par semaine du mois (vert, rouge, en cours).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span class="rb">⋯</span></div>
+        <div style="font:800 26px var(--display);margin-top:8px">🛒 Courses</div>
+        <div style="font:600 12px var(--text);opacity:.75">100 € par semaine · novembre</div></div>
+      <div class="sheet" style="top:150px">
+        <div class="card">
+          <div class="k">Cette semaine · lun 23 au dim 29</div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 8px"><span class="big" style="color:var(--warn)">reste 38&nbsp;€</span><span style="font:600 12px var(--text);color:var(--soft)">62 € dépensés</span></div>
+          <div class="bar w"><b style="width:62%"></b><i style="left:43%"></i></div>
+          <div class="days"><span class="on">L</span><span class="on">M</span><span class="on">M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        </div>
+        <div class="card">
+          <div class="k" style="margin-bottom:4px">Semaines de novembre</div>
+          <div class="wrow"><span>5 au 8 nov.<small>4 jours · 57 € prévus</small></span><span style="display:flex;gap:8px;align-items:center"><b>41&nbsp;€</b><span class="st ok">ça va</span></span></div>
+          <div class="wrow"><span>9 au 15 nov.<small>100 € prévus</small></span><span style="display:flex;gap:8px;align-items:center"><b>118&nbsp;€</b><span class="st ko">+18 €</span></span></div>
+          <div class="wrow"><span>16 au 22 nov.<small>100 € prévus</small></span><span style="display:flex;gap:8px;align-items:center"><b>92&nbsp;€</b><span class="st ok">ça va</span></span></div>
+          <div class="wrow"><span>23 au 29 nov.<small>en cours</small></span><span style="display:flex;gap:8px;align-items:center"><b>62&nbsp;€</b><span class="st cur">en cours</span></span></div>
+          <div class="wrow"><span>30 nov. au 4 déc.<small>5 jours · 71 € prévus</small></span><span style="color:var(--soft);font-size:12px">à venir</span></div>
+        </div>
+        <div class="card" style="display:flex;justify-content:space-between"><span class="k" style="font-size:12px">Novembre</span><b style="font:800 14px var(--display)">313 € sur 428,57 €</b></div>
+      </div>
+    </div>
+    <div class="cap">3. Détail : la semaine en cours jour par jour, puis chaque semaine du mois (les semaines coupées par le début ou la fin du mois ont un prévu au prorata).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Novembre</div>
+        <div style="font:600 12px var(--text);opacity:.75">jour 21 sur 30</div>
+      </div>
+      <div class="sheet" style="top:170px">
+        <div class="k">Enveloppes</div>
+        <div style="display:flex;gap:10px">
+          <div class="card" style="flex:1"><div style="font:600 12.5px var(--text)">🛒 Courses</div><div style="font:800 20px var(--display);color:var(--warn);margin-top:2px">38&nbsp;€</div><div style="font:600 10.5px var(--text);color:var(--soft)">cette semaine</div><div class="bar w" style="margin-top:7px;height:7px"><b style="width:62%"></b><i style="left:43%"></i></div></div>
+          <div class="card" style="flex:1"><div style="font:600 12.5px var(--text)">⛽ Essence</div><div style="font:800 20px var(--display);margin-top:2px">70&nbsp;€</div><div style="font:600 10.5px var(--text);color:var(--soft)">ce mois</div><div class="bar" style="margin-top:7px;height:7px"><b style="width:61%"></b><i style="left:70%"></i></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">4. Accueil : l’enveloppe dit « cette semaine » au lieu de « ce mois » ; le reste à vivre et les alertes de rythme suivent la semaine pour cette catégorie.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Le mois reste la règle de calcul : prévu du mois = montant hebdomadaire × jours du mois ÷ 7 (au centime). Résultat, prévisionnel et clôture inchangés.</li>
+    <li>Semaine du lundi au dimanche ; les semaines coupées par le début ou la fin du mois budgétaire ont un prévu au prorata des jours.</li>
+    <li>Report d’une semaine sur l’autre : option, désactivée par défaut.</li>
+    <li>Ce qui suit la semaine : la barre du Budget, l’enveloppe de l’accueil, le widget, les alertes de rythme (repère sur 7 jours).</li>
+  </ul>
+</div>
+</div>

@@ -1,0 +1,144 @@
+<title>Prime de fidélité</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Livret avec taux de base au jour près et prime de fidélité (12 mois, renouvelée), à partir de l'exemple d'un compte
+   d'épargne belge. Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:2px 14px}
+.f{display:flex;justify-content:space-between;align-items:center;min-height:40px;font:600 13px var(--text);border-top:1px solid var(--sheet);gap:10px}
+.f:first-child{border-top:0}
+.f .v{color:var(--soft)} .f .v.on{color:var(--ink)}
+.seg{display:flex;background:var(--neutral);border-radius:9px;padding:2px}
+.seg span{flex:1;text-align:center;font:600 11px var(--text);padding:5px 0;border-radius:7px}
+.seg span.on{background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tg{width:40px;height:24px;border-radius:99px;background:var(--pos);position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:99px;background:#fff}
+.ring{outline:2px solid var(--ink);outline-offset:3px;border-radius:12px}
+.big{font:800 36px var(--display);letter-spacing:-1px;line-height:1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two div{background:var(--card);border-radius:14px;padding:10px 12px}
+.two b{display:block;font:800 18px var(--display);margin-top:2px}
+.two small{font:600 10.5px var(--text);color:var(--soft);line-height:1.35;display:block}
+.lot{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.lot:first-child{border-top:0}
+.lot .t{flex:1;font:700 12.5px var(--text)} .lot .t small{display:block;font:500 10.5px var(--text);color:var(--soft)}
+.bar{height:5px;border-radius:5px;background:var(--neutral);margin-top:5px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--ink)}
+.bar i.ok{background:var(--pos)}
+.tag{font:700 10.5px var(--text);border-radius:99px;padding:3px 8px;background:var(--pos-bg);color:var(--pos);white-space:nowrap}
+.tag.wait{background:var(--neutral);color:var(--soft)}
+.warn{background:var(--warn-bg);border-radius:14px;padding:11px 12px;font:600 12.5px var(--text);line-height:1.45}
+.warn b{font-weight:800}
+.note{font:500 11px var(--text);color:var(--soft);line-height:1.45}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Taux de base et prime de fidélité</h1>
+  <p>Un livret qui rapporte deux choses : un taux de base calculé au jour près, versé le 1er janvier, et une prime de fidélité sur chaque euro resté 12 mois d’affilée, versée chaque trimestre et renouvelée tant que l’argent reste. Exemple : 1,65 % + 1,50 %. Novembre 2026, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Livret épargne</span><span class="rb">OK</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">Taux de base</div>
+        <div class="card">
+          <div class="f"><span>Taux annuel</span><span class="v on">1,65 %</span></div>
+          <div class="f"><span>Calcul</span><span style="width:170px"><span class="seg"><span class="on">Au jour près</span><span>Quinzaines</span><span>Mois</span></span></span></div>
+          <div class="f"><span>Versé</span><span class="v on">le 1er janvier</span></div>
+        </div>
+        <div class="k">Prime de fidélité</div>
+        <div class="card ring">
+          <div class="f"><span>Prime</span><span class="tg"></span></div>
+          <div class="f"><span>Taux annuel</span><span class="v on">1,50 %</span></div>
+          <div class="f"><span>Acquise après</span><span class="v on">12 mois, renouvelée</span></div>
+          <div class="f"><span>Versée</span><span class="v on">chaque trimestre</span></div>
+        </div>
+        <div class="note">Au total : 3,15 % sur l’argent qui reste. Les taux sont ceux de la banque, modifiables à tout moment ; Moni estime, la banque fait foi.</div>
+      </div>
+    </div>
+    <div class="cap">1. Réglages du compte : le calcul « au jour près » s’ajoute aux quinzaines et aux mois, et une section « Prime de fidélité » qu’on allume si le compte en a une.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Livret épargne</span><span class="rb" style="opacity:0">x</span></div>
+        <div style="font:600 12px var(--text);opacity:.75;margin-top:12px">Intérêts 2026 à ce jour</div>
+        <div class="big">48,62&nbsp;€</div>
+        <div style="font:600 12px var(--text);opacity:.8">environ 61 € au 31 décembre</div></div>
+      <div class="sheet" style="top:186px">
+        <div class="two">
+          <div><small>Taux de base</small><b>31,40 €</b><small>versé le 1er janv. 2027</small></div>
+          <div><small>Primes de fidélité</small><b>17,22 €</b><small>dont 12,10 € déjà versés</small></div>
+        </div>
+        <div class="k">Vers la prime · ce qui reste 12 mois</div>
+        <div class="card">
+          <div class="lot"><span class="t">2 400 € avant nov. 2025<small>prime acquise, renouvelée en continu</small><div class="bar"><i class="ok" style="width:100%"></i></div></span><span class="tag">acquise</span></div>
+          <div class="lot"><span class="t">500 € versés le 1er janv.<small>prime le 1er janv. 2027</small><div class="bar"><i style="width:88%"></i></div></span><span class="tag wait">dans 2 mois</span></div>
+          <div class="lot"><span class="t">500 € versés le 1er juin<small>prime le 1er juin 2027</small><div class="bar"><i style="width:45%"></i></div></span><span class="tag wait">dans 7 mois</span></div>
+          <div class="lot"><span class="t">500 € versés le 1er nov.<small>prime le 1er nov. 2027</small><div class="bar"><i style="width:3%"></i></div></span><span class="tag wait">dans 12 mois</span></div>
+        </div>
+        <div class="note">Chaque versement a son compteur de 12 mois. Prochaine prime versée : environ 9,05 € le 1er janvier (trimestre).</div>
+      </div>
+    </div>
+    <div class="cap">2. La fiche du compte : les intérêts de l’année à ce jour, séparés en taux de base et primes, puis chaque versement avec son compteur vers la prime.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Annuler</span><span>Retrait</span><span class="rb" style="opacity:0">x</span></div>
+        <div style="text-align:center;font:800 40px var(--display);margin-top:12px">800&nbsp;€</div>
+        <div style="text-align:center;font:600 12.5px var(--text);opacity:.75">Livret épargne → Compte courant</div></div>
+      <div class="sheet" style="top:186px">
+        <div class="warn">Ce retrait touche d’abord les versements les plus récents : <b>800 €</b> qui n’ont pas encore leurs 12 mois. Vous perdez la prime à venir sur eux, <b>environ 6,90 €</b>.</div>
+        <div class="card">
+          <div class="f"><span>Retiré de</span><span class="v on">nov. (500 €), juin (300 €)</span></div>
+          <div class="f"><span>Prime acquise</span><span class="v on">intacte (2 400 €)</span></div>
+        </div>
+        <div class="note">Le taux de base, lui, n’est jamais perdu : il est calculé au jour près jusqu’au retrait.</div>
+        <div class="btn" style="margin-top:auto;background:var(--ink);color:#fff;border-radius:14px;text-align:center;font:700 14px var(--text);padding:12px">Enregistrer quand même</div>
+      </div>
+    </div>
+    <div class="cap">3. À la saisie d’un retrait : ce qu’il coûte en prime, avant de valider. Rien n’est bloqué, c’est juste dit.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Taux de base « au jour près » : chaque jour, le solde du soir rapporte 1/365 du taux ; versé le 1er janvier (en plus des méthodes quinzaines et mois qui existent).</li>
+    <li>Prime de fidélité : chaque versement a son compteur ; à 12 mois d’affilée, il rapporte la prime pour ces 12 mois, puis un nouveau compteur repart. Versée au trimestre suivant.</li>
+    <li>Retrait : imputé d’abord sur les versements les plus récents (ceux qui n’ont pas encore leurs 12 mois) ; la prime en cours sur eux est perdue.</li>
+    <li>Estimation : Moni calcule avec les dates des saisies ; la banque fait foi (taux modifiables à tout moment).</li>
+  </ul>
+</div>
+</div>

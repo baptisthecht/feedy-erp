@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr" data-tint="brique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedy : le logo</title>
+<link rel="icon" href="feedy-favicon.svg">
+<link rel="stylesheet" href="../system/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--fd-bg);color:var(--fd-ink);font-family:var(--fd-font);font-weight:var(--fd-weight-text);font-size:var(--fd-body);line-height:1.5}
+.top{background:var(--fd-tint);color:var(--fd-tint-ink);padding:28px var(--fd-screen-padding) 62px}
+.sheet{background:var(--fd-bg);border-radius:var(--fd-r-sheet) var(--fd-r-sheet) 0 0;margin-top:-34px;padding:8px var(--fd-screen-padding) 80px}
+.in{max-width:1080px;margin:0 auto}
+h1{font-family:var(--fd-font-title);font-weight:800;font-size:var(--fd-screen-title);line-height:1.1;margin:0 0 6px}
+h2{font-family:var(--fd-font-title);font-weight:800;font-size:var(--fd-section-title);line-height:1.2;margin:0 0 2px}
+p{margin:0}
+.soft{color:var(--fd-ink-soft);max-width:72ch}
+section{margin-top:36px;display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fig{display:flex;flex-direction:column;gap:6px}
+.tile{border-radius:var(--fd-r-card);min-height:150px;display:grid;place-items:center;padding:20px}
+.tile img{height:44px;max-width:100%}
+.cap{font-size:var(--fd-caption);color:var(--fd-ink-soft)}
+.t-white{background:var(--fd-bg);box-shadow:inset 0 0 0 1px var(--fd-separator)}
+.t-card{background:var(--fd-card)}
+.t-ink{background:#1B1714}
+.t-month{background:var(--fd-tint)}
+.block{background:var(--fd-card);border-radius:var(--fd-r-card);padding:20px}
+.icons{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+.icons figure,.months figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--fd-caption);color:var(--fd-ink-soft)}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}
+.months img{width:100%;height:auto;display:block}
+.sizes{display:flex;flex-direction:column;gap:14px}
+.sizes div{display:flex;align-items:center;gap:20px}
+.sizes small{width:56px;flex:none;font-size:var(--fd-caption);color:var(--fd-ink-soft)}
+.zone-w{display:grid;place-items:center;background:var(--fd-bg);box-shadow:inset 0 0 0 1px var(--fd-separator);border-radius:var(--fd-r-card);padding:28px}
+.zone{border:1.5px dashed var(--fd-ink-soft);padding:32px}
+.zone img{height:56px;display:block}
+ul{margin:0;padding-left:20px;max-width:72ch}
+li{margin-bottom:4px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+@media (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.months{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>Le logo Feedy</h1>
+  <p style="max-width:70ch">Le bol adouci et le nom en Gabarito 800, la police des titres de Moni. Le nom est converti en tracé : les fichiers s'ouvrent partout, sans la police.</p>
+</div></header>
+
+<main class="sheet"><div class="in">
+  <section>
+    <h2>Le logo</h2>
+    <div class="grid">
+      <div class="fig"><div class="tile t-white"><img src="feedy-logo-encre.svg" alt="Logo sur blanc"></div><span class="cap">Sur blanc : la version de référence.</span></div>
+      <div class="fig"><div class="tile t-card"><img src="feedy-logo-encre.svg" alt="Logo sur gris chaud"></div><span class="cap">Sur le gris chaud des blocs.</span></div>
+      <div class="fig"><div class="tile t-ink"><img src="feedy-logo-blanc.svg" alt="Logo sur encre"></div><span class="cap">Sur l'encre.</span></div>
+      <div class="fig"><div class="tile t-month"><img src="feedy-logo-encre.svg" alt="Logo sur la couleur du mois"></div><span class="cap">Sur la couleur du mois.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Le symbole et l'icône</h2>
+    <div class="block icons" style="background:var(--fd-bg);box-shadow:inset 0 0 0 1px var(--fd-separator)">
+      <figure><img src="feedy-icone-encre.svg" width="104" height="104" alt="Icône encre">Icône principale</figure>
+      <figure><img src="feedy-icone-blanc.svg" width="104" height="104" alt="Icône claire">Variante claire</figure>
+      <figure><img src="feedy-symbole-encre.svg" width="84" height="84" alt="Symbole">Symbole seul</figure>
+      <figure><img src="feedy-nom-encre.svg" height="40" alt="Nom" style="margin-bottom:20px">Nom seul</figure>
+      <figure><img src="feedy-favicon.svg" width="32" height="32" alt="">32 px</figure>
+      <figure><img src="feedy-favicon.svg" width="16" height="16" alt="">16 px</figure>
+    </div>
+  </section>
+
+  <section>
+    <div><h2>L'icône qui suit le mois</h2><p class="soft">Comme dans Moni, l'icône peut prendre la couleur du mois en cours. Les douze sont prêtes ; à toi de dire si on s'en sert.</p></div>
+    <div class="months" id="mois"></div>
+  </section>
+
+  <section>
+    <h2>Les tailles</h2>
+    <div class="block sizes">
+      <div><small>96 px</small><img src="feedy-logo-encre.svg" alt="" style="height:87px"></div>
+      <div><small>48 px</small><img src="feedy-logo-encre.svg" alt="" style="height:43px"></div>
+      <div><small>32 px</small><img src="feedy-logo-encre.svg" alt="" style="height:29px"></div>
+      <div><small>24 px</small><img src="feedy-logo-encre.svg" alt="" style="height:22px"></div>
+      <div><small>16 px</small><img src="feedy-logo-encre.svg" alt="" style="height:14.500px"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>La zone de protection</h2>
+    <div class="zone-w"><div class="zone"><img src="feedy-logo-encre.svg" alt=""></div></div>
+    <ul>
+      <li>Rien n'entre dans le cadre en pointillés : la marge vaut la moitié de la hauteur du symbole.</li>
+      <li>Le logo complet ne descend pas sous 16 px de haut. En dessous, on utilise l'icône.</li>
+      <li>On ne déforme pas le logo, on ne l'incline pas, et on ne sépare pas le couvercle du bol.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Les fichiers</h2>
+    <ul>
+      <li><code>feedy-logo-encre</code>, <code>feedy-logo-blanc</code> : le logo complet</li>
+      <li><code>feedy-symbole-…</code>, <code>feedy-nom-…</code> : le bol seul, le nom seul</li>
+      <li><code>feedy-icone-encre</code>, <code>feedy-icone-blanc</code>, <code>feedy-favicon</code> : les icônes</li>
+      <li><code>feedy-icone-mois-01</code> à <code>-12</code> : les icônes aux couleurs des mois</li>
+    </ul>
+    <p class="soft">Tout est dans <code>design/logo/</code> en SVG et dans <code>design/logo/png/</code> en PNG à fond transparent. Le script <code>outils/faire_logo.py</code> régénère l'ensemble.</p>
+  </section>
+</div></main>
+<script>
+const T = ['givre','rose','sauge','lilas','beurre','peche','lagon','sable','olive','ambre','brique','sapin'];
+const M = ['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+document.getElementById('mois').innerHTML = M.map((m, i) => `<figure><img src="feedy-icone-mois-${String(i + 1).padStart(2, '0')}.svg" alt="Icône de ${m}">${m}</figure>`).join('');
+</script>
+</body>
+</html>

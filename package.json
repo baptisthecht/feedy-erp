@@ -1,0 +1,21 @@
+{
+  "name": "feedy",
+  "private": true,
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:demarrer": "docker compose up -d --wait postgres",
+    "db:arreter": "docker compose down",
+    "db:migrer": "pnpm --filter @feedy/api migrer",
+    "dev": "pnpm --filter @feedy/api dev",
+    "test": "pnpm -r test",
+    "verifier": "pnpm -r verifier"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

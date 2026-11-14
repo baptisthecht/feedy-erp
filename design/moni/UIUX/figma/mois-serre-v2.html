@@ -1,0 +1,125 @@
+<title>Jusqu’à la paie</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 79, version 2 (retour du 9 nov.) : plus de « mode difficulté ». Une vue « Jusqu'à la paie » ouverte par
+   l'utilisateur, utile à tous ; proposée seulement si un solde plancher est réglé ; aides publiques dans Plus › Aide.
+   Style Saison, novembre (lundi 23), données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.perday{display:inline-flex;align-items:center;gap:6px;font:700 12.5px var(--text);background:var(--chip);border-radius:99px;padding:6px 11px;margin-top:8px;outline:2px solid var(--tint-ink);outline-offset:2px}
+.card{background:var(--card);border-radius:16px;padding:4px 14px}
+.l{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font:600 13px var(--text)}
+.l:first-child{border-top:0}
+.l .t{flex:1} .l .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.l b{font:800 14px var(--display);text-align:right} .l b small{display:block;font:500 10.5px var(--text);color:var(--soft)}
+.tag{font:700 11px var(--text);border-radius:99px;padding:5px 9px;background:#fff;border:1px solid var(--line)}
+.big{font:800 40px var(--display);letter-spacing:-1px}
+.note{font:500 12px var(--text);color:var(--soft);line-height:1.45}
+.hint{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.hint b{font:700 13.5px var(--text);display:block}
+.hint span{font:500 12px var(--text);color:var(--soft)}
+.hint .go{margin-left:auto;font:700 13px var(--text)}
+.aide{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border-radius:14px}
+.aide span{font:500 12px var(--text);color:var(--soft);line-height:1.45}
+.aide b{font:700 12.5px var(--text);color:var(--ink);display:block}
+.row2{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);font:600 14px var(--text)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Jusqu’à la paie</h1>
+  <p>Proposition 79, refaite après ton retour : plus de « mode difficulté ». Une vue « Jusqu’à la paie » que chacun ouvre quand il veut, en touchant le « par jour » de l’accueil. Elle n’est proposée d’elle-même que si l’on a réglé un solde plancher, avec un ton neutre. Les aides publiques sont dans Plus › Aide. Lundi 23 novembre, paie le 5 décembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Novembre</div>
+        <div style="font:600 12px var(--text);opacity:.75">encore 12 jours</div>
+        <div class="perday">11,80 € par jour jusqu’au 5 déc. ›</div></div>
+      <div class="sheet" style="top:186px">
+        <div class="hint"><div><b>Vous approchez de votre plancher</b><span>Seulement si un plancher est réglé.</span></div><span class="go">Jusqu’à la paie ›</span></div>
+        <div class="card" style="padding:12px 14px"><div class="k">Enveloppes</div></div>
+        <div class="card" style="padding:12px 14px"><div class="k">À pointer</div></div>
+      </div>
+    </div>
+    <div class="cap">1. L’accueil d’aujourd’hui : le « par jour » du haut devient touchable (cerclé ici pour la maquette). La petite ligne « Vous approchez de votre plancher » n’apparaît que pour qui a réglé un plancher ; aucun mot comme « difficile ».</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">✕</span><span>Jusqu’à la paie</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="k" style="color:var(--tint-ink);opacity:.7;margin-top:14px">Par jour, une fois les factures payées</div><div class="big">11,80&nbsp;€</div>
+        <div style="font:600 12px var(--text);opacity:.8">12 jours · paie le 5 décembre</div></div>
+      <div class="sheet" style="top:220px">
+        <div class="k">Factures d’ici la paie</div>
+        <div class="card">
+          <div class="l"><span class="t">⚡️ Énergie<small>28 nov.</small></span><b>82&nbsp;€<small>reste 60 €</small></b></div>
+          <div class="l"><span class="t">📱 Téléphone<small>1er déc.</small></span><b>15&nbsp;€<small>reste 45 €</small></b></div>
+        </div>
+        <div class="k">Peut passer au mois suivant</div>
+        <div class="card">
+          <div class="l"><span class="t">🛟 Virement épargne<small>prévu le 30 nov.</small></span><span class="tag">Décaler</span></div>
+          <div class="l"><span class="t">🎁 Cadeau anniversaire<small>mémo</small></span><span class="tag">Décaler</span></div>
+        </div>
+        <div class="note">En décalant les deux : 25 € par jour.</div>
+      </div>
+    </div>
+    <div class="cap">2. La vue, la même pour tout le monde, quel que soit le solde : un chiffre, les factures avec ce qui restera après chacune, ce qu’on peut décaler. Les couleurs habituelles du mois, pas de rouge, que des dates et des montants.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Aide</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="row2" style="border:0"><span>Prise en main</span><span>›</span></div>
+        <div class="row2"><span>Questions fréquentes</span><span>›</span></div>
+        <div class="row2"><span>Besoin d’un coup de main ?</span><span>›</span></div>
+        <div class="k" style="margin-top:8px">Besoin d’un coup de main ?</div>
+        <div class="aide"><span style="font-size:18px">🤝</span><span><b>CPAS de votre commune</b>Aide et accompagnement budgétaire, gratuits.</span></div>
+        <div class="aide"><span style="font-size:18px">⚖️</span><span><b>Médiation de dettes</b>Via le CPAS ou un service agréé de votre région.</span></div>
+        <div class="aide"><span style="font-size:18px">🏦</span><span><b>Votre banque</b>Un report d’échéance se demande avant le retard.</span></div>
+        <div class="note">En France : CAF, CCAS de la mairie, Points conseil budget. Selon la région de l’iPhone.</div>
+      </div>
+    </div>
+    <div class="cap">3. Les aides publiques ne s’affichent plus d’elles-mêmes : elles sont dans Plus › Aide, sous « Besoin d’un coup de main ? », pour qui les cherche.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>« Jusqu’à la paie » s’ouvre en touchant le « par jour » de l’accueil, à tout moment, pour tout le monde.</li>
+    <li>Par jour = (solde à venir − factures d’ici la paie) ÷ jours restants. La paie = la prochaine entrée de revenu attendue (récurrence), sinon le début du mois suivant.</li>
+    <li>Proposition automatique seulement si un solde plancher est réglé, et seulement « Vous approchez de votre plancher » (jamais « difficile », « serré », « alerte »).</li>
+    <li>« Décaler » : le virement d’épargne ou la ligne de mémo passe au mois suivant (annulable).</li>
+    <li>Aides publiques : Plus › Aide › « Besoin d’un coup de main ? », selon le pays.</li>
+  </ul>
+</div>
+</div>

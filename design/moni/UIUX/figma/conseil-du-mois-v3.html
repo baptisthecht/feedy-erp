@@ -1,0 +1,164 @@
+<title>Conseil du mois, pistes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 80, autres pistes (retour du 9 nov. : « je sais pas trop »). Quatre façons de placer le même conseil,
+   de la plus discrète à la plus visible. Style Saison, décembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#CFE0EC; --tint-ink:#13283A; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6; --alert:#C0392B;
+  --story:#1B2A3A;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.letter{font:800 22px var(--display)}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.month{font:800 40px var(--display);letter-spacing:-1px;margin-top:8px}
+.sub{font:600 12px var(--text);opacity:.75}
+.tip{display:flex;gap:9px;align-items:center;background:var(--chip);border-radius:14px;padding:9px 11px;margin-top:10px;font:600 12px var(--text);color:var(--tint-ink)}
+.tip b{font:700 12px var(--text);margin-left:auto;white-space:nowrap;background:var(--tint-ink);color:#fff;border-radius:99px;padding:5px 10px}
+.env{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.env div{background:var(--card);border-radius:16px;padding:11px 12px;font:700 12.5px var(--text)}
+.env div b{display:block;font:800 18px var(--display);margin-top:2px}
+.env div small{font:600 11px var(--text);color:var(--soft)}
+.row2{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font:600 13.5px var(--text)}
+.row2:first-child{border-top:0}
+.row2 .t{flex:1} .row2 .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.bar{height:6px;border-radius:6px;background:var(--neutral);position:relative;margin-top:5px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--ink)}
+.bar i.over{background:var(--alert)}
+.hint{margin-top:6px;display:flex;align-items:center;gap:8px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:7px 9px;font:600 11.5px var(--text)}
+.hint b{margin-left:auto;font:700 11.5px var(--text);text-decoration:underline}
+.story{position:absolute;inset:0;background:var(--story);color:#fff;padding:52px 22px 26px;display:flex;flex-direction:column;gap:14px}
+.prog{display:flex;gap:4px} .prog i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35)} .prog i.on{background:#fff}
+.story h2{margin:0;font:800 30px/1.1 var(--display);text-wrap:balance}
+.story p{margin:0;font:500 14px var(--text);opacity:.8;line-height:1.5}
+.sbig{font:800 52px var(--display);letter-spacing:-1px}
+.sbtn{background:#fff;color:var(--story);border-radius:16px;text-align:center;font:700 15px var(--text);padding:14px}
+.sbtn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.lock{position:absolute;inset:0;background:linear-gradient(180deg,#5B7FA3,#2E4A6B);padding:70px 14px 0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff}
+.lock .time{font:700 64px var(--display);letter-spacing:-2px}
+.lock .date{font:600 15px var(--text);opacity:.9;margin-bottom:22px}
+.notif{width:100%;background:rgba(255,255,255,.82);color:var(--ink);border-radius:20px;padding:11px 13px;display:flex;flex-direction:column;gap:3px;backdrop-filter:blur(10px)}
+.notif .app{display:flex;justify-content:space-between;font:600 11px var(--text);color:var(--soft)}
+.notif b{font:700 13.5px var(--text)} .notif span{font:500 13px var(--text);line-height:1.35}
+.acts{width:100%;display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.acts div{background:rgba(255,255,255,.82);color:var(--ink);text-align:center;padding:11px;font:600 14px var(--text)}
+.acts div:first-child{border-radius:16px 16px 4px 4px} .acts div:last-child{border-radius:4px 4px 16px 16px}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.pc{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;color:var(--ink);max-width:92ch}
+.pc table{border-collapse:collapse;width:100%;font-size:13.5px}
+.pc th,.pc td{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.pc th{font:700 12px var(--text);color:var(--soft);border-top:0}
+.tw{overflow-x:auto}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Conseil du mois : quatre pistes</h1>
+  <p>Proposition 80, autres façons de faire après ton « je sais pas trop ». Le conseil reste le même (tiré des chiffres, une phrase, un toucher pour l’appliquer) ; seul l’endroit et la forme changent, du plus discret au plus visible. Décembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <!-- A : une ligne dans l'en-tête de l'accueil -->
+  <div class="col">
+    <div class="letter">A</div>
+    <div class="phone">
+      <div class="head"><div class="month">Décembre</div><div class="sub">jour 2 sur 31 · encore 29 jours</div>
+        <div class="tip">💡 Sorties dépassées 3 mois de suite : 180 € au lieu de 150 € ?<b>Oui</b></div></div>
+      <div class="sheet" style="top:204px">
+        <div class="k">Enveloppes</div>
+        <div class="env"><div>🎉 Sorties<b>150 €</b><small>restant</small></div><div>🛒 Courses<b>400 €</b><small>restant</small></div></div>
+        <div class="card"><div class="k">À pointer</div></div>
+        <div class="note">La ligne reste quelques jours en début de mois, puis disparaît d’elle-même. Un balayage l’écarte.</div>
+      </div>
+    </div>
+    <div class="cap"><b>A. Une ligne sur l’accueil.</b> Dans l’en-tête coloré, sous le mois, les premiers jours seulement. « Oui » applique ; rien d’autre à ouvrir. Le plus léger.</div>
+  </div>
+
+  <!-- B : sur l'enveloppe concernée -->
+  <div class="col">
+    <div class="letter">B</div>
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb" style="opacity:0">x</span><span>Budget</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">Enveloppes de décembre</div>
+        <div class="card" style="padding:2px 14px">
+          <div class="row2"><span class="t">🛒 Courses<small>12 € sur 400 €</small><div class="bar"><i style="width:3%"></i></div></span></div>
+          <div class="row2"><span class="t">🎉 Sorties<small>0 € sur 150 € · 182 € en moyenne ces 3 mois</small><div class="bar"><i style="width:0"></i></div>
+            <div class="hint">↗ Prévoir 180 € plutôt ?<b>Ajuster</b></div></span></div>
+          <div class="row2"><span class="t">⛽️ Essence<small>0 € sur 120 €</small><div class="bar"><i style="width:0"></i></div></span></div>
+          <div class="row2"><span class="t">🛍️ Shopping<small>0 € sur 100 € · 54 € en moyenne</small><div class="bar"><i style="width:0"></i></div>
+            <div class="hint">↘ 60 € suffiraient, 40 € vers l’épargne ?<b>Ajuster</b></div></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>B. Sur l’enveloppe elle-même.</b> Dans Budget, une petite pastille sous l’enveloppe qui ne colle pas à la réalité. Pas de « conseil » à part : l’info est là où on regarde déjà. Peut en montrer plusieurs.</div>
+  </div>
+
+  <!-- C : dernière page du bilan du mois -->
+  <div class="col">
+    <div class="letter">C</div>
+    <div class="phone">
+      <div class="story">
+        <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div style="font:700 13px var(--text);opacity:.7">Bilan de novembre</div>
+        <h2>Pour décembre, une seule chose.</h2>
+        <p>Vos sorties ont coûté 182 € par mois depuis septembre, pour 150 € prévus.</p>
+        <div class="sbig">180&nbsp;€</div>
+        <p>comme enveloppe Sorties en décembre ?</p>
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+          <div class="sbtn">Mettre 180 €</div>
+          <div class="sbtn ghost">Garder 150 €</div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>C. La fin du bilan du mois.</b> La story du bilan existe déjà ; sa dernière page devient « Pour décembre, une seule chose ». On vient de voir le mois passé, la proposition tombe au bon moment.</div>
+  </div>
+
+  <!-- D : notification -->
+  <div class="col">
+    <div class="letter">D</div>
+    <div class="phone">
+      <div class="lock">
+        <div class="time">9:00</div><div class="date">mardi 2 décembre</div>
+        <div class="notif"><div class="app"><span>MONI</span><span>maintenant</span></div>
+          <b>Sorties : 180 € en décembre ?</b>
+          <span>182 € par mois depuis septembre, pour 150 € prévus.</span></div>
+        <div class="acts"><div>Mettre 180 €</div><div>Garder 150 €</div></div>
+      </div>
+    </div>
+    <div class="cap"><b>D. Une notification avec réponse.</b> Le 2 du mois à 9 h, un appui long donne deux boutons, comme « Prélevé » pour les factures. Réglé sans ouvrir l’app ; désactivable dans Notifications.</div>
+  </div>
+</div>
+
+<div class="pc">
+  <b style="font-family:var(--display)">En comparant</b>
+  <div class="tw"><table>
+    <tr><th>Piste</th><th>Discrétion</th><th>Au bon moment ?</th><th>Ce qui est neuf</th></tr>
+    <tr><td>A. Ligne sur l’accueil</td><td>Très discret</td><td>Oui, début de mois</td><td>Une ligne dans l’en-tête</td></tr>
+    <tr><td>B. Sur l’enveloppe</td><td>Discret, toujours visible</td><td>Quand on regarde son budget</td><td>Une pastille par enveloppe</td></tr>
+    <tr><td>C. Fin du bilan</td><td>Visible une fois par mois</td><td>Oui, juste après le bilan</td><td>Une page de plus dans la story</td></tr>
+    <tr><td>D. Notification</td><td>Le plus visible</td><td>Oui, mais peut déranger</td><td>Une notification à boutons</td></tr>
+  </table></div>
+  <p class="note" style="margin-top:10px">Mon avis : B, éventuellement avec C. B ne crée pas de « conseiller » : la réalité des derniers mois s’affiche à côté du prévu, et on ajuste si on veut. C donne le moment rituel une fois par mois sans rien ajouter à l’accueil.</p>
+</div>
+</div>

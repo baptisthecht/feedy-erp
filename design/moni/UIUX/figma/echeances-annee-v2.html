@@ -1,0 +1,146 @@
+<title>Échéances de l’année</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 48 : les échéances administratives de l'année en une ligne du temps, vue « Année » du mémo, avec rappels.
+   Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:14px 16px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.seg{display:flex;background:var(--neutral);border-radius:10px;padding:2px}
+.seg span{flex:1;text-align:center;font:600 12.5px var(--text);padding:7px 0;border-radius:8px}
+.seg span.on{background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bars{display:flex;gap:4px;align-items:flex-end;height:64px}
+.bars div{flex:1;border-radius:4px;background:var(--neutral)}
+.bars div.hot{background:var(--warn)}
+.bars div.now{outline:2px solid var(--ink);outline-offset:1px}
+.months{display:flex;gap:4px;font:700 8.5px var(--text);color:var(--soft)}
+.months span{flex:1;text-align:center}
+.tl{display:flex;flex-direction:column}
+.ev{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0}
+.date{width:40px;text-align:center;flex:none}
+.date b{display:block;font:800 16px var(--display);line-height:1}
+.date span{font:700 9.5px var(--text);color:var(--soft);text-transform:uppercase}
+.ev .t{flex:1;font:700 13px var(--text)} .ev .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.ev b.m{font:800 14px var(--display)}
+.bell{font-size:11px;color:var(--soft)}
+.done{opacity:.45}
+.mh{font:800 12px var(--display);color:var(--soft);margin-top:4px}
+.card{background:var(--card);border-radius:16px;padding:4px 14px}
+.f{display:flex;justify-content:space-between;align-items:center;min-height:42px;font:600 13px var(--text);border-top:1px solid var(--sheet)}
+.f:first-child{border-top:0}
+.f span:first-child{color:var(--soft)}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font:600 13px var(--text)}
+.chk:first-child{border-top:0}
+.box{width:20px;height:20px;border-radius:6px;border:2px solid var(--ink);display:grid;place-items:center;font:800 11px var(--text);flex:none}
+.box.on{background:var(--ink);color:#fff}
+.btn{background:var(--ink);color:#fff;border-radius:14px;text-align:center;font:700 14px var(--text);padding:12px}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Échéances de l’année</h1>
+  <p>Proposition 48. Dans le mémo, une vue « Année » : les grosses échéances (taxe, impôts, assurances, contrôle technique…) sur une ligne du temps, les mois chargés d’un coup d’œil, et un rappel avant chacune. Données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Mémo</span><span class="rb">+</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="seg"><span>Par mois</span><span class="on">Année</span></div>
+        <div class="k">2026 · 3 180 € d’échéances</div>
+        <div class="bars"><div style="height:20%"></div><div style="height:12%"></div><div class="hot" style="height:62%"></div><div style="height:10%"></div><div style="height:15%"></div><div style="height:8%"></div><div style="height:10%"></div><div style="height:6%"></div><div class="hot" style="height:100%"></div><div style="height:30%"></div><div class="now" style="height:24%"></div><div class="hot" style="height:70%"></div></div>
+        <div class="months"><span>janv</span><span>févr</span><span>mars</span><span>avr</span><span>mai</span><span>juin</span><span>juil</span><span>août</span><span>sept</span><span>oct</span><span>nov</span><span>déc</span></div>
+        <div class="tl">
+          <div class="mh">Novembre</div>
+          <div class="ev done"><span class="date"><b>14</b><span>nov</span></span><span class="t">🏠 Taxe foncière<small>fait · transaction du 14</small></span><b class="m">640&nbsp;€</b></div>
+          <div class="ev"><span class="date"><b>28</b><span>nov</span></span><span class="t">🔥 Entretien chaudière<small><span class="bell">🔔</span> rappel le 14 nov.</small></span><b class="m">140&nbsp;€</b></div>
+          <div class="mh">Décembre</div>
+          <div class="ev"><span class="date"><b>1</b><span>déc</span></span><span class="t">🛡️ Assurance auto<small>récurrence annuelle</small></span><b class="m">480&nbsp;€</b></div>
+          <div class="ev"><span class="date"><b>15</b><span>déc</span></span><span class="t">🎁 Cadeaux de Noël<small>mémo</small></span><b class="m">300&nbsp;€</b></div>
+          <div class="mh">Mars 2027</div>
+          <div class="ev"><span class="date"><b>12</b><span>mars</span></span><span class="t">🚗 Contrôle technique<small>l’an dernier : 78 €</small></span><b class="m">78&nbsp;€</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">1. Mémo › « Année » : les 12 mois en barres (les plus chargés en orange, le mois en cours cerclé), puis la ligne du temps des échéances, avec leur source et leur rappel. Les faites sont estompées.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Annuler</span><span>Échéance</span><span class="rb" style="opacity:0">x</span></div>
+        <div style="text-align:center;font:800 36px var(--display);margin-top:10px">140&nbsp;€</div>
+        <div style="text-align:center;font:600 12.5px var(--text);opacity:.75">🔥 Entretien chaudière</div></div>
+      <div class="sheet" style="top:170px">
+        <div class="card">
+          <div class="f"><span>Date</span><span>28 nov. 2026</span></div>
+          <div class="f"><span>Chaque année</span><span>oui</span></div>
+          <div class="f"><span>Me le rappeler</span><span>2 semaines avant ›</span></div>
+          <div class="f"><span>Catégorie</span><span>🏠 Logement</span></div>
+          <div class="f"><span>Mettre au prévisionnel</span><span>oui</span></div>
+        </div>
+        <div class="note">« Chaque année » : la ligne revient l’an prochain, au même mois, décochée. Le rappel arrive à 9 h.</div>
+        <div class="btn" style="margin-top:auto">Enregistrer</div>
+      </div>
+    </div>
+    <div class="cap">2. Une échéance, c’est une ligne du mémo avec deux réglages en plus : « Chaque année » (elle revient d’elle-même) et « Me le rappeler » (1 semaine, 2 semaines, 1 mois avant).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Fermer</span><span>Ajouter des échéances</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="note">Cochez ce qui vous concerne ; date et montant se règlent ensuite. Moni reprend ce qu’il a déjà vu passer l’an dernier.</div>
+        <div class="card">
+          <div class="chk"><span class="box on">✓</span>🏠 Taxe foncière<span style="margin-left:auto;font:500 11px var(--text);color:var(--soft)">vue en nov. 2025</span></div>
+          <div class="chk"><span class="box on">✓</span>💶 Impôt sur le revenu</div>
+          <div class="chk"><span class="box">&nbsp;</span>🛡️ Assurance habitation</div>
+          <div class="chk"><span class="box on">✓</span>🚗 Contrôle technique</div>
+          <div class="chk"><span class="box">&nbsp;</span>🔥 Entretien chaudière</div>
+          <div class="chk"><span class="box">&nbsp;</span>📺 Redevance, cotisations</div>
+          <div class="chk"><span class="box">&nbsp;</span>🛂 Passeport, permis</div>
+        </div>
+        <div class="btn" style="margin-top:auto">Ajouter 3 échéances</div>
+      </div>
+    </div>
+    <div class="cap">3. Pour démarrer : une liste type à cocher (les échéances déjà vues l’an dernier sont signalées et cochées d’office).</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Pas un nouvel outil : une vue « Année » du mémo, qui réunit lignes du mémo, récurrences annuelles et factures de l’an dernier au même mois.</li>
+    <li>Une ligne du mémo peut revenir chaque année (recopiée l’année suivante, décochée) et avoir un rappel (1 semaine, 2 semaines, 1 mois avant, à 9 h).</li>
+    <li>Les mois les plus chargés en orange ; le « prochain gros mois » de l’accueil s’appuie sur les mêmes lignes.</li>
+    <li>Liste type à cocher, pour tous les pays (chacun prend ce qui le concerne).</li>
+  </ul>
+</div>
+</div>

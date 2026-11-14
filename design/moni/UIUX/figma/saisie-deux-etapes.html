@@ -1,0 +1,238 @@
+<title>Saisie en deux étapes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Mise en page : trois iPhone (390 × 844) côte à côte, chacun avec sa légende ; le premier est cliquable. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --month:#F2CDBE; --month-ink:#3A1D13; --month-chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --neutral:#ECE6DE; --line:#EEE8E2;
+  --ink:#1B1714; --soft:#6F6760; --action:#1B1714; --on-action:#FFFFFF;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C;
+  --display:'Gabarito', 'Avenir Next', system-ui, sans-serif;
+  --text:'Figtree', -apple-system, 'Helvetica Neue', sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 48px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:68ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:12px;width:390px;max-width:100%}
+figcaption h2{font:800 19px var(--display);margin:0 0 4px}
+figcaption p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+.phone{width:390px;max-width:100%;height:844px;border-radius:48px;overflow:hidden;position:relative;
+  background:var(--month);box-shadow:0 0 0 10px #111, 0 18px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;
+  font-family:var(--text);color:var(--ink)}
+.sb{display:flex;justify-content:space-between;padding:16px 30px 0;font:600 15px var(--text);color:var(--month-ink);flex:none}
+.top{padding:10px 18px 0;color:var(--month-ink);flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;height:44px}
+.pill{height:38px;padding:0 16px;border-radius:19px;background:var(--month-chip);display:inline-flex;align-items:center;gap:6px;
+  font:600 15px var(--text);color:var(--month-ink);border:0;cursor:pointer}
+.round{width:38px;padding:0;justify-content:center}
+.steps{display:flex;flex-direction:column;align-items:center;gap:5px;font:700 13px var(--text)}
+.dots{display:flex;gap:5px}.dots i{width:22px;height:4px;border-radius:2px;background:rgba(58,29,19,.2)}.dots i.on{background:var(--month-ink)}
+.kinds{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.kind{height:32px;padding:0 13px;border-radius:16px;font:600 14px var(--text);background:transparent;color:var(--month-ink);border:0;cursor:pointer}
+.kind.on{background:var(--month-ink);color:var(--month)}
+.ask{text-align:center;margin-top:26px;font:600 16px var(--text);opacity:.8}
+.amount{text-align:center;font:800 76px/1 var(--display);letter-spacing:-1px;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amount small{font-size:44px;margin-left:6px}
+.amount.empty{opacity:.35}
+.chips{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.chip{height:36px;padding:0 13px;border-radius:18px;background:var(--month-chip);display:inline-flex;align-items:center;gap:5px;font:600 14px var(--text);color:var(--month-ink)}
+.sheet{background:var(--sheet);border-radius:34px 34px 0 0;margin-top:auto;padding:14px 12px 30px;flex:none}
+.ops{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font:500 20px var(--text);color:var(--soft);padding:2px 0 8px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.key{height:56px;border-radius:14px;background:var(--card);border:0;font:500 26px var(--text);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.key:active{background:var(--neutral)}
+.cta{height:56px;border-radius:18px;background:var(--action);color:var(--on-action);border:0;width:100%;font:700 17px var(--text);margin-top:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.cta[disabled]{opacity:.35;cursor:default}
+/* Étape 2 */
+.recap{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:12px}
+.recap b{font:800 34px var(--display);font-variant-numeric:tabular-nums}
+.recap span{font:600 14px var(--text);opacity:.75}
+.sheet2{background:var(--sheet);border-radius:34px 34px 0 0;margin-top:16px;flex:1;display:flex;flex-direction:column;min-height:0}
+.scroll{padding:20px 20px 12px;overflow:hidden;flex:1;display:flex;flex-direction:column;gap:16px}
+.h{font:800 22px var(--display);margin:0}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cat{background:var(--card);border-radius:18px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid transparent}
+.cat.on{border-color:var(--action);background:var(--sheet)}
+.cat .em{font-size:24px;line-height:30px}
+.cat b{font:700 14px var(--text)}
+.cat small{font:600 11.5px var(--text);color:var(--soft)}
+.cat small.ok{color:var(--pos)}.cat small.bad{color:var(--alert)}.cat small.warn{color:var(--warn)}
+.field{height:48px;border-radius:14px;border:1.5px solid var(--line);display:flex;align-items:center;padding:0 14px;font:500 16px var(--text);color:var(--ink);gap:8px}
+.field .ph{color:var(--soft)}
+.sugg{display:inline-flex;align-items:center;gap:6px;font:600 12px var(--text);color:var(--month-ink);background:var(--month);padding:4px 9px;border-radius:10px;margin-left:auto;white-space:nowrap}
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:0 14px;min-height:52px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.li:first-child{border-top:0}
+.li .sub{display:block;font:500 12.5px var(--text);color:var(--soft)}
+.li .end{margin-left:auto;color:var(--soft);display:flex;align-items:center;gap:6px;font:500 14px var(--text)}
+.tog{width:51px;height:31px;border-radius:16px;background:#E2DDD7;position:relative;margin-left:auto;flex:none}
+.tog::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:var(--action)}.tog.on::after{left:22px}
+.share{padding:12px 14px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px;background:var(--sheet)}
+.seg{display:flex;gap:6px}.seg span{flex:1;height:34px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font:600 13.5px var(--text)}
+.seg span.on{background:var(--action);color:var(--on-action)}
+.owe{font:700 14px var(--text);color:var(--pos)}
+.foot{padding:10px 16px 30px;border-top:1px solid var(--line);background:var(--sheet);flex:none}
+.foot .cta{margin-top:0}
+.note{font:500 12px var(--text);color:var(--soft);text-align:center;margin-top:8px}
+.ico{width:18px;height:18px;flex:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:1240px}
+.legend div{background:#fff;border-radius:18px;padding:16px 18px}
+.legend b{display:block;font:800 16px var(--display);margin-bottom:4px}
+.legend p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Saisie en deux étapes</h1>
+  <p>Reprise de la piste « Saisie v2 — deux écrans » des maquettes Figma, au style Saison. D’abord le montant seul, en très grand, avec le pavé. Puis la catégorie, avec ce qu’il reste dans chacune, et le reste des détails. Le premier écran est cliquable : tapez un montant, puis « Suivant ».</p>
+</header>
+
+<div class="row">
+  <!-- Étape 1 -->
+  <figure>
+    <div class="phone" id="p1">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar">
+          <button class="pill" type="button">Fermer</button>
+          <div class="steps">Étape 1 sur 2<div class="dots"><i class="on"></i><i></i></div></div>
+          <button class="pill round" type="button" aria-label="Répéter cette transaction">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+          </button>
+        </div>
+        <div class="kinds" id="kinds">
+          <button class="kind" type="button">Revenu</button>
+          <button class="kind on" type="button">Dépense</button>
+          <button class="kind" type="button">Épargne</button>
+          <button class="kind" type="button">Plus…</button>
+        </div>
+        <div class="ask">Combien ?</div>
+        <div class="amount empty" id="amt">0<small>€</small></div>
+        <div class="chips">
+          <span class="chip">Aujourd’hui <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          <span class="chip">Compte courant <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          <span class="chip">€</span>
+          <span class="chip" aria-label="Dicter"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></span>
+        </div>
+      </div>
+      <div class="sheet">
+        <div class="ops"><span>+</span><span>−</span><span>×</span><span>÷</span><span>=</span></div>
+        <div class="keys" id="keys"></div>
+        <button class="cta" id="next" type="button" disabled>Suivant
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <figcaption><h2>1. Combien ?</h2><p>Le montant seul, en très grand. Type, date, compte et devise restent sur la couleur du mois, modifiables d’un toucher. « Suivant » s’active dès qu’il y a un montant.</p></figcaption>
+  </figure>
+
+  <!-- Étape 2 -->
+  <figure>
+    <div class="phone" id="p2">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar">
+          <button class="pill" type="button" id="back"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Retour</button>
+          <div class="steps">Étape 2 sur 2<div class="dots"><i class="on"></i><i class="on"></i></div></div>
+          <span style="width:38px"></span>
+        </div>
+        <div class="recap"><b id="recap">86,40 €</b><span>Dépense · aujourd’hui · Compte courant</span></div>
+      </div>
+      <div class="sheet2">
+        <div class="scroll">
+          <h3 class="h">C’était pour quoi ?</h3>
+          <div class="cats">
+            <div class="cat on"><span class="em">🛒</span><b>Courses</b><small class="warn">reste 87 €</small></div>
+            <div class="cat"><span class="em">⛽️</span><b>Essence</b><small>reste 21 €</small></div>
+            <div class="cat"><span class="em">🍻</span><b>Sorties</b><small class="bad">dépassé</small></div>
+            <div class="cat"><span class="em">🛍️</span><b>Shopping</b><small>reste 55 €</small></div>
+            <div class="cat"><span class="em">🎁</span><b>Cadeaux</b><small>aucun budget</small></div>
+            <div class="cat"><span class="em">➕</span><b>Nouvelle</b><small>&nbsp;</small></div>
+          </div>
+          <div class="field"><span>Carrefour</span><span class="sugg">✨ Courses, comme d’habitude</span></div>
+          <div class="list">
+            <div class="li">Déjà passée en banque<div class="tog"></div></div>
+            <div class="li">Partager la dépense<span class="end">avec quelqu’un
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div>
+            <div class="li">Scanner un ticket<span class="end"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span></div>
+          </div>
+        </div>
+        <div class="foot"><button class="cta" type="button">Enregistrer dans Courses</button></div>
+      </div>
+    </div>
+    <figcaption><h2>2. C’était pour quoi ?</h2><p>La catégorie d’abord, avec ce qu’il reste dans chacune (vert, orange, rouge pour les statuts). Moni propose celle d’habitude d’après le libellé. Le bouton dit où la dépense va être rangée.</p></figcaption>
+  </figure>
+
+  <!-- Étape 2, options ouvertes -->
+  <figure>
+    <div class="phone">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar">
+          <span class="pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Retour</span>
+          <div class="steps">Étape 2 sur 2<div class="dots"><i class="on"></i><i class="on"></i></div></div>
+          <span style="width:38px"></span>
+        </div>
+        <div class="recap"><b>60,00 €</b><span>Dépense · hier · Compte courant</span></div>
+      </div>
+      <div class="sheet2">
+        <div class="scroll">
+          <div class="field"><span>Resto Le Vieux Port</span><span class="sugg">✨ Sorties</span></div>
+          <div class="list">
+            <div class="li"><span>Sorties<span class="sub">reste 36 € après celle-ci</span></span><span class="end">🍻 changer</span></div>
+            <div class="li">Partager la dépense<div class="tog on"></div></div>
+            <div class="share">
+              <div class="field" style="height:42px">Léa</div>
+              <div class="seg"><span class="on">La moitié</span><span>Rien</span><span>Autre</span></div>
+              <div class="owe">Léa vous rendra 30,00 € · seuls vos 30,00 € comptent</div>
+            </div>
+            <div class="li">Déjà passée en banque<div class="tog on"></div></div>
+          </div>
+        </div>
+        <div class="foot"><button class="cta" type="button">Enregistrer dans Sorties</button><div class="note">Moni vous rappellera dans 7 jours si Léa n’a pas remboursé.</div></div>
+      </div>
+    </div>
+    <figcaption><h2>2 bis. Avec les options</h2><p>Une fois la catégorie choisie, la grille se replie en une ligne et laisse la place aux options : partage, pointage, ticket. Tout tient à l’écran, sans pavé numérique en dessous.</p></figcaption>
+  </figure>
+</div>
+
+<div class="legend">
+  <div><b>Ce qui change</b><p>Plus de petite zone qui défile entre le montant et le pavé : chaque étape a tout l’écran.</p></div>
+  <div><b>Saisie express</b><p>Un favori (« Carrefour 45 € ») ou un montant connu pour son libellé enregistre en un toucher depuis l’étape 1, sans passer par l’étape 2.</p></div>
+  <div><b>Modifier une transaction</b><p>On arrive directement sur l’étape 2, montant en haut ; le toucher ramène au pavé.</p></div>
+</div>
+</div>
+
+<script>
+(function(){
+  var keys=["1","2","3","4","5","6","7","8","9",",","0","⌫"], s="";
+  var grid=document.getElementById("keys"), amt=document.getElementById("amt"), next=document.getElementById("next");
+  function fmt(v){ if(!v) return "0"; var p=v.split(","), i=p[0].replace(/^0+(?=\d)/,"")||"0";
+    i=i.replace(/\B(?=(\d{3})+(?!\d))/g," "); return p.length>1? i+","+p[1] : i; }
+  function render(){ amt.innerHTML=fmt(s)+"<small>€</small>"; amt.classList.toggle("empty",!s); next.disabled=!s||/^[0,]*$/.test(s); }
+  keys.forEach(function(k){ var b=document.createElement("button"); b.type="button"; b.className="key"; b.textContent=k;
+    b.setAttribute("aria-label", k==="⌫"?"Effacer":k);
+    b.addEventListener("click",function(){
+      if(k==="⌫") s=s.slice(0,-1);
+      else if(k===","){ if(s.indexOf(",")<0) s=(s||"0")+","; }
+      else { var d=s.split(",")[1]; if(d&&d.length>=2) return; if(s.replace(",","").length>=7) return; s+=k; }
+      render(); });
+    grid.appendChild(b); });
+  document.querySelectorAll("#kinds .kind").forEach(function(b){ b.addEventListener("click",function(){
+    document.querySelectorAll("#kinds .kind").forEach(function(x){x.classList.remove("on")}); b.classList.add("on"); }); });
+  next.addEventListener("click",function(){
+    document.getElementById("recap").textContent=fmt(s)+(s.indexOf(",")<0?",00":"")+" €";
+    document.getElementById("p2").scrollIntoView({behavior:"smooth",block:"center",inline:"center"}); });
+  render();
+})();
+</script>

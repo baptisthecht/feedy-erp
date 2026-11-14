@@ -1,0 +1,136 @@
+<title>Conseil du mois</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 80 : un seul conseil par mois, tiré des chiffres, accepté d'un toucher. Style Saison, décembre
+   (début du mois), données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#CFE0EC; --tint-ink:#13283A; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.coach{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.coach .lbl{font:700 11px var(--text);color:var(--soft);display:flex;align-items:center;gap:6px}
+.coach h3{margin:0;font:800 19px/1.2 var(--display);text-wrap:balance}
+.coach p{margin:0;font:500 12.5px var(--text);color:var(--soft);line-height:1.45}
+.mini{display:flex;gap:4px;align-items:flex-end;height:44px}
+.mini div{flex:1;border-radius:4px;background:var(--neutral);position:relative}
+.mini div.over{background:var(--warn)}
+.mini .line{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.5}
+.mlab{display:flex;gap:4px;font:700 8.5px var(--text);color:var(--soft)} .mlab span{flex:1;text-align:center}
+.btns{display:flex;gap:8px}
+.btn{flex:1;background:var(--ink);color:#fff;border-radius:14px;text-align:center;font:700 13.5px var(--text);padding:11px}
+.btn.ghost{background:var(--sheet);color:var(--ink);border:1px solid var(--line)}
+.change{display:flex;align-items:center;justify-content:space-between;background:var(--sheet);border-radius:12px;padding:9px 12px;font:600 13px var(--text)}
+.change s{color:var(--soft)} .change b{font:800 15px var(--display)}
+.done{background:var(--pos-bg);color:var(--pos);border-radius:14px;padding:12px 14px;font:700 13px var(--text);display:flex;justify-content:space-between;align-items:center}
+.done span{font:700 12.5px var(--text);text-decoration:underline}
+.step{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);font:600 14px var(--text)}
+.step:first-child{border-top:0}
+.step span:last-child{color:var(--soft)}
+.ex{background:var(--card);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
+.ex b{font:700 13px var(--text)} .ex span{font:500 11.5px var(--text);color:var(--soft);line-height:1.4}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Conseil du mois</h1>
+  <p>Proposition 80. Au début de chaque mois, un seul conseil tiré de vos chiffres, en une phrase, qu’on applique d’un toucher ou qu’on laisse de côté. Il s’affiche en tête de « Préparer décembre ». Pas d’IA, des règles simples et vérifiables. Données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">✕</span><span>Préparer décembre</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="coach">
+          <div class="lbl">💡 Le conseil de décembre</div>
+          <h3>Vos sorties ont dépassé leur enveloppe trois mois de suite.</h3>
+          <div class="mini">
+            <div class="over" style="height:82%"></div><div class="over" style="height:90%"></div><div class="over" style="height:78%"></div><div style="height:0;background:transparent"></div>
+            <span class="line" style="bottom:66%"></span>
+          </div>
+          <div class="mlab"><span>sept.</span><span>oct.</span><span>nov.</span><span></span></div>
+          <p>En moyenne 182 € dépensés pour 150 € prévus. Une enveloppe plus réaliste évite le rouge chaque mois.</p>
+          <div class="change"><span>Sorties</span><span><s>150 €</s> &nbsp;<b>180 €</b></span></div>
+          <div class="btns"><div class="btn ghost">Pas maintenant</div><div class="btn">Appliquer</div></div>
+        </div>
+        <div class="card" style="padding:2px 14px">
+          <div class="step"><span>1. Revenus</span><span>2 450 €</span></div>
+          <div class="step"><span>2. Factures</span><span>1 167 €</span></div>
+          <div class="step"><span>3. Enveloppes</span><span>820 €</span></div>
+          <div class="step"><span>4. Épargne</span><span>300 €</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">1. En tête de « Préparer décembre » : un seul conseil, avec la preuve (les 3 derniers mois et la ligne du prévu) et le changement proposé. Un toucher l’applique.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">✕</span><span>Préparer décembre</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="done">✓ Sorties : 180 € en décembre<span>Annuler</span></div>
+        <div class="card" style="padding:2px 14px">
+          <div class="step"><span>1. Revenus</span><span>2 450 €</span></div>
+          <div class="step"><span>2. Factures</span><span>1 167 €</span></div>
+          <div class="step"><span>3. Enveloppes</span><span>850 €</span></div>
+          <div class="step"><span>4. Épargne</span><span>300 €</span></div>
+        </div>
+        <div class="note">Le conseil ne revient pas avant janvier. « Pas maintenant » l’écarte de la même façon ; s’il est toujours vrai le mois prochain, il pourra revenir.</div>
+      </div>
+    </div>
+    <div class="cap">2. Après « Appliquer » : la prévision change, une ligne verte le confirme avec « Annuler ». Rien d’autre ne bouge.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Les conseils possibles</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="ex"><b>Enveloppe trop juste</b><span>Dépassée 3 mois de suite → la monter à la moyenne dépensée, arrondie à 10 €.</span></div>
+        <div class="ex"><b>Enveloppe trop large</b><span>Moins de 80 % dépensés 3 mois de suite → la baisser et mettre la différence de côté.</span></div>
+        <div class="ex"><b>Facture qui a augmenté</b><span>Prélevée plus cher que prévu 2 mois de suite → mettre le nouveau montant au prévu.</span></div>
+        <div class="ex"><b>Objectif en retard</b><span>Au rythme actuel, la date ne sera pas tenue → verser X € de plus par mois.</span></div>
+        <div class="ex"><b>Fonds d’urgence léger</b><span>Moins d’un mois de dépenses de côté → ajouter 20 € par mois.</span></div>
+        <div class="ex"><b>Reste à répartir</b><span>Il reste de l’argent non prévu le mois dernier → l’envoyer vers l’épargne.</span></div>
+      </div>
+    </div>
+    <div class="cap">3. Les règles, dans l’ordre de priorité : Moni prend la première qui s’applique ce mois-ci. Si aucune ne s’applique, pas de carte.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Un seul conseil par mois, au plus, dans « Préparer le mois » (et rappelé par la carte « Préparer décembre » de l’accueil).</li>
+    <li>Toujours un chiffre et sa preuve (les mois concernés), toujours un changement précis qu’on applique d’un toucher, annulable.</li>
+    <li>Ton neutre : des faits et une proposition, jamais « attention », « trop », « mauvais ».</li>
+    <li>« Pas maintenant » écarte le conseil jusqu’au mois suivant ; refusé deux fois, ce type de conseil ne revient plus pour cette catégorie.</li>
+    <li>Partagé dans l’espace : appliqué ou écarté par l’un, il disparaît pour l’autre.</li>
+  </ul>
+</div>
+</div>

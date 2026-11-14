@@ -1,0 +1,165 @@
+<title>Dépense en quittant un lieu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 13 : proposition de dépense en quittant un lieu connu. Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --alert:#B42318; --exp:#FBE3D3; --on:#34C759;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:76ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.phone.white{background:var(--sheet)}
+/* Écran verrouillé */
+.lock{background:linear-gradient(170deg,#C98F78 0%,#8E5E58 40%,#4A3C52 78%,#2A2638 100%);color:#fff}
+.lock .clock{text-align:center;margin-top:58px;font:600 15px -apple-system,sans-serif;opacity:.9}
+.lock .big{text-align:center;font:700 74px/1 -apple-system,sans-serif;letter-spacing:-1px}
+.notif{position:absolute;left:10px;right:10px;top:250px;border-radius:22px;background:rgba(245,242,238,.86);backdrop-filter:blur(18px);color:#1B1714;padding:12px 13px}
+.notif .top{display:flex;align-items:center;gap:8px;font:600 12px -apple-system,sans-serif;color:#5E5852}
+.notif .ic{width:22px;height:22px;border-radius:6px;background:#E3DDFB;display:grid;place-items:center;font:800 14px var(--display);color:#111}
+.notif .t{font:700 14.5px -apple-system,sans-serif;margin-top:6px}
+.notif .b{font:400 14px -apple-system,sans-serif;margin-top:1px;line-height:1.3}
+.actions{position:absolute;left:10px;right:10px;top:372px;border-radius:16px;overflow:hidden;background:rgba(245,242,238,.86);backdrop-filter:blur(18px)}
+.actions div{padding:13px 16px;font:500 16px -apple-system,sans-serif;color:#1B1714;border-top:1px solid rgba(0,0,0,.08)}
+.actions div:first-child{border-top:0}
+/* Saisie */
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text)}
+.amount{font:800 50px var(--display);text-align:center;margin-top:12px}
+.amount .ph{opacity:.35}
+.ctx{display:flex;justify-content:center;margin-top:6px}
+.ctx span{font:700 12.5px var(--text);background:var(--chip);border-radius:99px;padding:6px 12px;display:inline-flex;gap:6px;align-items:center}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.quick{display:flex;gap:7px;justify-content:center}
+.quick span{font:700 14px var(--display);background:var(--card);border-radius:12px;padding:8px 12px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.keys span{background:var(--card);border-radius:12px;text-align:center;font:700 21px var(--display);padding:10px 0}
+.next{background:var(--ink);color:#fff;border-radius:18px;text-align:center;font:700 15px var(--text);padding:14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+/* Réglages */
+.nav{padding:46px 16px 8px;display:flex;align-items:center;gap:10px}
+.nav b{font:800 21px var(--display)}
+.group{background:var(--card);border-radius:16px;margin:0 14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font:600 14.5px var(--text)}
+.item:first-child{border-top:0}
+.item small{display:block;font:500 12px var(--text);color:var(--soft);margin-top:2px}
+.tog{width:44px;height:26px;border-radius:13px;background:var(--on);position:relative;flex:none}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.foot{margin:6px 26px 16px;font:500 12px var(--text);color:var(--soft);line-height:1.45}
+.sh{margin:14px 26px 6px;font:700 12px var(--text);color:var(--soft)}
+.place{display:flex;align-items:center;gap:10px}
+.pin{width:30px;height:30px;border-radius:10px;background:var(--exp);display:grid;place-items:center;font-size:14px;flex:none}
+.del{color:var(--alert);font:600 14px var(--text);text-align:center;padding:12px}
+/* Permission */
+.permit{position:absolute;left:0;right:0;bottom:0;top:120px;background:var(--sheet);border-radius:28px 28px 0 0;padding:22px 20px;display:flex;flex-direction:column;gap:14px}
+.permit h3{font:800 23px/1.15 var(--display);margin:0}
+.permit p{margin:0;color:var(--soft);font-size:14px;line-height:1.5}
+.pt{display:flex;gap:10px;align-items:flex-start;font:600 13.5px var(--text);line-height:1.4}
+.pt i{width:26px;height:26px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal;font:800 12px var(--display);flex:none}
+.ghost{text-align:center;font:600 14px var(--text);color:var(--soft)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:90ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Dépense en quittant un lieu</h1>
+  <p>Point 13. Moni retient les lieux où tu saisis souvent (sur l’iPhone uniquement). En quittant l’un d’eux, une notification propose la saisie, déjà remplie : il ne reste que le montant. Désactivé par défaut. Novembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone lock">
+      <div class="clock">mercredi 25 novembre</div>
+      <div class="big">18:42</div>
+      <div class="notif">
+        <div class="top"><span class="ic">m</span>MONI<span style="margin-left:auto">maintenant</span></div>
+        <div class="t">Une dépense chez Carrefour ?</div>
+        <div class="b">Notez-la avant d’oublier. D’habitude : 40 à 60 €.</div>
+      </div>
+      <div class="actions"><div>Saisir</div><div>Non</div></div>
+    </div>
+    <div class="cap">1. En quittant le Carrefour (après 5 min sur place) : appui long sur la notification, « Saisir » ou « Non ».</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top2"><span class="rb">✕</span><span style="font:700 15px var(--text)">Dépense</span><span class="rb" style="opacity:0"></span></div>
+        <div class="amount"><span class="ph">0,00&nbsp;€</span></div>
+        <div class="ctx"><span>🛒 Courses · Carrefour</span></div>
+      </div>
+      <div class="sheet" style="top:236px">
+        <div class="k" style="text-align:center">Montants habituels ici</div>
+        <div class="quick"><span>42,80&nbsp;€</span><span>52,30&nbsp;€</span><span>61,15&nbsp;€</span></div>
+        <div class="keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>,</span><span>0</span><span>⌫</span></div>
+        <div class="next">Enregistrer</div>
+      </div>
+    </div>
+    <div class="cap">2. « Saisir » ouvre la saisie : catégorie et note déjà mises, les derniers montants à un toucher. On tape le montant, on enregistre.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top2"><span class="rb">✕</span><span></span></div>
+      </div>
+      <div class="permit">
+        <h3>Moni peut vous rappeler une dépense en quittant un magasin</h3>
+        <p>Pour ça, iOS doit prévenir Moni quand vous quittez un lieu, même app fermée.</p>
+        <div class="pt"><i>1</i><span>Moni retient les lieux où vous saisissez souvent (au moins 2 fois).</span></div>
+        <div class="pt"><i>2</i><span>Ces lieux restent sur cet iPhone : ni iCloud, ni partage, ni serveur.</span></div>
+        <div class="pt"><i>3</i><span>Pas de GPS en continu : iOS s’en charge, sans effet sur la batterie.</span></div>
+        <div class="pt"><i>4</i><span>iOS va demander « Autoriser lorsque l’app est active », puis plus tard « Toujours » : choisissez « Toujours ».</span></div>
+        <div class="next" style="margin-top:auto">Continuer</div>
+        <div class="ghost">Pas maintenant</div>
+      </div>
+    </div>
+    <div class="cap">3. En l’activant : une page explique avant la demande d’iOS (refusable, réactivable plus tard).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone white">
+      <div class="nav"><span class="rb" style="background:var(--card)">‹</span><b>Notifications</b></div>
+      <div class="group">
+        <div class="item"><span>Dépense en quittant un lieu<small>Une question au plus par lieu et par jour</small></span><span class="tog"></span></div>
+      </div>
+      <div class="foot">Rien si vous avez déjà saisi une dépense à ce lieu aujourd’hui. Jusqu’à 20 lieux, les plus fréquents.</div>
+      <div class="sh">Mes lieux · sur cet iPhone</div>
+      <div class="group">
+        <div class="item"><span class="place"><span class="pin">🛒</span><span>Carrefour<small>Courses · 14 saisies</small></span></span><span style="color:var(--soft)">›</span></div>
+        <div class="item"><span class="place"><span class="pin">⛽</span><span>TotalEnergies<small>Essence · 6 saisies</small></span></span><span style="color:var(--soft)">›</span></div>
+        <div class="item"><span class="place"><span class="pin">🥖</span><span>Boulangerie Martin<small>Courses · 9 saisies</small></span></span><span style="color:var(--soft)">›</span></div>
+        <div class="item"><span class="place"><span class="pin">💊</span><span>Pharmacie du centre<small>Santé · 3 saisies</small></span></span><span style="color:var(--soft)">›</span></div>
+      </div>
+      <div class="del">Effacer tous mes lieux</div>
+    </div>
+    <div class="cap">4. Plus › Notifications : l’interrupteur, et « Mes lieux » (balayer pour en oublier un, ou tout effacer).</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Un lieu = l’endroit de 2 saisies ou plus avec la même note (rayon de 100 m). Seulement si la localisation est autorisée au moment de la saisie.</li>
+    <li>Question en sortie, après au moins 5 minutes sur place ; jamais si une dépense de ce lieu est déjà saisie aujourd’hui ; une par lieu et par jour.</li>
+    <li>Rien ne quitte l’iPhone : pas d’iCloud, pas de partage avec Lola, pas de serveur. Étiquette App Store : localisation « non collectée ».</li>
+    <li>Désactivé par défaut. Autorisation « Toujours » nécessaire (à justifier dans les notes de revue d’Apple).</li>
+  </ul>
+</div>
+</div>

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="fr" data-theme="light" data-tint="brique">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedy : design system</title>
+<link rel="icon" href="../logo/feedy-favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="composants.css">
+<style>
+/* Habillage de cette page de démonstration (pas un composant) */
+html, body{ height: 100%; }
+.doc-in{ max-width: 1120px; margin: 0 auto; }
+.doc-head{ display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.doc-head img{ height: 28px; display: block; }
+.doc-head .dark{ display: none; }
+[data-theme="dark"] .doc-head .light{ display: none; }
+[data-theme="dark"] .doc-head .dark{ display: block; }
+.doc-intro{ max-width: 68ch; margin: 18px 0 16px; }
+.tints{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tints button{ width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; background: var(--fd-tint); box-shadow: inset 0 0 0 2px var(--fd-bg); cursor: pointer; }
+.tints button[aria-pressed="true"]{ box-shadow: inset 0 0 0 2px var(--fd-bg), 0 0 0 2px var(--fd-tint-ink); }
+.doc section{ padding-top: 40px; display: flex; flex-direction: column; gap: 14px; }
+.doc section > p{ margin: 0; max-width: 70ch; color: var(--fd-ink-soft); }
+.demo{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.box{ border-radius: var(--fd-r-card); box-shadow: inset 0 0 0 1px var(--fd-separator); padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.box > .fd-caption:first-child{ font-weight: 700; }
+.box.on-tint{ background: var(--fd-tint); color: var(--fd-tint-ink); box-shadow: none; }
+.box.on-tint .fd-caption{ color: var(--fd-tint-ink); }
+.box.on-form{ background: var(--fd-form-sheet); box-shadow: none; }
+.line{ display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.scroll{ display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.sw{ display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+.sw div{ font-size: var(--fd-caption); }
+.sw i{ display: block; height: 52px; border-radius: var(--fd-r-row); box-shadow: inset 0 0 0 1px var(--fd-separator); margin-bottom: 4px; }
+.sw b{ display: block; font-weight: 700; color: var(--fd-ink); }
+.sw span{ color: var(--fd-ink-soft); }
+.type div{ display: flex; align-items: baseline; gap: 16px; padding: 6px 0; }
+.type small{ width: 170px; flex: none; font-size: var(--fd-caption); color: var(--fd-ink-soft); }
+.phone{ width: 390px; max-width: 100%; height: 780px; border-radius: 48px; overflow: hidden; position: relative; box-shadow: 0 0 0 8px var(--fd-ink); margin: 8px; display: flex; flex-direction: column; background: var(--fd-tint); }
+[data-theme="dark"] .phone{ box-shadow: 0 0 0 8px #3A3D45; }
+.phone .fd-screen-top{ padding-top: 30px; }
+.phone .fd-sheet{ flex: 1; min-height: 0; overflow: auto; padding-bottom: 110px; display: flex; flex-direction: column; gap: 16px; }
+.phone .fd-sheet > *{ flex: none; }
+.phone .fd-tabbar{ position: absolute; left: 0; right: 0; bottom: 18px; }
+.pc{ border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 6px var(--fd-ink); margin: 6px; font-size: var(--fd-body); }
+[data-theme="dark"] .pc{ box-shadow: 0 0 0 6px #3A3D45; }
+.pc .fd-app{ min-height: 560px; }
+.pc .dark{ display: none; }
+[data-theme="dark"] .pc .light{ display: none; }
+[data-theme="dark"] .pc .dark{ display: block; }
+.pc-cols{ display: grid; grid-template-columns: minmax(0, 1.600fr) minmax(0, 1fr); gap: 32px; margin-top: 18px; }
+.pc-col{ display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.pc-block{ display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+@media (max-width: 900px){ .pc-cols{ grid-template-columns: 1fr; } }
+.phones{ display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+.note{ max-width: 46ch; display: flex; flex-direction: column; gap: 10px; }
+.note ul{ margin: 0; padding-left: 20px; color: var(--fd-ink-soft); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-beef" viewBox="0 0 24 24"><circle cx="12.5" cy="8.5" r="2.5" /> <path d="M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z" /> <path d="m18.5 6 2.19 4.5a6.48 6.48 0 0 1 .31 2 6.49 6.49 0 0 1-2.6 5.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5" /></symbol>
+  <symbol id="i-beer" viewBox="0 0 24 24"><path d="M17 11h1a3 3 0 0 1 0 6h-1" /> <path d="M9 12v6" /> <path d="M13 12v6" /> <path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z" /> <path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" /></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /> <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></symbol>
+  <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="18.5" cy="17.5" r="3.5" /> <circle cx="5.5" cy="17.5" r="3.5" /> <circle cx="15" cy="5" r="1" /> <path d="M12 17.5V14l-3-3 4-3 2 3h2" /></symbol>
+  <symbol id="i-cake-slice" viewBox="0 0 24 24"><circle cx="9" cy="7" r="2" /> <path d="M7.2 7.9 3 11v9c0 .6.4 1 1 1h16c.6 0 1-.4 1-1v-9c0-2-3-6-7-8l-3.6 2.6" /> <path d="M16 13H3" /> <path d="M16 17H3" /></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /></symbol>
+  <symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m9 12 2 2 4-4" /></symbol>
+  <symbol id="i-circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="m15 9-6 6" /> <path d="m9 9 6 6" /></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></symbol>
+  <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" /></symbol>
+  <symbol id="i-cooking-pot" viewBox="0 0 24 24"><path d="M2 12h20" /> <path d="M20 12v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /> <path d="m4 8 16-4" /> <path d="m8.86 6.78-.45-1.81a2 2 0 0 1 1.45-2.43l1.94-.48a2 2 0 0 1 2.43 1.46l.45 1.8" /></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+  <symbol id="i-croissant" viewBox="0 0 24 24"><path d="m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z" /> <path d="m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83" /> <path d="M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4" /> <path d="m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2" /> <path d="M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5" /></symbol>
+  <symbol id="i-drumstick" viewBox="0 0 24 24"><path d="M15.4 15.63a7.875 6 135 1 1 6.23-6.23 4.5 3.43 135 0 0-6.23 6.23" /> <path d="m8.29 12.71-2.6 2.6a2.5 2.5 0 1 0-1.65 4.65A2.5 2.5 0 1 0 8.7 18.3l2.59-2.59" /></symbol>
+  <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol>
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z" /> <path d="M18 12v.5" /> <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86" /> <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33" /> <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4" /> <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98" /></symbol>
+  <symbol id="i-glass-water" viewBox="0 0 24 24"><path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z" /> <path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0" /></symbol>
+  <symbol id="i-ham" viewBox="0 0 24 24"><path d="M13.144 21.144A7.274 10.445 45 1 0 2.856 10.856" /> <path d="M13.144 21.144A7.274 4.365 45 0 0 2.856 10.856a7.274 4.365 45 0 0 10.288 10.288" /> <path d="M16.565 10.435 18.6 8.4a2.501 2.501 0 1 0 1.65-4.65 2.5 2.5 0 1 0-4.66 1.66l-2.024 2.025" /> <path d="m8.5 16.5-1-1" /></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+  <symbol id="i-ice-cream-cone" viewBox="0 0 24 24"><path d="m7 11 4.08 10.35a1 1 0 0 0 1.84 0L17 11" /> <path d="M17 7A5 5 0 0 0 7 7" /> <path d="M17 7a2 2 0 0 1 0 4H7a2 2 0 0 1 0-4" /></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01" /> <path d="M3 18h.01" /> <path d="M3 6h.01" /> <path d="M8 12h13" /> <path d="M8 18h13" /> <path d="M8 6h13" /></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" /> <path d="m7.5 4.27 9 5.15" /></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
+  <symbol id="i-pizza" viewBox="0 0 24 24"><path d="m12 14-1 1" /> <path d="m13.75 18.25-1.25 1.42" /> <path d="M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12" /> <path d="M18.8 9.3a1 1 0 0 0 2.1 7.7" /> <path d="M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z" /></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /> <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /> <rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /> <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /> <path d="M12 17.5v-11" /></symbol>
+  <symbol id="i-salad" viewBox="0 0 24 24"><path d="M7 21h10" /> <path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z" /> <path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1" /> <path d="m13 12 4-4" /> <path d="M10.9 7.25A3.99 3.99 0 0 0 4 10c0 .73.2 1.41.54 2" /></symbol>
+  <symbol id="i-sandwich" viewBox="0 0 24 24"><path d="m2.37 11.223 8.372-6.777a2 2 0 0 1 2.516 0l8.371 6.777" /> <path d="M21 15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5.25" /> <path d="M3 15a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h9" /> <path d="m6.67 15 6.13 4.6a2 2 0 0 0 2.8-.4l3.15-4.2" /> <rect width="20" height="4" x="2" y="11" rx="1" /></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /> <path d="m21.854 2.147-10.94 10.939" /></symbol>
+  <symbol id="i-shopping-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" /> <path d="M3 6h18" /> <path d="M16 10a4 4 0 0 1-8 0" /></symbol>
+  <symbol id="i-soup" viewBox="0 0 24 24"><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z" /> <path d="M7 21h10" /> <path d="M19.5 12 22 6" /> <path d="M16.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.73 1.62" /> <path d="M11.25 3c.27.1.8.53.74 1.36-.05.83-.93 1.2-.98 2.02-.06.78.33 1.24.72 1.62" /> <path d="M6.25 3c.27.1.8.53.75 1.36-.06.83-.93 1.2-1 2.02-.05.78.34 1.24.74 1.62" /></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><path d="M16 3h5v5" /> <path d="M8 3H3v5" /> <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" /> <path d="m15 9 6-6" /></symbol>
+  <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18" /> <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /> <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /> <line x1="10" x2="10" y1="11" y2="17" /> <line x1="14" x2="14" y1="11" y2="17" /></symbol>
+  <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /> <path d="M7 2v20" /> <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></symbol>
+  <symbol id="i-wine" viewBox="0 0 24 24"><path d="M8 22h8" /> <path d="M7 10h10" /> <path d="M12 15v7" /> <path d="M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5Z" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+</svg>
+
+<div class="fd-screen doc">
+  <header class="fd-screen-top"><div class="doc-in">
+    <div class="doc-head">
+      <img class="light" src="../logo/feedy-logo-encre.svg" alt="feedy"><img class="dark" src="../logo/feedy-logo-blanc.svg" alt="feedy">
+      <div class="line"> 
+      <div class="fd-pills" role="group" aria-label="Densité">
+        <button class="fd-pill fd-pill--tint" type="button" data-density-set="comfort" aria-pressed="true">Confort</button>
+        <button class="fd-pill fd-pill--tint" type="button" data-density-set="dense" aria-pressed="false">Dense</button>
+      </div>
+      <div class="fd-pills" role="group" aria-label="Thème">
+        <button class="fd-pill fd-pill--tint" type="button" data-theme-set="light" aria-pressed="true">Clair</button>
+        <button class="fd-pill fd-pill--tint" type="button" data-theme-set="dark" aria-pressed="false">Sombre</button>
+      </div>
+      </div>
+    </div>
+    <h1 class="fd-screen-title" style="margin-top:22px">Le design system</h1>
+    <p class="doc-intro">Le système « Saison » de Moni, porté pour le web. Trois réglages s'appliquent à toute la page : la teinte (les douze ronds), la densité, et le thème.</p>
+    <div class="tints" role="group" aria-label="Teinte" id="tints"></div>
+  </div></header>
+
+  <main class="fd-sheet"><div class="doc-in">
+
+    <section>
+      <div class="fd-section-header"><h2>Couleurs</h2></div>
+      <div class="sw" id="sw"></div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Polices et tailles</h2></div>
+      <p>Gabarito 800 pour les titres et les chiffres, Figtree pour le texte.</p>
+      <div class="box type">
+        <div><small>Grand chiffre, 44</small><span class="fd-hero">1 842,50 €</span></div>
+        <div><small>Titre d'écran, 32</small><span class="fd-screen-title">Service du midi</span></div>
+        <div><small>Montant, 22</small><span class="fd-amount">84,50 €</span></div>
+        <div><small>Titre de section, 21</small><span class="fd-section-title">Commandes en cours</span></div>
+        <div><small>Titre de bloc, 17</small><span class="fd-card-title">Table 12</span></div>
+        <div><small>Texte, 16</small><span>Vous prenez la commande une seule fois.</span></div>
+        <div><small>Libellé, 14 semi-gras</small><span class="fd-label">Nombre de couverts</span></div>
+        <div><small>Légende, 13</small><span class="fd-caption">Ouverte à 12 h 58</span></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Boutons</h2></div>
+      <p>En confort, le bouton principal fait 54 px de haut, avec des coins de 18. À l'appui, il rétrécit à peine et s'éclaircit.</p>
+      <div class="demo">
+        <div class="box"><span class="fd-caption">Principal</span><button class="fd-btn" type="button">Envoyer en cuisine</button><button class="fd-btn is-press" type="button">À l'appui</button><button class="fd-btn" type="button" disabled>Désactivé</button></div>
+        <div class="box"><span class="fd-caption">Secondaire</span><button class="fd-btn fd-btn--secondary" type="button">Diviser l'addition</button><button class="fd-btn fd-btn--secondary is-press" type="button">À l'appui</button><button class="fd-btn fd-btn--secondary" type="button" disabled>Désactivé</button></div>
+        <div class="box"><span class="fd-caption">Petit bouton, dans un bloc</span><div class="line"><button class="fd-btn fd-btn--small" type="button">Accepter</button><button class="fd-btn fd-btn--small" type="button"><svg class="fd-icon" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter un plat</button></div>
+          <span class="fd-caption">Ronds du haut, sur la teinte</span><div class="box on-tint" style="padding:12px"><div class="line"><button class="fd-round" type="button" aria-label="Rechercher"><svg class="fd-icon" aria-hidden="true"><use href="#i-search"/></svg></button><button class="fd-round" type="button" aria-label="Notifications"><svg class="fd-icon" aria-hidden="true"><use href="#i-bell"/></svg></button><button class="fd-round" type="button" aria-label="Ajouter"><svg class="fd-icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div></div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Pilules et étiquettes</h2></div>
+      <div class="demo">
+        <div class="box"><span class="fd-caption">Pilules de sélection</span><div class="fd-pills" role="group" aria-label="Catégorie"><button class="fd-pill" type="button" aria-pressed="true">Tout</button><button class="fd-pill" type="button" aria-pressed="false">Entrées</button><button class="fd-pill" type="button" aria-pressed="false">Plats</button><button class="fd-pill" type="button" aria-pressed="false">Desserts</button></div></div>
+        <div class="box on-tint"><span class="fd-caption">Les mêmes, sur la teinte</span><div class="fd-pills" role="group" aria-label="Période"><button class="fd-pill fd-pill--tint" type="button" aria-pressed="true">Midi</button><button class="fd-pill fd-pill--tint" type="button" aria-pressed="false">Soir</button><button class="fd-pill fd-pill--tint" type="button" aria-pressed="false">Salle<svg class="fd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div></div>
+        <div class="box"><span class="fd-caption">Étiquettes</span><div class="line"><span class="fd-tag">À emporter</span><span class="fd-tag fd-tag--tint">Plat du jour</span><span class="fd-tag fd-tag--positive"><svg class="fd-icon" aria-hidden="true"><use href="#i-check"/></svg>Prêt</span><span class="fd-tag fd-tag--warning"><svg class="fd-icon" aria-hidden="true"><use href="#i-clock"/></svg>Un peu long</span><span class="fd-tag fd-tag--alert"><svg class="fd-icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg>En retard</span><span class="fd-tag fd-tag--inverted">Nouveau</span></div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Listes</h2><a href="#">Tout voir</a></div>
+      <p>Une icône sur le pastel de sa catégorie, un titre et un détail, un chiffre à droite. Les lignes sont groupées sous un en-tête.</p>
+      <div class="demo">
+        <div class="box">
+          <div class="fd-day" style="padding-top:0"><span>En salle</span><span>345,00 €</span></div>
+          <a class="fd-row" href="#"><span class="fd-badge" data-pastel="2" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 12<span class="fd-dot" title="À envoyer"></span></span><span class="fd-row-sub">3 couverts, commande en cours</span></span><span class="fd-row-end">84,50 €</span></a>
+          <a class="fd-row" href="#"><span class="fd-badge" data-pastel="1" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-salad"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 3</span><span class="fd-row-sub">4 couverts, plats prêts</span></span><span class="fd-row-end">112,50 €</span></a>
+          <a class="fd-row" href="#"><span class="fd-badge" data-pastel="6" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-beef"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 7</span><span class="fd-row-sub">2 couverts, en retard de 6 min</span></span><span class="fd-row-end">48,00 €</span></a>
+          <div class="fd-day"><span>En ligne</span><span>100,50 €</span></div>
+          <a class="fd-row" href="#"><span class="fd-badge" data-pastel="5" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-bike"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Commande n° 1043</span><span class="fd-row-sub">Livraison à 13 h 40</span></span><span class="fd-row-end">58,50 €</span></a>
+          <a class="fd-row" href="#"><span class="fd-badge" data-pastel="3" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Commande n° 1042</span><span class="fd-row-sub">À emporter à 13 h 20</span></span><span class="fd-row-end">42,00 €</span></a>
+        </div>
+        <div class="box on-form"><span class="fd-caption">Sur une feuille de formulaire, avec le rond à cocher</span>
+          <div class="fd-group">
+            <label class="fd-row"><span class="fd-row-main"><span class="fd-row-title">2 tartares de bœuf</span><span class="fd-row-sub">Table 7, 1 sans câpres</span></span><input class="fd-tick" type="checkbox" checked aria-label="Servi"></label>
+            <label class="fd-row"><span class="fd-row-main"><span class="fd-row-title">1 suprême de volaille</span><span class="fd-row-sub">Table 12, allergie aux fruits à coque</span></span><input class="fd-tick" type="checkbox" aria-label="Servi"></label>
+            <label class="fd-row"><span class="fd-row-main"><span class="fd-row-title">1 burrata</span><span class="fd-row-sub">Table 12</span></span><input class="fd-tick" type="checkbox" aria-label="Servi"></label>
+          </div>
+          <span class="fd-caption">État vide</span>
+          <div class="fd-group"><div class="fd-empty"><span class="fd-badge" data-pastel="7" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><b>Aucune réservation ce soir</b><p>Vous pouvez en ajouter une vous-même.</p><button class="fd-btn fd-btn--small" type="button">Ajouter une réservation</button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Jauges</h2></div>
+      <p>La barre se remplit, et le trait montre où l'on devrait être à cette heure. Orange si l'on va trop vite, rouge et hachuré au-delà du prévu.</p>
+      <div class="demo">
+        <div class="box"><span class="fd-caption">Barre de rythme</span>
+          <div class="line" style="justify-content:space-between"><b>Tartare de bœuf</b><span class="fd-amount" style="font-size:18px">12 restants</span></div>
+          <div class="fd-pace" style="--p:.4;--day:.52"></div><div class="fd-pace-foot"><span>dans le rythme</span><span>8 / 20</span></div>
+          <div class="line" style="justify-content:space-between"><b>Risotto aux cèpes</b><span class="fd-amount" style="font-size:18px">3 restants</span></div>
+          <div class="fd-pace fd-pace--fast" style="--p:.8;--day:.52"></div><div class="fd-pace-foot"><span class="is-fast">part un peu vite</span><span>12 / 15</span></div>
+          <div class="line" style="justify-content:space-between"><b>Coût des matières</b><span class="fd-amount" style="font-size:18px;color:var(--fd-alert)">−64 €</span></div>
+          <div class="fd-pace fd-pace--over" style="--p:1.160;--day:.52;--scale:.862"></div><div class="fd-pace-foot"><span class="is-over">dépassé de 64 €</span><span>464 / 400 €</span></div>
+        </div>
+        <div class="box"><span class="fd-caption">Petites cartes avec arc</span>
+          <div class="scroll">
+            <div class="fd-envelope"><div class="fd-arc" style="--p:.6"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.250" pathLength="360"/><circle cx="24" cy="24" r="21.250" pathLength="360"/></svg><span aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-beef"/></svg></span></div><div class="fd-envelope-name">Tartare</div><div class="fd-envelope-value">12</div><div class="fd-envelope-note">restants</div></div>
+            <div class="fd-envelope"><div class="fd-arc fd-arc--fast" style="--p:.8"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.250" pathLength="360"/><circle cx="24" cy="24" r="21.250" pathLength="360"/></svg><span aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-soup"/></svg></span></div><div class="fd-envelope-name">Risotto</div><div class="fd-envelope-value">3</div><div class="fd-envelope-note">restants</div></div>
+            <div class="fd-envelope fd-envelope--over"><div class="fd-arc fd-arc--over" style="--p:1"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.250" pathLength="360"/><circle cx="24" cy="24" r="21.250" pathLength="360"/></svg><span aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-salad"/></svg></span></div><div class="fd-envelope-name">Burrata</div><div class="fd-envelope-value">0</div><div class="fd-envelope-note">épuisée</div></div>
+          </div>
+          <span class="fd-caption">Grand arc</span>
+          <div class="fd-arc fd-arc--lg" style="--p:.72;align-self:center"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.500" pathLength="360"/><circle cx="24" cy="24" r="22.500" pathLength="360"/></svg><span style="text-align:center"><span class="fd-amount" style="display:block">38</span><span class="fd-caption">couverts sur 52</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Champs</h2></div>
+      <p>Moni s'appuie sur les formulaires de l'iPhone : il n'a pas de champ à lui. Ceux-ci sont dessinés dans son esprit, pour le web.</p>
+      <div class="demo">
+        <div class="box">
+          <div class="fd-field"><label for="c1">Nom de la réservation</label><input class="fd-input" id="c1" type="text" placeholder="Ex. Vandenberghe" autocomplete="off"></div>
+          <div class="fd-field"><label for="c2">Téléphone</label><input class="fd-input" id="c2" type="tel" value="0470 12" aria-invalid="true" aria-describedby="c2e" autocomplete="off"><span class="fd-error" id="c2e"><svg class="fd-icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg>Le numéro doit compter 10 chiffres.</span></div>
+          <div class="fd-field"><label for="c3">Catégorie</label><select class="fd-input" id="c3"><option>Entrées</option><option selected>Plats</option><option>Desserts</option></select></div>
+        </div>
+        <div class="box on-form"><span class="fd-caption">Sur une feuille de formulaire</span>
+          <div class="fd-field"><label for="c4">Note pour la cuisine <small>(facultatif)</small></label><textarea class="fd-input" id="c4" placeholder="Ex. sans câpres, cuisson saignante"></textarea></div>
+          <div class="fd-group">
+            <label class="fd-setting"><span>Accepter les commandes en ligne</span><input class="fd-switch" type="checkbox" role="switch" checked></label>
+            <label class="fd-setting"><span>Livraison</span><input class="fd-switch" type="checkbox" role="switch"></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section>
+      <div class="fd-section-header"><h2>Onglets, menu, pagination</h2></div>
+      <p>Pour changer de vue, choisir une action dans une liste, et avancer dans une longue liste.</p>
+      <div class="demo">
+        <div class="box"><span class="fd-caption">Onglets</span>
+          <div class="fd-tabs" role="tablist" aria-label="Sections de la carte"><button class="fd-tabs-item" role="tab" aria-selected="false" type="button">Entrées</button><button class="fd-tabs-item" role="tab" aria-selected="true" type="button">Plats</button><button class="fd-tabs-item" role="tab" aria-selected="false" type="button">Desserts</button><button class="fd-tabs-item" role="tab" aria-selected="false" type="button">Boissons</button><button class="fd-tabs-item" role="tab" aria-selected="false" type="button" disabled>Menus du soir</button></div>
+          <span class="fd-caption">Pagination</span>
+          <div class="fd-pager"><span class="fd-pager-info">21 à 40 sur 128 commandes</span><button class="fd-pager-btn" type="button" aria-label="Page précédente" data-tip="Précédente"><svg class="fd-icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><button class="fd-pager-btn" type="button">1</button><button class="fd-pager-btn" type="button" aria-current="page">2</button><button class="fd-pager-btn" type="button">3</button><button class="fd-pager-btn" type="button" aria-label="Page suivante" data-tip="Suivante"><svg class="fd-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+        </div>
+        <div class="box" style="min-height:250px"><span class="fd-caption">Menu déroulant (clique sur le bouton)</span>
+          <div class="fd-menu-anchor"><button class="fd-btn fd-btn--small" type="button" id="menuBtn" aria-haspopup="menu" aria-expanded="true">Actions sur la table 12<svg class="fd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+            <div class="fd-menu" role="menu" id="menu"><button class="fd-menu-item" role="menuitem" type="button"><svg class="fd-icon" aria-hidden="true"><use href="#i-pencil"/></svg>Modifier la commande</button><button class="fd-menu-item" role="menuitem" type="button"><svg class="fd-icon" aria-hidden="true"><use href="#i-split"/></svg>Diviser l'addition</button><button class="fd-menu-item" role="menuitem" type="button"><svg class="fd-icon" aria-hidden="true"><use href="#i-printer"/></svg>Imprimer le ticket</button><div class="fd-menu-sep"></div><button class="fd-menu-item is-danger" role="menuitem" type="button"><svg class="fd-icon" aria-hidden="true"><use href="#i-trash-2"/></svg>Annuler la commande</button></div></div>
+        </div>
+        <div class="box"><span class="fd-caption">Infobulle (survole les boutons)</span>
+          <div class="box on-tint" style="padding:12px;margin-top:26px"><div class="line"><button class="fd-round" type="button" aria-label="Rechercher" data-tip="Rechercher"><svg class="fd-icon" aria-hidden="true"><use href="#i-search"/></svg></button><button class="fd-round" type="button" aria-label="Notifications" data-tip="Notifications"><svg class="fd-icon" aria-hidden="true"><use href="#i-bell"/></svg></button><button class="fd-round" type="button" aria-label="Imprimer" data-tip="Imprimer"><svg class="fd-icon" aria-hidden="true"><use href="#i-printer"/></svg></button></div></div>
+          <span class="fd-caption">Compteur de quantité et avatars</span>
+          <div class="line"><div class="fd-stepper"><button type="button" aria-label="Retirer un"><svg class="fd-icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output>2</output><button type="button" aria-label="Ajouter un"><svg class="fd-icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div><div class="fd-stepper"><button type="button" aria-label="Retirer un" disabled><svg class="fd-icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output>0</output><button type="button" aria-label="Ajouter un"><svg class="fd-icon" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+            <span class="fd-avatars" aria-label="Inès, Karim et Louise"><span class="fd-avatar" data-pastel="2">I</span><span class="fd-avatar" data-pastel="5">K</span><span class="fd-avatar" data-pastel="7">L</span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Fenêtre, message, bandeau</h2></div>
+      <p>Trois façons de parler à la personne. La fenêtre bloque l'écran pour une décision. Le message confirme puis s'efface. Le bandeau reste dans la page.</p>
+      <div class="demo">
+        <div class="box"><span class="fd-caption">Fenêtre</span>
+          <div class="line"><button class="fd-btn fd-btn--small" type="button" data-open="dlg1">Ouvrir la fenêtre</button><button class="fd-btn fd-btn--small" type="button" data-open="dlg2">Ouvrir la version téléphone</button></div>
+          <div class="fd-card" style="background:var(--fd-bg);box-shadow:var(--fd-shadow-float);border-radius:var(--fd-r-sheet);padding:0"><div class="fd-dialog-body"><h3 class="fd-dialog-title">Annuler la commande de la table 12 ?</h3><p>Les 4 plats seront retirés. La cuisine n'a pas encore commencé à les préparer.</p><div class="fd-dialog-actions"><button class="fd-btn fd-btn--secondary" type="button">Garder la commande</button><button class="fd-btn" type="button">Annuler la commande</button></div></div></div>
+        </div>
+        <div class="box"><span class="fd-caption">Message</span>
+          <div class="line"><button class="fd-btn fd-btn--small" type="button" id="toastBtn">Afficher un message</button></div>
+          <div><span class="fd-toast" role="status"><svg class="fd-icon" aria-hidden="true"><use href="#i-circle-check"/></svg>La commande est partie en cuisine.<button type="button">Annuler</button></span></div>
+          <div><span class="fd-toast" role="status"><svg class="fd-icon" aria-hidden="true"><use href="#i-circle-x"/></svg>Le paiement a été refusé.<button type="button">Réessayer</button></span></div>
+        </div>
+        <div class="box"><span class="fd-caption">Bandeau</span>
+          <div class="fd-banner"><svg class="fd-icon" aria-hidden="true"><use href="#i-info"/></svg><div class="fd-banner-main"><b>Le service du soir commence à 19 h.</b><span>12 réservations sont déjà prévues.</span></div></div>
+          <div class="fd-banner fd-banner--warning"><svg class="fd-icon" aria-hidden="true"><use href="#i-triangle-alert"/></svg><div class="fd-banner-main"><b>Il reste 3 risottos.</b><span>Pensez à prévenir la salle.</span></div><button class="fd-btn fd-btn--small" type="button">Marquer épuisé</button></div>
+          <div class="fd-banner fd-banner--alert"><svg class="fd-icon" aria-hidden="true"><use href="#i-circle-x"/></svg><div class="fd-banner-main"><b>L'imprimante de cuisine ne répond plus.</b><span>Les bons s'affichent à l'écran en attendant.</span></div></div>
+          <div class="fd-banner fd-banner--positive"><svg class="fd-icon" aria-hidden="true"><use href="#i-circle-check"/></svg><div class="fd-banner-main"><b>La caisse est clôturée.</b><span>1 842,50 € encaissés ce midi.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Chargement</h2></div>
+      <p>Pendant qu'une liste arrive, un squelette prend la forme des lignes attendues. Dans un bouton, une roue et un libellé qui dit ce qui se passe.</p>
+      <div class="demo">
+        <div class="box"><span class="fd-caption">Squelette d'une liste</span><div aria-busy="true" aria-label="Chargement des tables"><div class="fd-row"><span class="fd-skeleton fd-skeleton--badge"></span><span class="fd-row-main"><span class="fd-skeleton fd-skeleton--text" style="width:46%"></span><span class="fd-skeleton fd-skeleton--text" style="width:68%;margin-top:7px;opacity:.7"></span></span><span class="fd-skeleton fd-skeleton--text" style="width:54px"></span></div><div class="fd-row"><span class="fd-skeleton fd-skeleton--badge"></span><span class="fd-row-main"><span class="fd-skeleton fd-skeleton--text" style="width:46%"></span><span class="fd-skeleton fd-skeleton--text" style="width:68%;margin-top:7px;opacity:.7"></span></span><span class="fd-skeleton fd-skeleton--text" style="width:54px"></span></div><div class="fd-row"><span class="fd-skeleton fd-skeleton--badge"></span><span class="fd-row-main"><span class="fd-skeleton fd-skeleton--text" style="width:46%"></span><span class="fd-skeleton fd-skeleton--text" style="width:68%;margin-top:7px;opacity:.7"></span></span><span class="fd-skeleton fd-skeleton--text" style="width:54px"></span></div></div></div>
+        <div class="box"><span class="fd-caption">Bouton en cours</span><button class="fd-btn" type="button" aria-busy="true"><span class="fd-spinner"></span>Envoi en cuisine</button><button class="fd-btn fd-btn--secondary" type="button" aria-busy="true"><span class="fd-spinner"></span>Encaissement</button></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Assemblé sur un PC</h2></div>
+      <p>La structure retenue : le menu dans une colonne teintée à gauche, le contenu sur une feuille blanche. Ce cadre est toujours en densité « dense », quel que soit le réglage du haut.</p>
+      <div class="pc" data-density="dense">
+        <div class="fd-app">
+          <nav class="fd-side" aria-label="Navigation"><img class="fd-side-logo light" src="../logo/feedy-logo-encre.svg" alt="feedy"><img class="fd-side-logo dark" src="../logo/feedy-logo-blanc.svg" alt="feedy"><a class="fd-nav-item" href="#" aria-current="page"><svg class="fd-icon" aria-hidden="true"><use href="#i-house"/></svg><span>Service</span></a><a class="fd-nav-item" href="#"><svg class="fd-icon" aria-hidden="true"><use href="#i-users"/></svg><span>Plan de salle</span></a><a class="fd-nav-item" href="#"><svg class="fd-icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Réservations</span><span class="fd-count">3</span></a><a class="fd-nav-item" href="#"><svg class="fd-icon" aria-hidden="true"><use href="#i-shopping-bag"/></svg><span>En ligne</span><span class="fd-count">2</span></a><a class="fd-nav-item" href="#"><svg class="fd-icon" aria-hidden="true"><use href="#i-cooking-pot"/></svg><span>Cuisine</span></a><a class="fd-nav-item" href="#"><svg class="fd-icon" aria-hidden="true"><use href="#i-list"/></svg><span>Carte</span></a><a class="fd-nav-item" href="#"><svg class="fd-icon" aria-hidden="true"><use href="#i-package"/></svg><span>Stocks</span></a><a class="fd-nav-item" href="#"><svg class="fd-icon" aria-hidden="true"><use href="#i-chart-column"/></svg><span>Chiffres</span></a><div class="fd-side-foot"><b>Le Comptoir des Halles</b>Inès, en salle</div></nav>
+          <div class="fd-app-sheet">
+            <div class="fd-app-head"><div><div class="fd-caption">Vendredi 13 novembre, 13 h 04</div><div class="fd-screen-title">Service du midi</div></div><div class="fd-kpis"><div class="fd-kpi"><span>À table</span><b>38 couverts</b></div><div class="fd-kpi"><span>Encaissé</span><b>1 842,50 €</b></div><div class="fd-kpi"><span>Attente des plats</span><b>14 min</b></div></div></div>
+            <div class="pc-cols">
+              <div><div class="fd-section-header"><h2>Tables</h2><a href="#">Plan de salle</a></div><div class="fd-day"><span>À traiter</span><span>227,50 €</span></div><a class="fd-row" href="#"><span class="fd-badge" data-pastel="6" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-beef"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 7 <span class="fd-tag fd-tag--alert">En retard</span></span><span class="fd-row-sub">2 couverts, plats depuis 26 min</span></span><span class="fd-row-end">48,00 €</span></a><a class="fd-row" href="#"><span class="fd-badge" data-pastel="1" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-salad"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 3 <span class="fd-tag fd-tag--positive">Prêt</span></span><span class="fd-row-sub">4 couverts, à servir</span></span><span class="fd-row-end">112,50 €</span></a><a class="fd-row" href="#"><span class="fd-badge" data-pastel="3" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-receipt"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 15 <span class="fd-tag fd-tag--warning">Addition</span></span><span class="fd-row-sub">2 couverts, addition demandée</span></span><span class="fd-row-end">67,00 €</span></a><div class="fd-day"><span>En cours</span><span>642,00 €</span></div><a class="fd-row" href="#"><span class="fd-badge" data-pastel="2" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 12 <span class="fd-dot"></span></span><span class="fd-row-sub">3 couverts, à envoyer</span></span><span class="fd-row-end">84,50 €</span></a><a class="fd-row" href="#"><span class="fd-badge" data-pastel="4" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-wine"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 5</span><span class="fd-row-sub">6 couverts, en cuisine</span></span><span class="fd-row-end">186,00 €</span></a><a class="fd-row" href="#"><span class="fd-badge" data-pastel="5" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-soup"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 9</span><span class="fd-row-sub">2 couverts, entrées servies</span></span><span class="fd-row-end">39,00 €</span></a><a class="fd-row" href="#"><span class="fd-badge" data-pastel="8" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-cake-slice"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 1</span><span class="fd-row-sub">4 couverts, desserts commandés</span></span><span class="fd-row-end">143,50 €</span></a><a class="fd-row" href="#"><span class="fd-badge" data-pastel="1" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 13</span><span class="fd-row-sub">2 couverts, plats servis</span></span><span class="fd-row-end">58,00 €</span></a><a class="fd-row" href="#"><span class="fd-badge" data-pastel="4" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-cooking-pot"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 16</span><span class="fd-row-sub">5 couverts, en cuisine</span></span><span class="fd-row-end">131,00 €</span></a></div>
+              <div class="pc-col"><div class="pc-block"><div class="fd-section-header"><h2>Stocks du jour</h2><a href="#">Tout voir</a></div><div class="scroll"><div class="fd-envelope"><div class="fd-arc" style="--p:.6"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.250" pathLength="360"/><circle cx="24" cy="24" r="21.250" pathLength="360"/></svg><span aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-beef"/></svg></span></div><div class="fd-envelope-name">Tartare</div><div class="fd-envelope-value">12</div><div class="fd-envelope-note">restants</div></div><div class="fd-envelope"><div class="fd-arc fd-arc--fast" style="--p:.8"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.250" pathLength="360"/><circle cx="24" cy="24" r="21.250" pathLength="360"/></svg><span aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-soup"/></svg></span></div><div class="fd-envelope-name">Risotto</div><div class="fd-envelope-value">3</div><div class="fd-envelope-note">restants</div></div><div class="fd-envelope fd-envelope--over"><div class="fd-arc fd-arc--over" style="--p:1"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.250" pathLength="360"/><circle cx="24" cy="24" r="21.250" pathLength="360"/></svg><span aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-fish"/></svg></span></div><div class="fd-envelope-name">Poisson</div><div class="fd-envelope-value">0</div><div class="fd-envelope-note">épuisé</div></div></div></div><div><div class="fd-section-header"><h2>Réservations</h2><a href="#">3 ce midi</a></div><a class="fd-row" href="#"><span class="fd-badge" data-pastel="7" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Vandenberghe</span><span class="fd-row-sub">13 h 30, 5 couverts</span></span><span class="fd-row-end">Table 4</span></a><a class="fd-row" href="#"><span class="fd-badge" data-pastel="7" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Morel</span><span class="fd-row-sub">13 h 45, 2 couverts</span></span><span class="fd-row-end">Table 6</span></a><a class="fd-row" href="#"><span class="fd-badge" data-pastel="7" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="fd-row-main"><span class="fd-row-title">El Amrani</span><span class="fd-row-sub">14 h 00, 4 couverts</span></span><span class="fd-row-end">Table 11</span></a></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="fd-section-header"><h2>Assemblé sur un téléphone</h2></div>
+      <p>Les mêmes briques en densité « confort », montées comme dans Moni : la teinte en haut, la feuille blanche arrondie, la barre de verre et le bouton « + » séparé.</p>
+      <div class="phones">
+        <div class="phone" data-density="comfort">
+          <div class="fd-screen-top">
+            <div class="line" style="justify-content:space-between"><div><div class="fd-label">Bonjour Inès</div><div class="fd-screen-title">Service du midi</div></div><button class="fd-round" type="button" aria-label="Notifications"><svg class="fd-icon" aria-hidden="true"><use href="#i-bell"/></svg></button></div>
+            <div class="fd-hero" style="margin-top:14px">1 842,50 €</div>
+            <div class="fd-label">encaissés, 41 couverts servis</div>
+            <div class="fd-pills" style="margin-top:14px"><button class="fd-pill fd-pill--tint" type="button" aria-pressed="true">Midi</button><button class="fd-pill fd-pill--tint" type="button" aria-pressed="false">Soir</button><button class="fd-pill fd-pill--tint" type="button" aria-pressed="false">Salle<svg class="fd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>
+          </div>
+          <div class="fd-sheet">
+            <div class="fd-section-header"><h2>Stocks du jour</h2><a href="#">Tout voir</a></div>
+            <div class="scroll" style="margin-right:-20px">
+              <div class="fd-envelope"><div class="fd-arc" style="--p:.6"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.250" pathLength="360"/><circle cx="24" cy="24" r="21.250" pathLength="360"/></svg><span aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-beef"/></svg></span></div><div class="fd-envelope-name">Tartare</div><div class="fd-envelope-value">12</div><div class="fd-envelope-note">restants</div></div>
+              <div class="fd-envelope"><div class="fd-arc fd-arc--fast" style="--p:.8"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.250" pathLength="360"/><circle cx="24" cy="24" r="21.250" pathLength="360"/></svg><span aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-soup"/></svg></span></div><div class="fd-envelope-name">Risotto</div><div class="fd-envelope-value">3</div><div class="fd-envelope-note">restants</div></div>
+              <div class="fd-envelope fd-envelope--over"><div class="fd-arc fd-arc--over" style="--p:1"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.250" pathLength="360"/><circle cx="24" cy="24" r="21.250" pathLength="360"/></svg><span aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-salad"/></svg></span></div><div class="fd-envelope-name">Burrata</div><div class="fd-envelope-value">0</div><div class="fd-envelope-note">épuisée</div></div>
+            </div>
+            <div>
+              <div class="fd-section-header"><h2>Tables</h2><a href="#">Plan de salle</a></div>
+              <div class="fd-day"><span>À traiter</span><span>160,50 €</span></div>
+              <a class="fd-row" href="#"><span class="fd-badge" data-pastel="6" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-beef"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 7<span class="fd-tag fd-tag--alert">En retard</span></span><span class="fd-row-sub">2 couverts, plats depuis 26 min</span></span><span class="fd-row-end">48,00 €</span></a>
+              <a class="fd-row" href="#"><span class="fd-badge" data-pastel="1" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-salad"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 3<span class="fd-tag fd-tag--positive">Prêt</span></span><span class="fd-row-sub">4 couverts, à servir</span></span><span class="fd-row-end">112,50 €</span></a>
+              <div class="fd-day"><span>En cours</span><span>270,50 €</span></div>
+              <a class="fd-row" href="#"><span class="fd-badge" data-pastel="2" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-utensils"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 12<span class="fd-dot"></span></span><span class="fd-row-sub">3 couverts, à envoyer</span></span><span class="fd-row-end">84,50 €</span></a>
+              <a class="fd-row" href="#"><span class="fd-badge" data-pastel="4" aria-hidden="true"><svg class="fd-icon" aria-hidden="true"><use href="#i-wine"/></svg></span><span class="fd-row-main"><span class="fd-row-title">Table 5</span><span class="fd-row-sub">6 couverts, en cuisine</span></span><span class="fd-row-end">186,00 €</span></a>
+            </div>
+          </div>
+          <div class="fd-tabbar">
+            <div class="fd-tabbar-items" role="tablist" aria-label="Navigation">
+              <button class="fd-tab" role="tab" aria-selected="true" type="button"><svg class="fd-icon" aria-hidden="true"><use href="#i-house"/></svg>Service</button>
+              <button class="fd-tab" role="tab" aria-selected="false" type="button"><svg class="fd-icon" aria-hidden="true"><use href="#i-list"/></svg>Carte</button>
+              <button class="fd-tab" role="tab" aria-selected="false" type="button"><svg class="fd-icon" aria-hidden="true"><use href="#i-chart-column"/></svg>Chiffres</button>
+              <button class="fd-tab" role="tab" aria-selected="false" type="button"><svg class="fd-icon" aria-hidden="true"><use href="#i-user"/></svg>Équipe</button>
+            </div>
+            <button class="fd-fab" type="button" aria-label="Nouvelle commande"><svg class="fd-icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          </div>
+        </div>
+        <div class="note">
+          <h3 class="fd-card-title">Ce qui reste à décider</h3>
+          <ul>
+            <li>En dense, les cibles passent sous 44 px. Pour un écran utilisé au doigt, il faut rester en « confort ».</li>
+            <li>Les champs et l'interrupteur n'existent pas chez Moni : je les ai dessinés dans son esprit.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div></main>
+</div>
+
+<dialog class="fd-dialog" id="dlg1" aria-labelledby="dlg1t"><div class="fd-dialog-body"><h3 class="fd-dialog-title" id="dlg1t">Annuler la commande de la table 12 ?</h3><p>Les 4 plats seront retirés. La cuisine n'a pas encore commencé à les préparer.</p><div class="fd-dialog-actions"><button class="fd-btn fd-btn--secondary" type="button" data-close>Garder la commande</button><button class="fd-btn" type="button" data-close>Annuler la commande</button></div></div></dialog>
+<dialog class="fd-dialog fd-dialog--sheet" id="dlg2" aria-labelledby="dlg2t" data-density="comfort"><div class="fd-dialog-body"><h3 class="fd-dialog-title" id="dlg2t">Diviser l'addition</h3><p>84,50 € pour 3 couverts. Choisissez comment partager.</p><div class="fd-dialog-actions"><button class="fd-btn" type="button" data-close>En parts égales</button><button class="fd-btn fd-btn--secondary" type="button" data-close>Chacun ses plats</button><button class="fd-btn fd-btn--secondary" type="button" data-close>Fermer</button></div></div></dialog>
+<div class="fd-toasts" id="toasts"></div>
+
+<script>
+const T = [['givre','Givre'],['rose','Rose'],['sauge','Sauge'],['lilas','Lilas'],['beurre','Beurre'],['peche','Pêche'],['lagon','Lagon'],['sable','Sable'],['olive','Olive'],['ambre','Ambre'],['brique','Brique'],['sapin','Sapin']];
+const root = document.documentElement;
+document.getElementById('tints').innerHTML = T.map(([k, n]) => `<button type="button" data-tint="${k}" data-set="${k}" aria-label="Teinte ${n}" title="${n}" aria-pressed="${k === root.dataset.tint}"></button>`).join('');
+document.querySelectorAll('#tints button').forEach(b => b.addEventListener('click', () => {
+  root.dataset.tint = b.dataset.set;
+  document.querySelectorAll('#tints button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  paint();
+}));
+document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => {
+  root.dataset.theme = b.dataset.themeSet;
+  document.querySelectorAll('[data-theme-set]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  paint();
+}));
+document.querySelectorAll('.fd-pills').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('.fd-pill'); if (!b) return;
+  g.querySelectorAll('.fd-pill').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+const ROLES = [['bg','Fond','la feuille'],['card','Bloc','posé sur la feuille'],['neutral','Neutre','pistes, étiquettes'],['separator','Séparateur','entre les lignes'],['ink','Encre','texte'],['ink-soft','Encre douce','texte secondaire'],
+  ['action','Action','bouton principal'],['tint','Teinte','haut d\'écran, au choix'],['tint-ink','Encre de teinte','texte sur la teinte'],['positive','Positif','c\'est bon'],['warning','Attention','un peu vite'],['alert','Alerte','problème'],
+  ['pastel-1','Pastel 1','catégorie'],['pastel-2','Pastel 2','catégorie'],['pastel-3','Pastel 3','catégorie'],['pastel-4','Pastel 4','catégorie'],['pastel-5','Pastel 5','catégorie'],['pastel-6','Pastel 6','catégorie']];
+function paint(){
+  const cs = getComputedStyle(root);
+  document.getElementById('sw').innerHTML = ROLES.map(r => `<div><i style="background:var(--fd-${r[0]})"></i><b>${r[1]}</b><span>${cs.getPropertyValue('--fd-' + r[0]).trim().toUpperCase()}<br>${r[2]}</span></div>`).join('');
+}
+paint();
+/* Démonstration des briques qui réagissent */
+document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.open).showModal()));
+document.querySelectorAll('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+const menuBtn = document.getElementById('menuBtn'), menu = document.getElementById('menu');
+const setMenu = open => { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); };
+menuBtn.addEventListener('click', e => { e.stopPropagation(); setMenu(menu.hidden); });
+document.addEventListener('click', e => { if (!menu.contains(e.target)) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); menuBtn.focus(); } });
+document.querySelectorAll('.fd-tabs').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('.fd-tabs-item'); if (!b || b.disabled) return; g.querySelectorAll('.fd-tabs-item').forEach(x => x.setAttribute('aria-selected', String(x === b))); }));
+document.querySelectorAll('.fd-stepper').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const o = s.querySelector('output'), bs = s.querySelectorAll('button'); const v = Math.max(0, +o.value + (b === bs[0] ? -1 : 1)); o.value = v; bs[0].disabled = v === 0; }));
+document.getElementById('toastBtn').addEventListener('click', () => { const t = document.createElement('span'); t.className = 'fd-toast'; t.setAttribute('role', 'status'); t.innerHTML = '<svg class="fd-icon" aria-hidden="true"><use href="#i-circle-check"/></svg>La commande est partie en cuisine.'; document.getElementById('toasts').appendChild(t); setTimeout(() => t.remove(), 3500); });
+document.querySelectorAll('[data-density-set]').forEach(b => b.addEventListener('click', () => { root.dataset.density = b.dataset.densitySet; }));
+</script>
+</body>
+</html>

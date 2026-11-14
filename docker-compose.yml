@@ -1,0 +1,20 @@
+# Base de données de développement et de test. Port 5433 pour ne pas gêner un PostgreSQL déjà installé.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: feedy
+      POSTGRES_PASSWORD: feedy
+      POSTGRES_DB: feedy
+    ports:
+      - "5433:5432"
+    volumes:
+      - feedy_pg:/var/lib/postgresql/data
+      - ./apps/api/migrations/000_roles.sql:/docker-entrypoint-initdb.d/000_roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedy -d feedy"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  feedy_pg:

@@ -1,0 +1,215 @@
+<title>Lecture du document v2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Piste A retenue (10 nov.), version à coder : la facture partagée se lit sous un trait irisé, les trois infos se
+   cochent ensemble quand Apple Intelligence répond, puis la saisie remplie apparaît et la roulette fait la catégorie.
+   Style Saison, novembre, données inventées (facture d'énergie 84,20 €). */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --ink:#1B1714; --soft:#6F6760; --faint:#C9C0B7;
+  --pos:#13734A; --pos-bg:#DCEFE2;
+  --ai1:#FF8A3D; --ai2:#F2547D; --ai3:#9A6BFF; --ai4:#3FA2FF;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:82ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.replay{margin-top:12px;font:700 14px var(--text);border:0;border-radius:99px;padding:10px 18px;background:var(--page-ink);color:#fff;cursor:pointer}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.45}
+.cap b{color:var(--page-ink)}
+.phone{width:320px;max-width:100%;height:660px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:46px 18px 0;color:var(--tint-ink);display:flex;align-items:center;justify-content:space-between;font:800 17px var(--display)}
+.x{width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text)}
+.hero{text-align:center;color:var(--tint-ink);padding-top:14px}
+.hero b{font:800 38px var(--display);letter-spacing:-1px;display:block;line-height:1.1}
+.hero small{font:600 12.5px var(--text);opacity:.75}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:var(--sheet);border-radius:28px 28px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden;transition:top .55s cubic-bezier(.2,.85,.25,1)}
+.sheet.low{top:178px}
+.layer{position:absolute;inset:18px 16px;display:flex;flex-direction:column;gap:12px;transition:opacity .35s, transform .45s cubic-bezier(.2,.85,.25,1)}
+.layer.off{opacity:0;transform:translateY(14px);pointer-events:none}
+
+/* Lecture */
+.doc{margin:4px auto 0;width:168px;height:218px;border-radius:12px;background:#fff;border:1px solid var(--line);position:relative;overflow:hidden;box-shadow:0 10px 28px rgba(27,23,20,.10)}
+.doc .logo{position:absolute;left:14px;top:14px;width:46px;height:12px;border-radius:3px;background:#C9D6F2}
+.doc .t{position:absolute;left:14px;right:14px;height:6px;border-radius:3px;background:#ECE6DF}
+.doc .tot{position:absolute;right:14px;bottom:22px;font:800 13px var(--display);color:#9B928A}
+.scan{position:absolute;left:-10%;right:-10%;height:54px;top:-60px;
+  background:linear-gradient(180deg,transparent,rgba(242,84,125,.14) 45%,rgba(63,162,255,.28) 50%,transparent);
+  animation:scan 2.1s cubic-bezier(.45,0,.55,1) infinite}
+.scan::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4));box-shadow:0 0 10px rgba(154,107,255,.7)}
+@keyframes scan{0%{top:-60px}100%{top:224px}}
+.doc.done .scan{display:none}
+.doc.done{box-shadow:0 0 0 2px rgba(19,115,74,.35),0 10px 28px rgba(27,23,20,.10);transition:box-shadow .3s}
+.status{text-align:center;font:700 14px var(--text);min-height:20px}
+.status span{background:linear-gradient(90deg,var(--soft) 0%,var(--soft) 35%,var(--ink) 50%,var(--soft) 65%,var(--soft) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.8s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-130% 0}}
+.status.ok{color:var(--pos)}
+.found{display:flex;flex-direction:column;gap:7px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;font:600 13px var(--text);color:var(--soft)}
+.item b{margin-left:auto;font:800 14px var(--display);color:var(--ink);opacity:0;transform:translateX(6px);transition:opacity .3s, transform .3s}
+.chk{width:20px;height:20px;border-radius:99px;flex:none;display:grid;place-items:center;font:800 11px var(--text);color:#fff;background:#E8E1D9;position:relative;transition:background .25s, transform .25s}
+.chk::before{content:"";position:absolute;inset:-3px;border-radius:99px;background:conic-gradient(from var(--a,0deg),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1));animation:spin 1.1s linear infinite;
+  -webkit-mask:radial-gradient(circle,transparent 9px,#000 10px);mask:radial-gradient(circle,transparent 9px,#000 10px)}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.item.ok{color:var(--ink)}
+.item.ok b{opacity:1;transform:none}
+.item.ok .chk{background:var(--pos);transform:scale(1.08)}
+.item.ok .chk::before{display:none}
+.skip{align-self:center;font:700 13px var(--text);color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+
+/* Saisie remplie */
+.note{display:flex;align-items:center;gap:6px;background:var(--pos-bg);color:var(--pos);border-radius:14px;padding:10px 12px;font:600 12.5px var(--text);line-height:1.35}
+.h2{font:800 20px var(--display)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cell{background:var(--card);border-radius:16px;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 12px var(--text);gap:3px;border:2px solid transparent;transition:border-color .3s}
+.cell i{font-style:normal;font-size:22px}
+.cell.on{border-color:#1B1714}
+.field{border:1px solid var(--line);border-radius:14px;min-height:46px;padding:0 12px;display:flex;align-items:center;gap:10px;font:600 14px var(--text)}
+.roul{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;position:relative;flex:none}
+.roul::before{content:"";position:absolute;inset:-2px;border-radius:10px;background:conic-gradient(from var(--a,0deg),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1));animation:spin 1.2s linear infinite;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px}
+.roul.landed::before{display:none}
+.roul.landed{background:#FFF1C9}
+.kind{display:flex;gap:6px}
+.kind span{font:700 12px var(--text);padding:6px 11px;border-radius:99px;background:var(--card);color:var(--soft)}
+.kind span.on{background:var(--ink);color:#fff}
+.mark{outline:2px dashed #B86A00;outline-offset:4px;border-radius:12px}
+
+.frames .phone{height:600px}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:96ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul,.legend ol{margin:6px 0 0;padding-left:20px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Lecture d’une facture partagée : ce que je code</h1>
+  <p>Piste A retenue, avec les coches de C. Le téléphone de gauche joue la séquence complète en boucle ; les trois de droite en sont les étapes figées. Données inventées : facture d’énergie, 84,20 €, 3 nov.</p>
+  <button class="replay" onclick="run()">Rejouer</button>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><span class="x">✕</span><span id="p-title">Lecture de la facture</span><span style="width:32px"></span></div>
+      <div class="hero" id="p-hero" style="opacity:0;transition:opacity .4s"><b>84,20 €</b><small>Facture · 3 nov. · Compte courant</small></div>
+      <div class="sheet" id="p-sheet">
+        <div class="layer" id="p-read">
+          <div class="doc" id="p-doc">
+            <div class="logo"></div>
+            <div class="t" style="top:40px;width:55%"></div><div class="t" style="top:52px;width:40%"></div>
+            <div class="t" style="top:80px"></div><div class="t" style="top:92px;width:75%"></div><div class="t" style="top:104px"></div>
+            <div class="t" style="top:116px;width:60%"></div><div class="t" style="top:140px;width:85%"></div>
+            <div class="tot">84,20 €</div>
+            <div class="scan"></div>
+          </div>
+          <div class="status" id="p-status"><span>Apple Intelligence lit la facture…</span></div>
+          <div class="found">
+            <div class="item" id="p-i1"><span class="chk">✓</span>Montant<b>84,20 €</b></div>
+            <div class="item" id="p-i2"><span class="chk">✓</span>Date<b>3 nov.</b></div>
+            <div class="item" id="p-i3"><span class="chk">✓</span>Commerçant<b>Engie</b></div>
+          </div>
+          <span class="skip">Saisir à la main</span>
+        </div>
+        <div class="layer off" id="p-entry">
+          <div class="note">✓ Lu : 84,20 € · 3 nov. · Engie. Vérifiez avant d’enregistrer.</div>
+          <div class="kind"><span id="p-k1" class="on">Dépense</span><span id="p-k2">Facture</span></div>
+          <div class="h2">C’était pour quoi ?</div>
+          <div class="field"><span class="roul" id="p-roul">🛒</span>Engie</div>
+          <div class="grid" id="p-grid"></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>La séquence.</b> Environ 3 à 6 s de lecture selon la facture, puis 1,5 s pour passer à la saisie et trouver la catégorie.</div>
+  </div>
+
+  <div class="col frames">
+    <div class="phone">
+      <div class="head"><span class="x">✕</span>Lecture de la facture<span style="width:32px"></span></div>
+      <div class="sheet"><div class="layer">
+        <div class="doc mark"><div class="logo"></div><div class="t" style="top:40px;width:55%"></div><div class="t" style="top:80px"></div><div class="t" style="top:92px;width:75%"></div><div class="t" style="top:104px"></div><div class="tot">84,20 €</div><div class="scan" style="animation-delay:-.9s"></div></div>
+        <div class="status"><span>Apple Intelligence lit la facture…</span></div>
+        <div class="found"><div class="item"><span class="chk">✓</span>Montant<b>84,20 €</b></div><div class="item"><span class="chk">✓</span>Date<b>3 nov.</b></div><div class="item"><span class="chk">✓</span>Commerçant<b>Engie</b></div></div>
+      </div></div>
+    </div>
+    <div class="cap"><b>1. Lecture.</b> La première page de la facture (ou la photo du ticket), un trait irisé la parcourt en boucle ; trois lignes attendent avec un anneau qui tourne. « Saisir à la main » coupe la lecture.</div>
+  </div>
+
+  <div class="col frames">
+    <div class="phone">
+      <div class="head"><span class="x">✕</span>Lecture de la facture<span style="width:32px"></span></div>
+      <div class="sheet"><div class="layer">
+        <div class="doc done"><div class="logo"></div><div class="t" style="top:40px;width:55%"></div><div class="t" style="top:80px"></div><div class="t" style="top:92px;width:75%"></div><div class="t" style="top:104px"></div><div class="tot">84,20 €</div><div class="scan"></div></div>
+        <div class="status ok">C’est lu</div>
+        <div class="found mark"><div class="item ok"><span class="chk">✓</span>Montant<b>84,20 €</b></div><div class="item ok"><span class="chk">✓</span>Date<b>3 nov.</b></div><div class="item ok"><span class="chk">✓</span>Commerçant<b>Engie</b></div></div>
+      </div></div>
+    </div>
+    <div class="cap"><b>2. Réponse.</b> Les trois lignes se cochent en cascade (0,15 s d’écart), petite vibration. Ce qui n’a pas été trouvé reste « non trouvé », en gris.</div>
+  </div>
+
+  <div class="col frames">
+    <div class="phone">
+      <div class="head"><span class="x">✕</span>Nouvelle facture<span style="width:32px"></span></div>
+      <div class="hero"><b>84,20 €</b><small>Facture · 3 nov. · Compte courant</small></div>
+      <div class="sheet low"><div class="layer">
+        <div class="note">✓ Lu : 84,20 € · 3 nov. · Engie. Vérifiez avant d’enregistrer.</div>
+        <div class="kind"><span>Dépense</span><span class="on mark">Facture</span></div>
+        <div class="field"><span class="roul landed">💡</span>Engie</div>
+        <div class="grid"><div class="cell on"><i>💡</i>Électricité</div><div class="cell"><i>🏠</i>Loyer</div><div class="cell"><i>📱</i>Téléphone</div></div>
+      </div></div>
+    </div>
+    <div class="cap"><b>3. Saisie remplie.</b> La feuille glisse vers la saisie habituelle (montant en haut). La roulette tourne dans le libellé et s’arrête sur 💡 ; la catégorie est une facture, donc le type passe en « Facture ».</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Précisions</b>
+  <ul>
+    <li>Seulement pour un document reçu (« Saisir dans Moni », partage, glisser-déposer). Joindre une facture depuis la saisie garde le petit libellé « Lecture du ticket… » : on est déjà dans la saisie.</li>
+    <li>Pas d’Apple Intelligence (iPhone non compatible) : la lecture par règles est instantanée, on passe directement à l’étape 3.</li>
+    <li>Rien trouvé : « Je n’ai pas pu lire cette facture », bouton « Saisir à la main » ; la facture reste jointe.</li>
+    <li>Réduire les animations : facture fixe, « Lecture de la facture… », puis coches sans mouvement.</li>
+  </ul>
+</div>
+</div>
+
+<script>
+let timers=[];
+const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+const $=id=>document.getElementById(id);
+const cells=[['🛒','Courses'],['💡','Électricité'],['🏠','Loyer'],['📱','Téléphone'],['🎁','Cadeaux'],['⛽','Essence']];
+const roulette=['🛒','🎁','⛽','🏠','📱','🎉','💊','💡'];
+function run(){
+  timers.forEach(clearTimeout); timers=[];
+  $('p-read').classList.remove('off'); $('p-entry').classList.add('off');
+  $('p-sheet').classList.remove('low'); $('p-hero').style.opacity=0; $('p-title').textContent='Lecture de la facture';
+  $('p-doc').classList.remove('done'); $('p-status').className='status'; $('p-status').innerHTML='<span>Apple Intelligence lit la facture…</span>';
+  ['p-i1','p-i2','p-i3'].forEach(i=>$(i).className='item');
+  $('p-k1').className='on'; $('p-k2').className=''; $('p-roul').className='roul'; $('p-roul').textContent='🛒';
+  $('p-grid').innerHTML=cells.slice(0,3).map(c=>`<div class="cell"><i>${c[0]}</i>${c[1]}</div>`).join('');
+  // Réponse du modèle
+  at(4200,()=>{$('p-doc').classList.add('done');$('p-status').className='status ok';$('p-status').textContent='C’est lu'});
+  ['p-i1','p-i2','p-i3'].forEach((i,k)=>at(4200+k*150,()=>$(i).className='item ok'));
+  // Passage à la saisie
+  at(5400,()=>{$('p-read').classList.add('off');$('p-entry').classList.remove('off');$('p-sheet').classList.add('low');$('p-hero').style.opacity=1;$('p-title').textContent='Nouvelle dépense'});
+  // Roulette puis atterrissage
+  let k=0; const delays=[85,85,85,85,85,85,85,85,100,130,170,220,290];
+  let t=5600; delays.forEach(d=>{t+=d;at(t,()=>{$('p-roul').textContent=roulette[k++%roulette.length]})});
+  at(t+60,()=>{$('p-roul').textContent='💡';$('p-roul').className='roul landed';
+    $('p-k1').className='';$('p-k2').className='on';$('p-title').textContent='Nouvelle facture';
+    $('p-grid').innerHTML=[cells[1],cells[2],cells[3]].map((c,i)=>`<div class="cell${i==0?' on':''}"><i>${c[0]}</i>${c[1]}</div>`).join('')});
+  at(t+3500,run);
+}
+run();
+</script>

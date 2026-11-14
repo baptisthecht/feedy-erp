@@ -1,0 +1,139 @@
+<title>Remboursements santé</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 44 : remboursements santé en attente, sur le modèle des avances. Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6; --health:#DDEBF7; --health-ink:#1E3B5C;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.amount{font:800 50px var(--display);text-align:center;color:var(--tint-ink);margin-top:6px}
+.ctx{display:flex;justify-content:center;margin-top:4px}
+.ctx span{font:700 12.5px var(--text);background:var(--chip);border-radius:99px;padding:6px 12px;color:var(--tint-ink)}
+.field{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font:600 13.5px var(--text)}
+.field span:first-child{color:var(--soft)}
+.seg{display:flex;background:var(--neutral);border-radius:10px;padding:2px}
+.seg span{flex:1;text-align:center;font:600 12.5px var(--text);padding:8px 0;border-radius:8px}
+.seg span.on{background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.ret{display:flex;justify-content:space-between;align-items:center;font:600 13.5px var(--text);padding:9px 0;border-top:1px solid var(--line)}
+.ret:first-child{border-top:0}
+.ret b{font:800 15px var(--display)}
+.ret small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.mine{display:flex;justify-content:space-between;font:700 13px var(--text);color:var(--soft);padding-top:8px;border-top:1px dashed var(--neutral)}
+.btn{background:var(--ink);color:#fff;border-radius:18px;text-align:center;font:700 15px var(--text);padding:14px}
+.who{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--line)}
+.who:first-child{border-top:0}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--display);flex:none}
+.who .n{flex:1;font:600 14px var(--text)}
+.who .n small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.who b{font:800 15px var(--display)}
+.match{background:var(--pos-bg);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.match .t{font:700 13.5px var(--text);color:var(--pos)}
+.match .row2{display:flex;gap:8px}
+.match .row2 span{flex:1;text-align:center;font:700 13px var(--text);border-radius:12px;padding:9px 0}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Remboursements santé</h1>
+  <p>Point 44. Une dépense de santé peut attendre un remboursement de la Sécu ou de la mutuelle. Moni le suit comme une avance : « À récupérer » sur l’accueil, rapprochement quand l’argent arrive, et seule votre part reste dans le budget Santé. Novembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top2"><span class="rb">‹</span><span style="font:700 15px var(--text)">Dépense</span><span class="rb" style="opacity:0"></span></div>
+        <div class="amount">30,00&nbsp;€</div>
+        <div class="ctx"><span>🩺 Santé · Dr Martin</span></div>
+      </div>
+      <div class="sheet" style="top:186px">
+        <div class="k">À se faire rembourser</div>
+        <div class="seg"><span>Non</span><span>Sécu</span><span>Mutuelle</span><span class="on">Les deux</span></div>
+        <div class="card">
+          <div class="ret"><span>Sécurité sociale<small>70 % proposé, moins 2 € de participation</small></span><b>19,00&nbsp;€</b></div>
+          <div class="ret"><span>Mutuelle<small>le reste du tarif de base</small></span><b>9,00&nbsp;€</b></div>
+          <div class="mine"><span>Votre part dans le budget Santé</span><span>2,00 €</span></div>
+        </div>
+        <div>
+          <div class="field"><span>Date</span><span>12 novembre</span></div>
+          <div class="field"><span>Compte</span><span>Compte courant</span></div>
+        </div>
+        <div class="btn" style="margin-top:auto">Enregistrer</div>
+      </div>
+    </div>
+    <div class="cap">1. Saisie d’une dépense Santé : « À se faire rembourser » (Non, Sécu, Mutuelle, Les deux). Montants proposés, modifiables ; votre part seule compte dans le budget.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Novembre</div>
+        <div style="font:600 12px var(--text);opacity:.75">jour 21 sur 30</div>
+      </div>
+      <div class="sheet" style="top:170px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="k" style="font-size:12px">À récupérer</span><b style="font:800 18px var(--display)">71,40&nbsp;€</b></div>
+          <div class="who"><span class="av" style="background:var(--health);color:var(--health-ink)">S</span><span class="n">Sécurité sociale<small>2 consultations · depuis le 12 nov.</small></span><b>38,00&nbsp;€</b></div>
+          <div class="who"><span class="av" style="background:var(--health);color:var(--health-ink)">M</span><span class="n">Mutuelle<small>consultation, lunettes</small></span><b>10,40&nbsp;€</b></div>
+          <div class="who"><span class="av" style="background:#FBE3D3;color:#3A1D13">L</span><span class="n">Léa<small>resto du 8 nov.</small></span><b>23,00&nbsp;€</b></div>
+        </div>
+        <div class="card"><div class="k">Enveloppes</div></div>
+      </div>
+    </div>
+    <div class="cap">2. Accueil : la Sécu et la mutuelle rejoignent « À récupérer », à côté des avances aux proches.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span style="font:700 15px var(--text)">Transactions</span><span class="rb" style="opacity:0"></span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="match">
+          <div class="t">« CPAM Paris · 19,00 € » ressemble au remboursement de votre consultation du 12 nov.</div>
+          <div class="row2"><span style="background:var(--pos);color:#fff">Rapprocher</span><span style="background:#fff">Ce n’est pas ça</span></div>
+        </div>
+        <div class="card">
+          <div class="ret"><span>🩺 Dr Martin · 12 nov.<small>Sécu remboursée · mutuelle en attente</small></span><b>30,00&nbsp;€</b></div>
+          <div class="ret"><span>Sécurité sociale<small>reçu le 19 nov.</small></span><b style="color:var(--pos)">+19,00&nbsp;€</b></div>
+          <div class="ret"><span>Mutuelle<small>attendu</small></span><b style="color:var(--warn)">9,00&nbsp;€</b></div>
+        </div>
+        <div style="font:500 12.5px var(--text);color:var(--soft);line-height:1.45">Le remboursement ne compte pas comme un revenu : il réduit la dépense Santé. Sans nouvelles après 30 jours, Moni vous le rappelle.</div>
+      </div>
+    </div>
+    <div class="cap">3. Quand l’argent arrive (saisi ou importé de la banque : « CPAM », le nom de la mutuelle), Moni propose de le rapprocher ; la dépense montre ce qui est reçu et ce qui reste attendu.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Proposé pour les dépenses d’une catégorie Santé (médecin, pharmacie, dentiste, optique…) ; montants proposés modifiables (Sécu 70 % moins 2 € pour une consultation, mutuelle le reste), ou saisis.</li>
+    <li>Même mécanique que les avances : « À récupérer », rapprochement d’une entrée d’argent, rappel (30 jours pour la santé).</li>
+    <li>Budget : seule votre part (dépense − remboursements attendus) compte dans Santé.</li>
+  </ul>
+</div>
+</div>

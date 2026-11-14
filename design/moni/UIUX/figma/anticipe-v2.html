@@ -1,0 +1,147 @@
+<title>Remboursement anticipé</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 25 : remboursement anticipé de crédit. Style Saison, novembre, crédit auto du scénario (7 955 € restants, 37 échéances), chiffres illustratifs. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6; --bill:#E8DFF5;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.big{font:800 34px var(--display);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:9px;background:var(--neutral);position:relative}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--ink)}
+.kv{display:flex;justify-content:space-between;font:600 13px var(--text);padding:6px 0;border-top:1px solid var(--line)}
+.kv:first-child{border-top:0}
+.kv b{font:800 14px var(--display);font-variant-numeric:tabular-nums}
+.cta{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.cta .ic{width:36px;height:36px;border-radius:11px;background:var(--pos-bg);display:grid;place-items:center;font:800 16px var(--display);color:var(--pos)}
+.cta b{font:800 14.5px var(--display)}
+.cta small{display:block;font:500 12px var(--text);color:var(--soft)}
+.amount{font:800 44px var(--display);text-align:center;color:var(--tint-ink);margin-top:6px}
+.seg{display:flex;background:var(--neutral);border-radius:10px;padding:2px}
+.seg span{flex:1;text-align:center;font:600 12.5px var(--text);padding:8px 0;border-radius:8px}
+.seg span.on{background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.field{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font:600 13.5px var(--text)}
+.field span:first-child{color:var(--soft)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.res .card{display:flex;flex-direction:column;gap:2px}
+.res .card b{font:800 20px var(--display);color:var(--pos)}
+.res .card small{font:600 11.5px var(--text);color:var(--soft)}
+.btn{background:var(--ink);color:#fff;border-radius:18px;text-align:center;font:700 15px var(--text);padding:14px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:14px;padding:10px 12px;font:600 12px var(--text);line-height:1.4}
+svg{display:block;width:100%}
+.legendline{display:flex;gap:14px;font:700 11px var(--text)}
+.legendline span{display:flex;gap:6px;align-items:center}
+.legendline i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Remboursement anticipé</h1>
+  <p>Point 25. Depuis la fiche d’un crédit : « Et si je rembourse plus ? ». On tape un montant et un mois : Moni montre les échéances gagnées, les intérêts économisés et la nouvelle date de fin, puis peut l’enregistrer. Crédit auto du scénario ; chiffres de l’effet illustratifs.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span class="rb">⋯</span></div>
+        <div style="font:800 26px var(--display);margin-top:8px">🚗 Crédit auto</div>
+        <div class="k" style="color:var(--tint-ink);opacity:.7;margin-top:6px">Reste dû</div>
+        <div class="big">7&nbsp;955&nbsp;€</div></div>
+      <div class="sheet" style="top:210px">
+        <div class="bar"><b style="width:38%"></b></div>
+        <div style="font:600 12px var(--text);color:var(--soft)">38 % remboursé · 37 échéances restantes</div>
+        <div class="card">
+          <div class="kv"><span>Échéance</span><b>231&nbsp;€ / mois</b></div>
+          <div class="kv"><span>Taux</span><b>4,9 %</b></div>
+          <div class="kv"><span>Fin prévue</span><b>décembre 2029</b></div>
+          <div class="kv"><span>Intérêts restants</span><b>592&nbsp;€</b></div>
+        </div>
+        <div class="cta"><span class="ic">€</span><span style="flex:1"><b>Et si je rembourse plus ?</b><small>Échéances gagnées, intérêts économisés</small></span><span style="color:var(--soft)">›</span></div>
+      </div>
+    </div>
+    <div class="cap">1. Fiche du crédit : une ligne « Et si je rembourse plus ? » sous le résumé.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">✕</span><span style="font:700 15px var(--text)">Remboursement anticipé</span><span class="rb" style="opacity:0"></span></div>
+        <div class="amount">2&nbsp;000&nbsp;€</div></div>
+      <div class="sheet" style="top:150px">
+        <div class="field" style="border-top:0"><span>En</span><span>janvier 2027 ›</span></div>
+        <div class="field"><span>Depuis</span><span>Livret A ›</span></div>
+        <div class="k" style="margin-top:4px">Ce qu’on garde</div>
+        <div class="seg"><span class="on">La même échéance</span><span>La même durée</span></div>
+        <div class="res" style="margin-top:4px">
+          <div class="card"><b>9 échéances</b><small>en moins</small></div>
+          <div class="card"><b>186&nbsp;€</b><small>d’intérêts économisés</small></div>
+          <div class="card"><b>mars 2029</b><small>nouvelle fin (au lieu de déc. 2029)</small></div>
+          <div class="card"><b style="color:var(--ink)">5&nbsp;512&nbsp;€</b><small>reste dû après</small></div>
+        </div>
+        <div class="note">Indemnité possible : jusqu’à 1 % du montant remboursé (20 €) pour un crédit à la consommation, à vérifier sur votre contrat.</div>
+        <div class="btn" style="margin-top:auto">Voir la courbe</div>
+      </div>
+    </div>
+    <div class="cap">2. Montant, mois, compte d’où part l’argent, et ce qu’on garde : la même échéance (durée plus courte) ou la même durée (échéance plus petite). Résultat en direct.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span style="font:700 15px var(--text)">2 000 € en janvier 2027</span><span class="rb" style="opacity:0"></span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">Reste dû</div>
+        <div class="legendline"><span><i style="background:var(--ink)"></i>Aujourd’hui</span><span><i style="background:var(--pos)"></i>Avec le remboursement</span></div>
+        <svg viewBox="0 0 280 150" aria-hidden="true">
+          <path d="M0 14 L280 132" fill="none" stroke="#1B1714" stroke-width="2.2"/>
+          <path d="M0 14 L16 21 L16 56 L210 132" fill="none" stroke="#13734A" stroke-width="2.6"/>
+          <line x1="210" y1="20" x2="210" y2="136" stroke="#13734A" stroke-dasharray="3 3" opacity=".6"/>
+          <g font-family="Figtree" font-weight="700" font-size="8.5" fill="#6F6760"><text x="0" y="146">déc. 26</text><text x="190" y="146">mars 29</text><text x="248" y="146">déc. 29</text></g>
+        </svg>
+        <div class="card">
+          <div class="kv"><span>Échéance</span><b>231&nbsp;€ (inchangée)</b></div>
+          <div class="kv"><span>Dernière échéance</span><b>mars 2029</b></div>
+          <div class="kv"><span>Coût total des intérêts</span><b>406&nbsp;€ <span style="color:var(--pos);font-size:12px">−186 €</span></b></div>
+          <div class="kv"><span>Taux d’endettement</span><b>8,8 % → 0 % en avril 2029</b></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:auto"><div class="btn ghost" style="flex:1">Fermer</div><div class="btn" style="flex:1.6">Enregistrer…</div></div>
+      </div>
+    </div>
+    <div class="cap">3. La courbe du reste dû avant et après, les nouveaux chiffres. « Enregistrer… » : virement du Livret A vers le crédit en janvier, échéances recalculées (avec confirmation).</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Calcul sur le tableau d’amortissement du crédit (taux, échéance, reste dû) : le montant réduit le capital au mois choisi.</li>
+    <li>« La même échéance » : moins d’échéances ; « la même durée » : échéance recalculée, même date de fin.</li>
+    <li>Indemnité de remboursement anticipé affichée comme une estimation (règle légale), jamais retirée du calcul sans accord.</li>
+    <li>Rien n’est enregistré sans « Enregistrer… » : alors un virement daté et la mise à jour du crédit (échéances suivantes), après confirmation.</li>
+  </ul>
+</div>
+</div>

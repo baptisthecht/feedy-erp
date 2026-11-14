@@ -1,0 +1,125 @@
+<title>Un seul « par jour » v3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Version 3 (retour du 10 nov.) : « ce que dit le prévisionnel » en grand (solde + revenus prévus − factures prévues −
+   épargne prévue, ÷ jours), « ce que dit le compte » (solde ÷ jours) en dessous, et ce qui restera en fin de mois.
+   Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B3361F;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:2px 14px}
+.month{font:800 40px var(--display);letter-spacing:-1px;margin-top:8px}
+.perday{display:inline-flex;font:700 12.5px var(--text);background:var(--chip);border-radius:99px;padding:6px 11px;margin-top:8px;outline:2px solid var(--tint-ink);outline-offset:2px}
+.big{font:800 42px var(--display);letter-spacing:-1px;line-height:1}
+.calc{display:flex;justify-content:space-between;align-items:center;min-height:34px;font:600 13px var(--text);border-top:1px solid var(--sheet)}
+.calc:first-child{border-top:0}
+.calc span:first-child{color:var(--soft)}
+.calc.total{font-weight:800}
+.calc.total span:first-child{color:var(--ink)}
+.side{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:11px 14px}
+.side b{font:800 17px var(--display)} .side small{display:block;font:500 11px var(--text);color:var(--soft)}
+.side .t{font:700 13px var(--text)}
+.end{background:var(--pos-bg);color:var(--pos);border-radius:14px;padding:11px 14px;font:700 13px var(--text)}
+.end.neg{background:#F8E1DA;color:var(--alert)}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Un seul « par jour », version 3</h1>
+  <p>Ta formule : en grand, ce que dit le prévisionnel (le solde, plus ce qui doit encore rentrer, moins le fixe et l’épargne encore prévus, divisé par les jours) ; en dessous, ce que dit le compte (le solde divisé par les jours) ; et ce qui restera à la fin du mois si les enveloppes sont tenues. L’accueil montre le même chiffre que le grand. Données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="month">Novembre</div><div style="font:600 12px var(--text);opacity:.75">jour 9 sur 30 · encore 22 jours</div>
+        <div class="perday">38,20 € par jour jusqu’au 30 nov.</div></div>
+      <div class="sheet" style="top:186px">
+        <div class="card" style="padding:12px 14px"><div class="k">Enveloppes</div></div>
+        <div class="card" style="padding:12px 14px"><div class="k">À pointer</div></div>
+      </div>
+    </div>
+    <div class="cap">1. L’accueil : le même chiffre que le grand de « Jusqu’à la paie » (le prévisionnel). Le toucher ouvre le détail.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Fermer</span><span>Jusqu’à la paie</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="k" style="color:var(--tint-ink);opacity:.7;margin-top:14px">Ce que dit le prévisionnel</div>
+        <div class="big">38,20&nbsp;€ <span style="font-size:18px">par jour</span></div>
+        <div style="font:600 12px var(--text);opacity:.8">22 jours, jusqu’au 30 nov.</div></div>
+      <div class="sheet" style="top:206px">
+        <div class="card">
+          <div class="calc"><span>Sur vos comptes</span><span>2 100,00 €</span></div>
+          <div class="calc"><span>+ encore à recevoir</span><span>+ 120,00 €</span></div>
+          <div class="calc"><span>− factures encore prévues</span><span>− 819,20 €</span></div>
+          <div class="calc"><span>− épargne encore prévue</span><span>− 560,40 €</span></div>
+          <div class="calc total"><span>Pour vivre, d’ici le 30</span><span>840,40 €</span></div>
+        </div>
+        <div class="side"><span class="t">Ce que dit le compte<small>le solde ÷ 22 jours, sans les factures à venir</small></span><b>95,45 €</b></div>
+        <div class="end">Si vos enveloppes sont tenues : il restera environ 245 € le 30 nov.</div>
+        <div class="note">Les enveloppes (courses, sorties…) ne sont pas retirées du « par jour » : c’est lui qui sert à les dépenser.</div>
+      </div>
+    </div>
+    <div class="cap">2. « Jusqu’à la paie » : le prévisionnel en grand, avec le calcul ligne par ligne ; ce que dit le compte en dessous ; et la fin du mois prévue.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Fermer</span><span>Jusqu’à la paie</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="k" style="color:var(--tint-ink);opacity:.7;margin-top:14px">Ce que dit le prévisionnel</div>
+        <div class="big">14,10&nbsp;€ <span style="font-size:18px">par jour</span></div>
+        <div style="font:600 12px var(--text);opacity:.8">22 jours, jusqu’au 30 nov.</div></div>
+      <div class="sheet" style="top:206px">
+        <div class="card">
+          <div class="calc"><span>Sur vos comptes</span><span>1 450,00 €</span></div>
+          <div class="calc"><span>+ encore à recevoir</span><span>+ 0,00 €</span></div>
+          <div class="calc"><span>− factures encore prévues</span><span>− 990,00 €</span></div>
+          <div class="calc"><span>− épargne encore prévue</span><span>− 150,00 €</span></div>
+          <div class="calc total"><span>Pour vivre, d’ici le 30</span><span>310,00 €</span></div>
+        </div>
+        <div class="side"><span class="t">Ce que dit le compte<small>le solde ÷ 22 jours, sans les factures à venir</small></span><b>65,90 €</b></div>
+        <div class="end neg">Si vos enveloppes sont tenues : il manquera environ 90 € le 30 nov.</div>
+        <div class="note">Peut passer au mois suivant : Cadeau anniversaire (50 €), Virement épargne (150 €). En les décalant : 23,20 € par jour.</div>
+      </div>
+    </div>
+    <div class="cap">3. Mois plus serré : même écran, la fin de mois prévue passe en négatif (« il manquera ») et la liste de ce qu’on peut décaler revient.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Ce que dit le prévisionnel = (solde des comptes de l’accueil + revenus encore prévus − factures encore prévues − épargne encore prévue) ÷ jours restants. « Encore prévu » : le prévu du mois moins ce qui est déjà passé, ou les échéances à venir si c’est plus.</li>
+    <li>Les dépenses variables (enveloppes) ne sont pas retirées : le « par jour » sert à les dépenser.</li>
+    <li>Ce que dit le compte = solde ÷ jours restants : un plafond, pas un rythme.</li>
+    <li>Fin de mois prévue = « pour vivre » − ce qui reste dans les enveloppes. L’accueil et le widget affichent le chiffre du prévisionnel.</li>
+  </ul>
+</div>
+</div>

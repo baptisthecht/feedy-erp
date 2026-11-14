@@ -1,0 +1,152 @@
+<title>Accueil sans chiffres</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 55 : accueil sans chiffres. Novembre, chiffres du scénario des maquettes. Page claire volontaire (maquette d'écran). */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1300px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:74ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:330px;line-height:1.4}
+.phone{width:330px;height:714px;border-radius:48px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16)}
+.head{padding:46px 20px 0;color:var(--tint-ink)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.month{font:800 22px var(--display)}
+.rbs{display:flex;gap:7px}.rb{width:32px;height:32px;border-radius:50%;background:var(--chip)}
+.lab{font:600 12px var(--text);opacity:.75;margin-top:18px}
+.amt{font:800 38px var(--display);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.amt small{font-size:23px}
+.mood{font:800 38px/1.05 var(--display);letter-spacing:-.4px}
+.sub{font:600 12px var(--text);opacity:.75;margin-top:2px}
+.sheet{position:absolute;left:0;right:0;top:214px;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;position:relative}
+.k{font:700 11px var(--text);color:var(--soft)}
+.v{font:800 21px var(--display);font-variant-numeric:tabular-nums}
+.w{font:800 19px var(--display)}
+.pace{height:7px;border-radius:7px;background:var(--line);margin-top:8px;position:relative}
+.pace b{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--ink)}
+.pace i{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--soft);border-radius:2px}
+.pace.over b{background:repeating-linear-gradient(-45deg,var(--alert) 0 4px,#D9534A 4px 8px)}
+.pace.warn b{background:var(--warn)}
+.env{display:flex;flex-direction:column;gap:9px}
+.e{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}
+.e .em{width:28px;height:28px;border-radius:9px;background:#FBE3D3;display:grid;place-items:center;font-size:14px;grid-row:span 2}
+.e .n{font:600 13px var(--text)}
+.e .s{font:700 11.5px var(--text);border-radius:99px;padding:2px 8px;justify-self:end}
+.e .pace{grid-column:2 / 4;margin-top:0}
+.ok{color:var(--pos);background:var(--pos-bg)}.at{color:var(--warn);background:var(--warn-bg)}.ko{color:var(--alert);background:var(--alert-bg)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tab{position:absolute;left:16px;right:74px;bottom:16px;height:52px;border-radius:26px;background:rgba(127,127,127,.16)}
+.plus{position:absolute;right:16px;bottom:16px;width:52px;height:52px;border-radius:50%;background:var(--ink)}
+.bubble{position:absolute;right:12px;top:-34px;background:var(--ink);color:#fff;font:800 15px var(--display);padding:6px 11px;border-radius:12px;white-space:nowrap}
+.bubble::after{content:"";position:absolute;right:22px;bottom:-5px;width:10px;height:10px;background:var(--ink);transform:rotate(45deg)}
+.touch{position:absolute;width:40px;height:40px;border-radius:50%;background:rgba(27,23,20,.14);border:2px solid rgba(27,23,20,.25)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:84ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend table{border-collapse:collapse;margin-top:8px;font-size:14px}
+.legend td{padding:5px 12px 5px 0;vertical-align:top}
+.tw{overflow-x:auto}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Accueil sans chiffres</h1>
+  <p>Point 55. Pour ceux que les chiffres stressent : l’accueil dit où on en est avec des mots et des barres. Les montants restent à un toucher. Réglage « Accueil sans chiffres » dans Profil › Apparence. Novembre, chiffres du scénario des maquettes.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top"><span class="month">Novembre</span><span class="rbs"><span class="rb"></span><span class="rb"></span></span></div>
+        <div class="lab">Compte courant · réel</div>
+        <div class="amt">1 284<small>,50&nbsp;€</small></div>
+        <div class="sub">1 134,10 € à venir</div>
+      </div>
+      <div class="sheet">
+        <div class="card"><div class="k">Reste à vivre</div><div class="v">38&nbsp;€ <span style="font:600 11px var(--text);color:var(--soft)">par jour · 10 jours</span></div><div class="pace"><b style="width:66%"></b><i style="left:68%"></i></div></div>
+        <div class="card env">
+          <div class="k">Enveloppes</div>
+          <div class="e"><span class="em">🛒</span><span class="n">Courses</span><span class="v" style="font-size:14px">147,60&nbsp;€</span><div class="pace"><b style="width:58%"></b><i style="left:68%"></i></div></div>
+          <div class="e"><span class="em">🎉</span><span class="n">Sorties</span><span class="v" style="font-size:14px;color:var(--alert)">−14&nbsp;€</span><div class="pace over"><b style="width:100%"></b><i style="left:68%"></i></div></div>
+          <div class="e"><span class="em">🚗</span><span class="n">Transport</span><span class="v" style="font-size:14px">39&nbsp;€</span><div class="pace warn"><b style="width:76%"></b><i style="left:68%"></i></div></div>
+        </div>
+        <div class="duo"><div class="card"><div class="k">Résultat</div><div class="v">+662,51&nbsp;€</div></div><div class="card"><div class="k">Épargne</div><div class="v">10,2&nbsp;%</div></div></div>
+      </div>
+      <div class="tab"></div><div class="plus"></div>
+    </div>
+    <div class="cap">Aujourd’hui</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top"><span class="month">Novembre</span><span class="rbs"><span class="rb"></span><span class="rb"></span></span></div>
+        <div class="lab">Compte courant</div>
+        <div class="mood">Tout roule</div>
+        <div class="sub">De la marge jusqu’à la fin du mois</div>
+      </div>
+      <div class="sheet">
+        <div class="card"><div class="k">Reste à vivre</div><div class="w">Tranquille</div><div class="pace"><b style="width:66%"></b><i style="left:68%"></i></div></div>
+        <div class="card env">
+          <div class="k">Enveloppes</div>
+          <div class="e"><span class="em">🛒</span><span class="n">Courses</span><span class="s ok">Ça va</span><div class="pace"><b style="width:58%"></b><i style="left:68%"></i></div></div>
+          <div class="e"><span class="em">🎉</span><span class="n">Sorties</span><span class="s ko">Dépassé</span><div class="pace over"><b style="width:100%"></b><i style="left:68%"></i></div></div>
+          <div class="e"><span class="em">🚗</span><span class="n">Transport</span><span class="s at">Un peu vite</span><div class="pace warn"><b style="width:76%"></b><i style="left:68%"></i></div></div>
+        </div>
+        <div class="duo"><div class="card"><div class="k">Le mois</div><div class="w" style="color:var(--pos)">En positif</div></div><div class="card"><div class="k">Épargne</div><div class="w">Un peu</div></div></div>
+      </div>
+      <div class="tab"></div><div class="plus"></div>
+    </div>
+    <div class="cap">Sans chiffres : un mot par bloc, les barres et le repère du jour gardés</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top"><span class="month">Novembre</span><span class="rbs"><span class="rb"></span><span class="rb"></span></span></div>
+        <div class="lab">Compte courant</div>
+        <div class="mood">Tout roule</div>
+        <div class="sub">De la marge jusqu’à la fin du mois</div>
+      </div>
+      <div class="sheet">
+        <div class="card"><div class="k">Reste à vivre</div><div class="w">Tranquille</div><div class="pace"><b style="width:66%"></b><i style="left:68%"></i></div></div>
+        <div class="card env">
+          <div class="k">Enveloppes</div>
+          <div class="e"><span class="em">🛒</span><span class="n">Courses</span><span class="s ok">Ça va</span><div class="pace"><b style="width:58%"></b><i style="left:68%"></i></div></div>
+          <div class="e" style="position:relative"><span class="em">🎉</span><span class="n">Sorties</span><span class="s ko" style="position:relative">Dépassé<span class="bubble">dépassé de 14&nbsp;€</span></span><div class="pace over"><b style="width:100%"></b><i style="left:68%"></i></div><span class="touch" style="right:6px;top:-8px"></span></div>
+          <div class="e"><span class="em">🚗</span><span class="n">Transport</span><span class="s at">Un peu vite</span><div class="pace warn"><b style="width:76%"></b><i style="left:68%"></i></div></div>
+        </div>
+        <div class="duo"><div class="card"><div class="k">Le mois</div><div class="w" style="color:var(--pos)">En positif</div></div><div class="card"><div class="k">Épargne</div><div class="w">Un peu</div></div></div>
+      </div>
+      <div class="tab"></div><div class="plus"></div>
+    </div>
+    <div class="cap">Un toucher sur un mot : le montant apparaît dans une bulle, 3 secondes</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les mots, et ce qui les décide</b> (calculés par les règles déjà dans l’app, aucun nouveau seuil inventé) :
+  <div class="tw"><table>
+    <tr><td><b>Solde</b></td><td>« Tout roule » (à venir positif, reste à vivre disponible) · « À surveiller » (à venir positif mais reste à vivre serré) · « Attention » (à venir négatif, découvert prévu)</td></tr>
+    <tr><td><b>Reste à vivre</b></td><td>« Tranquille » (rythme sous le repère du jour) · « Serré » (au-dessus) · « Dépassé »</td></tr>
+    <tr><td><b>Enveloppes</b></td><td>« Ça va » · « Un peu vite » (orange) · « Dépassé » (rouge), les mêmes statuts que le Budget</td></tr>
+    <tr><td><b>Le mois</b></td><td>« En positif » / « En négatif » (résultat réel)</td></tr>
+    <tr><td><b>Épargne</b></td><td>« Rien encore » · « Un peu » (sous l’objectif du taux) · « Bien » (au-dessus)</td></tr>
+  </table></div>
+  <p style="margin:10px 0 0">Seul l’accueil change : Budget, Transactions et Saisie gardent leurs montants (on ne peut pas saisir sans chiffres). Différent du mode discret (« ••• € »), qui cache les montants aux autres ; celui-ci les remplace par des mots, pour soi.</p>
+</div>
+</div>

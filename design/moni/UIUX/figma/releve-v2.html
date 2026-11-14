@@ -1,0 +1,272 @@
+<title>Relevé du mois</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Trois iPhone (390 × 844) : le mois, une ligne ouverte (montant et comptes), l'année. Style Saison, mois de décembre. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --month:#C9DDF0; --month-ink:#15283A; --month-chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --neutral:#ECE6DE; --line:#EEE8E2;
+  --ink:#1B1714; --soft:#6F6760; --action:#1B1714; --on-action:#FFFFFF;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C;
+  --bill:#E8DFF5; --exp:#FBE3D3; --sav:#DCEFE2; --inc:#DDEBF7;
+  --display:'Gabarito', 'Avenir Next', system-ui, sans-serif;
+  --text:'Figtree', -apple-system, 'Helvetica Neue', sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 48px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:72ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:12px;width:390px;max-width:100%}
+figcaption h2{font:800 19px var(--display);margin:0 0 4px}
+figcaption p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+.phone{width:390px;max-width:100%;height:844px;border-radius:48px;overflow:hidden;position:relative;
+  background:var(--month);box-shadow:0 0 0 10px #111, 0 18px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;color:var(--ink)}
+.sb{display:flex;justify-content:space-between;padding:16px 30px 0;font:600 15px var(--text);color:var(--month-ink);flex:none}
+.top{padding:8px 20px 0;color:var(--month-ink);flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;height:44px;gap:8px}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--month-chip);display:inline-flex;align-items:center;gap:6px;
+  font:600 14.5px var(--text);color:var(--month-ink);border:0}
+.round{width:36px;padding:0;justify-content:center}
+.seg{display:inline-flex;background:var(--month-chip);border-radius:18px;padding:3px}
+.seg span{height:30px;padding:0 14px;border-radius:15px;display:flex;align-items:center;font:600 14px var(--text);color:var(--month-ink)}
+.seg span.on{background:var(--month-ink);color:var(--month)}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.mhead h3{font:800 40px/1 var(--display);letter-spacing:-1px;margin:0}
+.arrows{display:flex;gap:8px}
+.lbl{font:600 14px var(--text);opacity:.75;margin-top:14px}
+.big{font:800 46px/1.05 var(--display);letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font:600 14px var(--text);opacity:.8;margin-top:4px;line-height:1.4}
+.strip{display:flex;gap:6px;margin-top:14px;overflow:hidden}
+.mc{flex:none;width:62px;height:50px;border-radius:14px;background:var(--month-chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mc b{font:700 12px var(--text)} .mc small{font:700 11px var(--text);font-variant-numeric:tabular-nums}
+.mc.on{background:var(--month-ink);color:var(--month)} .mc.neg small{color:var(--alert)}
+.sheet{background:var(--sheet);border-radius:34px 34px 0 0;margin-top:16px;flex:1;min-height:0;overflow:hidden;padding:20px 20px 0;display:flex;flex-direction:column;gap:14px}
+.flow{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.flow i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 12.5px var(--text);color:var(--soft)}
+.keys span{display:inline-flex;align-items:center;gap:5px}.keys i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.sec{display:flex;flex-direction:column;gap:0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.sh h4{font:800 19px var(--display);margin:0}.sh b{font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:54px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.em{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.nm{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nm b{font:600 15px var(--text)}
+.nm small{font:500 12.5px var(--text);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{margin-left:auto;font:700 15.5px var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.amt small{display:block;font:600 11.5px var(--text);color:var(--soft)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:7px;background:var(--neutral);font:700 11px var(--text);color:var(--soft);margin-left:6px}
+.voucher{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px}
+.voucher .ok{color:var(--pos);font:700 13px var(--text)}
+/* Ligne ouverte */
+.dim{position:absolute;inset:0;background:rgba(21,40,58,.38)}
+.drawer{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:34px 34px 0 0;padding:10px 20px 30px;display:flex;flex-direction:column;gap:14px;height:700px}
+.grab{width:40px;height:5px;border-radius:3px;background:#DDD6CE;margin:0 auto 4px}
+.dh{display:flex;align-items:center;justify-content:space-between}
+.dh h4{font:800 22px var(--display);margin:0;display:flex;align-items:center;gap:8px}
+.bigin{font:800 54px/1 var(--display);letter-spacing:-1px;text-align:center;font-variant-numeric:tabular-nums;margin-top:6px}
+.hint{text-align:center;font:600 13.5px var(--text);color:var(--soft)}
+.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.quick span{height:34px;padding:0 12px;border-radius:17px;background:var(--card);display:inline-flex;align-items:center;font:600 13.5px var(--text)}
+.cap{font:700 14px var(--text);color:var(--soft);margin-bottom:-6px}
+.acc{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.acc:first-child{border-top:0}
+.acc .v{margin-left:auto;height:34px;min-width:96px;padding:0 10px;border-radius:10px;background:var(--sheet);display:flex;align-items:center;justify-content:flex-end;font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.acc .auto{color:var(--soft);background:transparent;font-weight:600}
+.add{color:var(--soft);font:600 14px var(--text)}
+.tog{width:51px;height:31px;border-radius:16px;background:#E2DDD7;position:relative;margin-left:auto;flex:none}
+.tog::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:var(--action)}.tog.on::after{left:22px}
+.cta{height:56px;border-radius:18px;background:var(--action);color:var(--on-action);border:0;width:100%;font:700 17px var(--text);margin-top:auto;display:flex;align-items:center;justify-content:center}
+/* Année */
+.yr{display:flex;flex-direction:column}
+.ym{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--line);padding:0 14px}
+.ym:first-child{border-top:0}
+.ym b{font:700 15px var(--text)} .ym .past{color:var(--soft)}
+.track{height:8px;border-radius:4px;background:var(--neutral);position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--month-ink)}
+.track.neg i{background:var(--alert)}
+.ym .v{font:700 15px var(--text);font-variant-numeric:tabular-nums;text-align:right;min-width:92px}
+.ym .v.neg{color:var(--alert)}
+.ym.now{background:var(--sheet);outline:2px solid var(--action);outline-offset:-2px;border-radius:14px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tot div{background:var(--card);border-radius:16px;padding:10px 12px}
+.tot small{display:block;font:600 12px var(--text);color:var(--soft)} .tot b{font:800 18px var(--display);font-variant-numeric:tabular-nums}
+.alertline{display:flex;gap:10px;align-items:center;background:var(--alert-bg);color:var(--alert);border-radius:14px;padding:10px 12px;font:600 13.5px var(--text)}
+.ico{width:18px;height:18px;flex:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:1240px}
+.legend div{background:#fff;border-radius:18px;padding:16px 18px}
+.legend b{display:block;font:800 16px var(--display);margin-bottom:4px}
+.legend p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+/* Relevé du mois : l'état réel de chaque compte, mois par mois. Octobre = ambre. */
+.phone.oct{--month:#F5D2A8;--month-ink:#5A3008;background:#F5D2A8}
+.phone.nov{--month:#F2CDBE;--month-ink:#3A1D13;background:#F2CDBE}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--card);border-radius:18px;height:92px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;font:700 14px var(--text)}
+.tile i{font-style:normal;font-size:22px}
+.tile.new{background:var(--action);color:var(--on-action)}
+.tile.new small{font:600 11px var(--text);opacity:.8}
+.acc2{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-top:1px solid var(--line)}
+.acc2:first-child{border-top:0}
+.acc2 .t{display:flex;align-items:baseline;justify-content:space-between}
+.acc2 .t b{font:600 15.5px var(--text)} .acc2 .t span{font:800 17px var(--display);font-variant-numeric:tabular-nums}
+.acc2 .d{display:flex;justify-content:space-between;font:600 12.5px var(--text);color:var(--soft);font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)} .neg{color:var(--alert)}
+.flowrow{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.flowrow:first-child{border-top:0}
+.flowrow span{font-variant-numeric:tabular-nums;font-weight:700}
+.flowrow.total{font:800 16px var(--display)}
+.warnline{display:flex;gap:10px;align-items:center;background:#FFF0D6;color:#7A4A06;border-radius:14px;padding:10px 12px;font:600 13px var(--text)}
+.statcard{background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.statcard h5{margin:0;font:800 16px var(--display)}
+.mini{display:flex;justify-content:space-between;font:600 14px var(--text)}
+.mini span{font-variant-numeric:tabular-nums;font-weight:700}
+.tag2{display:inline-flex;height:22px;padding:0 8px;border-radius:8px;background:var(--neutral);font:700 11.5px var(--text);color:var(--soft);align-items:center}
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="fwd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Relevé du mois</h1>
+  <p>L’état <b>réel</b> du mois, sans prévisionnel : combien il y avait sur chaque compte au début, combien il reste à la fin, ce qui est entré et sorti. Comme un relevé bancaire, mais pour tous les comptes d’un coup. Ma recommandation : une page à part « Relevé », dans Plus (écran 1), aussi ouverte depuis le Budget et les Statistiques (écran 4). Exemple : octobre 2026, terminé.</p>
+</header>
+
+<div class="row">
+  <!-- 1. Plus -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#x"/></svg></span><span class="pill">Foyer</span></div>
+        <div class="mhead"><h3>Plus</h3></div>
+      </div>
+      <div class="sheet">
+        <div class="tiles">
+          <div class="tile new"><i>🧾</i><span>Relevé<br><small>réel du mois</small></span></div>
+          <div class="tile"><i>🏦</i>Comptes</div>
+          <div class="tile"><i>📈</i>Prévisionnel</div>
+          <div class="tile"><i>📊</i>Statistiques</div>
+          <div class="tile"><i>📝</i>Mémo</div>
+          <div class="tile"><i>💳</i>Crédits</div>
+          <div class="tile"><i>🔁</i>Récurrences</div>
+          <div class="tile"><i>📅</i>Calendrier</div>
+          <div class="tile"><i>🎯</i>Défis</div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>1. Une case « Relevé » dans Plus</h2><p>En première place des pages : c’est le pendant réel du Prévisionnel. Un toucher, et on voit le mois.</p></figcaption>
+  </figure>
+
+  <!-- 2. Relevé -->
+  <figure>
+    <div class="phone oct">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill">Relevé</span></div>
+        <div class="mhead"><h3>Octobre</h3>
+          <div class="arrows"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill round"><svg class="ico"><use href="#fwd"/></svg></span></div>
+        </div>
+        <div class="lbl">Réellement sur vos comptes le 4 nov.</div>
+        <div class="big">7 552,30 €</div>
+        <div class="sub">+480,71 € sur le mois · départ 7 071,59 €</div>
+      </div>
+      <div class="sheet">
+        <div class="list">
+          <div class="acc2"><div class="t"><b>Compte courant</b><span>1 102,30 €</span></div><div class="d"><span>début 721,59 €</span><span class="pos">+380,71 €</span></div></div>
+          <div class="acc2"><div class="t"><b>Livret A</b><span>4 450,00 €</span></div><div class="d"><span>début 4 350,00 €</span><span class="pos">+100,00 €</span></div></div>
+          <div class="acc2"><div class="t"><b>LEP</b><span>2 000,00 €</span></div><div class="d"><span>début 2 000,00 €</span><span>0,00 €</span></div></div>
+        </div>
+        <div class="sh"><h4>Le mois en réel</h4></div>
+        <div class="list">
+          <div class="flowrow">Entré<span class="pos">+2 450,00 €</span></div>
+          <div class="flowrow">Dépensé<span>−1 969,29 €</span></div>
+          
+          <div class="flowrow total">Il reste<span class="pos">+480,71 €</span></div><div class="flowrow" style="color:var(--soft)">dont mis de côté sur le Livret A<span>100,00 €</span></div>
+        </div>
+        <div class="warnline">Seulement le pointé. 2 transactions d’octobre ne le sont pas encore (64 €).</div>
+      </div>
+    </div>
+    <figcaption><h2>2. Le relevé d’un mois</h2><p>En haut, le total réel à la fin du mois. Puis chaque compte : fin, début, variation. Dessous, le mois en quatre lignes, sans prévu. On glisse d’un mois à l’autre avec les flèches. Le mois en cours s’arrête à aujourd’hui.</p></figcaption>
+  </figure>
+
+  <!-- 3. Un compte -->
+  <figure>
+    <div class="phone oct">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill">Livret A · octobre</span></div>
+        <div class="lbl" style="margin-top:14px">Le 4 nov.</div>
+        <div class="big">4 450,00 €</div>
+        <div class="sub">+100,00 € sur le mois</div>
+      </div>
+      <div class="sheet">
+        <div class="list">
+          <div class="flowrow">Début (5 oct.)<span>4 350,00 €</span></div>
+          <div class="flowrow">Versé<span class="pos">+100,00 €</span></div>
+          <div class="flowrow">Retiré<span>0,00 €</span></div>
+          <div class="flowrow total">Fin (4 nov.)<span>4 450,00 €</span></div>
+        </div>
+        <div class="sh"><h4>Mouvements</h4><b>1</b></div>
+        <div class="list">
+          <div class="li"><span class="em" style="background:var(--sav)">🏖️</span><span class="nm"><b>Épargne vacances</b><small>20 oct. · depuis Compte courant</small></span><span class="amt pos">+100,00 €</span></div>
+        </div>
+        <div class="statcard">
+          <h5>Les 6 derniers mois</h5>
+          <div class="mini">mai<span>4 050 €</span></div>
+          <div class="mini">juin<span>4 150 €</span></div>
+          <div class="mini">juillet<span>3 850 €</span></div>
+          <div class="mini">août<span>4 250 €</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>3. Toucher un compte</h2><p>Le détail réel du compte pour ce mois : début, versé, retiré, fin, et ses mouvements. Les fins de mois précédentes sont juste dessous.</p></figcaption>
+  </figure>
+
+  <!-- 4. Raccourcis -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill">Statistiques</span></div>
+        <div class="mhead"><h3>Octobre</h3></div>
+      </div>
+      <div class="sheet">
+        <div class="statcard">
+          <h5>Réellement sur vos comptes</h5>
+          <div class="mini">Compte courant<span>1 102,30 €</span></div>
+          <div class="mini">Livret A<span>4 450,00 €</span></div>
+          <div class="mini">LEP<span>2 000,00 €</span></div>
+          <div class="mini" style="font-weight:800">Total le 4 nov.<span>7 552,30 €</span></div>
+          <div class="mini" style="color:var(--soft)">Voir le relevé<span>›</span></div>
+        </div>
+        <div class="statcard">
+          <h5>Où va l’argent</h5>
+          <div class="mini">Factures<span>1 079,99 €</span></div>
+          <div class="mini">Dépenses<span>889,30 €</span></div>
+        </div>
+        <div class="warnline" style="background:var(--card);color:var(--soft)">Aussi dans Budget : menu « … » › « Relevé d’octobre ».</div>
+      </div>
+    </div>
+    <figcaption><h2>4. Et depuis les Statistiques et le Budget</h2><p>Une carte résumé en haut des Statistiques du mois, qui ouvre le relevé ; une entrée dans le menu du Budget. Une seule page, plusieurs portes.</p></figcaption>
+  </figure>
+</div>
+
+<div class="legend">
+  <div><b>Pourquoi une page à part</b><p>Le Budget et le Prévisionnel parlent de prévu ; les Statistiques, de catégories. Le « combien il reste vraiment sur chaque compte » n’a pas sa place : il mérite la sienne, simple.</p></div>
+  <div><b>Réel = pointé</b><p>Comme le solde réel de l’accueil : seulement les transactions pointées. Les non pointées du mois sont signalées, jamais comptées.</p></div>
+  <div><b>Autres options écartées</b><p>Un onglet de plus dans la barre (déjà 4 + « + ») ; un interrupteur Prévu / Réel dans le Budget (mélange deux logiques sur le même écran).</p></div>
+</div>
+</div>

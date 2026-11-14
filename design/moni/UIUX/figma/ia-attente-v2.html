@@ -1,0 +1,352 @@
+<title>Attente Apple Intelligence</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Attente des fonctions Apple Intelligence (retour du 10 nov. : « c'est long »). Une maquette par fonction, animée en
+   boucle. Principes : montrer tout de suite ce qui est déjà calculé, faire avancer ce qui arrive par morceaux,
+   écrire le texte au fil de l'eau, et un seul signe « IA » : le liseré lumineux autour de la zone qui travaille.
+   Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --ink:#1B1714; --soft:#6F6760; --faint:#B9B0A7;
+  --pos:#13734A; --alert:#B3361F; --warn:#B86A00;
+  --ai1:#FF9F5A; --ai2:#FF6FA8; --ai3:#9B7BFF; --ai4:#4FB4FF;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:82ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.45}
+.cap b{color:var(--page-ink)}
+.phone{width:320px;max-width:100%;height:600px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:40px 18px 0;color:var(--tint-ink);font:800 24px var(--display)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.status{display:flex;align-items:center;gap:7px;font:600 12px var(--text);color:var(--soft);min-height:18px}
+.status.done{color:var(--pos)}
+.spark{width:14px;height:14px;flex:none}
+.replay{font:700 12px var(--text);color:var(--page-soft);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+
+/* Le liseré Apple Intelligence : seulement autour de ce qui travaille. */
+.glow{position:relative;isolation:isolate}
+.glow::before{content:"";position:absolute;inset:-3px;border-radius:inherit;padding:2.5px;filter:drop-shadow(0 0 6px rgba(155,123,255,.45));z-index:-1;
+  background:conic-gradient(from var(--a,0deg),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .4s}
+  background:conic-gradient(from var(--a,0deg),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1));opacity:0;transition:opacity .4s}
+.glow.on::before{opacity:1;animation:spin 2.4s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+
+/* Barres d'attente (texte pas encore là). */
+.sk{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,#ECE6DF 0%,#F7F3EE 40%,#ECE6DF 80%);background-size:220% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{from{background-position:120% 0}to{background-position:-100% 0}}
+.fade{opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.fade.in{opacity:1;transform:none}
+.w{opacity:0;transition:opacity .18s}
+.w.in{opacity:1}
+
+/* 1. Ticket */
+.doc{height:150px;border-radius:14px;background:#FBFAF8;border:1px solid var(--line);position:relative;overflow:hidden;padding:12px 16px;font:500 9px/1.6 ui-monospace,Menlo,monospace;color:#8F877F}
+.scan{position:absolute;left:0;right:0;height:26px;top:-26px;background:linear-gradient(180deg,transparent,rgba(155,123,255,.22),transparent)}
+.doc.on .scan{animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{to{top:150px}}
+.doc .hl{transition:background .3s,color .3s;border-radius:3px}
+.doc .hl.on{background:#EFE7FF;color:var(--ink)}
+.field{display:flex;justify-content:space-between;align-items:center;min-height:38px;border-top:1px solid var(--sheet);font:600 13px var(--text)}
+.field:first-child{border-top:0}
+.field>span:first-child{color:var(--soft)}
+.field .v{font-weight:800;min-width:90px;text-align:right;display:flex;justify-content:flex-end}
+.field .sk{width:80px}
+
+/* 2. Catégorie */
+.input{background:var(--card);border-radius:14px;min-height:44px;display:flex;align-items:center;padding:0 14px;font:600 15px var(--text)}
+.caret{display:inline-block;width:2px;height:18px;background:var(--ink);margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cell{background:var(--card);border-radius:16px;height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px var(--text);position:relative;transition:background .3s,transform .3s}
+.cell .e{font-size:22px}
+.cell.sel{background:#1B1714;color:#fff;transform:scale(1.04)}
+.badge{position:absolute;top:-7px;right:-4px;font:700 9.5px var(--text);background:#fff;color:var(--ink);border-radius:99px;padding:3px 7px;box-shadow:0 1px 4px rgba(0,0,0,.12);opacity:0;transform:scale(.6);transition:all .3s}
+.cell.sel .badge{opacity:1;transform:none}
+
+/* 3. Libellés */
+.lab{display:flex;justify-content:space-between;align-items:center;min-height:46px;border-top:1px solid var(--line);gap:8px}
+.lab:first-child{border-top:0}
+.lab .names{position:relative;flex:1;min-width:0;height:34px}
+.lab .raw,.lab .clean{position:absolute;left:0;right:0;transition:opacity .35s,transform .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab .raw{font:500 11.5px ui-monospace,Menlo,monospace;color:var(--soft);top:9px}
+.lab .clean{font:700 13.5px var(--text);opacity:0;transform:translateY(6px);top:0}
+.lab .clean small{display:block;font:500 10.5px ui-monospace,Menlo,monospace;color:var(--faint)}
+.lab.done .raw{opacity:0;transform:translateY(-6px)}
+.lab.done .clean{opacity:1;transform:none}
+.lab.work{background:linear-gradient(90deg,transparent,#F3EEFF,transparent);background-size:200% 100%;animation:sh 1.2s linear infinite}
+.lab b{font:800 13px var(--display)}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4));transition:width .4s}
+
+/* 4. Remboursement */
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px}
+.seg span{flex:1;text-align:center;font:600 12.5px var(--text);padding:7px 0;border-radius:10px;color:var(--soft)}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.msg{background:var(--card);border-radius:18px;padding:14px;font:500 14px/1.5 var(--text);min-height:118px}
+.btn{background:var(--ink);color:#fff;border-radius:18px;min-height:50px;display:flex;align-items:center;justify-content:center;font:700 15px var(--text);transition:opacity .3s}
+.btn.off{opacity:.35}
+
+/* 5. Recherche */
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:32px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;min-height:30px;padding:0 11px;font:700 12.5px var(--text);opacity:0;transform:scale(.7);transition:all .3s cubic-bezier(.3,1.4,.5,1)}
+.chip.in{opacity:1;transform:none}
+.chip.ghost{width:70px;opacity:1;transform:none;padding:0;background:transparent}
+.chip.ghost .sk{width:100%;height:30px;border-radius:99px}
+.q .word{transition:background .3s,color .3s;border-radius:4px;padding:0 1px}
+.q .word.lit{background:#EFE7FF}
+.tx{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);font:600 13px var(--text)}
+.tx small{display:block;font:500 11px var(--text);color:var(--soft)}
+.total{display:flex;justify-content:space-between;align-items:baseline;background:var(--card);border-radius:14px;padding:10px 14px;font:600 12.5px var(--text);color:var(--soft)}
+.total b{font:800 20px var(--display);color:var(--ink)}
+
+/* 6. Relevé PDF */
+.pages{display:flex;gap:10px;justify-content:center}
+.pg{width:62px;height:84px;border-radius:9px;background:#FBFAF8;border:1px solid var(--line);padding:9px 7px;display:flex;flex-direction:column;gap:5px;transition:transform .3s}
+.pg i{display:block;height:3px;border-radius:2px;background:#E2DBD3}
+.pg.done{border-color:#BFE0CB}
+.pg.done i{background:#CFE6D7}
+.pg.on{transform:translateY(-4px)}
+.counter{display:flex;justify-content:space-between;font:600 12.5px var(--text);color:var(--soft)}
+.counter b{color:var(--ink);font:800 14px var(--display)}
+.op{display:flex;justify-content:space-between;align-items:center;min-height:40px;border-top:1px solid var(--line);font:600 12.5px var(--text);opacity:0;transform:translateY(-8px);transition:all .3s}
+.op.in{opacity:1;transform:none}
+.op small{display:block;font:500 10.5px var(--text);color:var(--soft)}
+.tag{font:700 10px var(--text);border-radius:99px;padding:3px 7px;background:#DCEFE2;color:var(--pos)}
+.tag.add{background:#FFF0D9;color:var(--warn)}
+
+/* 7. Pourquoi */
+.dim{position:absolute;inset:0;background:rgba(20,16,12,.35)}
+.pop{position:absolute;left:10px;right:10px;bottom:10px;background:var(--sheet);border-radius:26px;padding:18px 16px;display:flex;flex-direction:column;gap:11px}
+.pop h3{margin:0;font:800 17px/1.25 var(--display)}
+.pop p{margin:0;font:500 13.5px/1.5 var(--text);min-height:60px}
+.reason{display:flex;justify-content:space-between;align-items:center;min-height:36px;border-top:1px solid var(--line);font:600 13px var(--text)}
+.reason small{display:block;font:500 11px var(--text);color:var(--soft)}
+.reason b{font:800 14px var(--display);color:var(--alert)}
+.lines{display:flex;flex-direction:column;gap:7px;padding-top:3px}
+
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:96ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+@media (prefers-reduced-motion: reduce){.glow.on::before,.sk,.doc.on .scan,.lab.work{animation:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Pendant qu’Apple Intelligence travaille</h1>
+  <p>Une maquette par fonction, animée en boucle (au ralenti réaliste : 2 à 6 secondes). Toujours la même grammaire : ce que Moni a déjà calculé s’affiche tout de suite, ce qui arrive par morceaux apparaît morceau par morceau, le texte s’écrit au fil de l’eau, et un liseré lumineux entoure la seule zone qui travaille. Rien ne bloque : on peut taper, toucher, fermer pendant ce temps. Données inventées. <button class="replay" onclick="restart()">Rejouer tout</button></p>
+</header>
+
+<div class="row">
+  <!-- 1. Ticket ou facture -->
+  <div class="col">
+    <div class="phone"><div class="head">Dépense</div>
+      <div class="sheet">
+        <div class="doc glow" id="t-doc" style="border-radius:14px">
+          <div class="scan"></div>
+          CARREFOUR MARKET<br>12 RUE DES LILAS<br>08/11/2026 18:42<br>PAIN ……… 1,35<br>LAIT ……… 0,99<br>…<br><span class="hl" id="t-hl">TOTAL TTC  39,20 EUR</span>
+        </div>
+        <div class="status" id="t-st"><svg class="spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.8 5.6L19 9.5l-5.2 1.9L12 17l-1.8-5.6L5 9.5l5.2-1.9z"/></svg><span>Lecture du ticket…</span></div>
+        <div class="card" style="padding:2px 14px">
+          <div class="field"><span>Montant</span><span class="v" id="t-a"><i class="sk"></i></span></div>
+          <div class="field"><span>Date</span><span class="v" id="t-d"><i class="sk"></i></span></div>
+          <div class="field"><span>Commerçant</span><span class="v" id="t-m"><i class="sk"></i></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>1. Ticket, facture, PDF partagé.</b> Le texte reconnu défile sous une ligne de lecture, les trois champs attendent en gris. Ils se remplissent un par un, le total se surligne dans le document : on voit d’où vient le chiffre.</div>
+  </div>
+
+  <!-- 2. Catégorie devinée -->
+  <div class="col">
+    <div class="phone"><div class="head">C’était pour quoi ?</div>
+      <div class="sheet">
+        <div class="input"><span id="c-note"></span><span class="caret"></span></div>
+        <div class="status" id="c-st">&nbsp;</div>
+        <div class="grid glow" id="c-grid" style="border-radius:18px">
+          <div class="cell"><span class="e">🛒</span>Courses</div>
+          <div class="cell"><span class="e">🍽️</span>Sorties</div>
+          <div class="cell"><span class="e">⛽</span>Essence</div>
+          <div class="cell" id="c-maison"><span class="badge">suggérée</span><span class="e">🏠</span>Maison</div>
+          <div class="cell"><span class="e">🎁</span>Cadeaux</div>
+          <div class="cell"><span class="e">💊</span>Santé</div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>2. Catégorie devinée.</b> Une fois la frappe arrêtée, la grille s’entoure du liseré (rien d’autre ne bouge, on peut choisir soi-même). La catégorie trouvée s’allume avec « suggérée ».</div>
+  </div>
+
+  <!-- 3. Libellés propres -->
+  <div class="col">
+    <div class="phone"><div class="head">Relevé bancaire</div>
+      <div class="sheet">
+        <div class="status"><svg class="spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.8 5.6L19 9.5l-5.2 1.9L12 17l-1.8-5.6L5 9.5l5.2-1.9z"/></svg><span id="l-st">Libellés remis au propre · 0 sur 5</span></div>
+        <div class="bar"><i id="l-bar"></i></div>
+        <div class="card" style="padding:2px 14px" id="l-list"></div>
+        <div class="btn">Valider l’import</div>
+      </div>
+    </div>
+    <div class="cap"><b>3. Libellés propres.</b> La liste est là tout de suite, avec les libellés de la banque. Chaque commerçant se transforme à son tour (ligne qui travaille en reflet), avec le compte « 3 sur 5 ». On peut valider sans attendre.</div>
+  </div>
+
+  <!-- 4. Remboursement -->
+  <div class="col">
+    <div class="phone"><div class="head">Demander 32 €</div>
+      <div class="sheet">
+        <div class="seg"><span id="r-t0" class="on">Simple</span><span id="r-t1">Sympa</span><span id="r-t2">Relance</span></div>
+        <div class="msg glow" id="r-msg" style="border-radius:18px"><span id="r-text"></span></div>
+        <div class="k">Par Wero : 06 12 34 56 78</div>
+        <div class="btn off" id="r-btn">Envoyer la demande</div>
+      </div>
+    </div>
+    <div class="cap"><b>4. Message de remboursement.</b> Le message s’écrit mot à mot dans la bulle entourée du liseré ; changer de ton le réécrit. « Envoyer » s’active quand il est fini (le montant est vérifié à la fin).</div>
+  </div>
+
+  <!-- 5. Recherche -->
+  <div class="col">
+    <div class="phone"><div class="head">Transactions</div>
+      <div class="sheet">
+        <div class="input q glow" id="s-q" style="border-radius:14px;font-size:14px"></div>
+        <div class="status" id="s-st">&nbsp;</div>
+        <div class="chips" id="s-chips"></div>
+        <div id="s-res"></div>
+      </div>
+    </div>
+    <div class="cap"><b>5. Recherche en langage courant.</b> Quand les règles ne trouvent rien, le champ prend le liseré et des pastilles fantômes attendent. Les mots compris se surlignent dans la phrase pendant que leurs pastilles arrivent, puis le total et les résultats.</div>
+  </div>
+
+  <!-- 6. Relevé PDF -->
+  <div class="col">
+    <div class="phone"><div class="head">Relevé bancaire</div>
+      <div class="sheet">
+        <div class="pages" id="p-pages"></div>
+        <div class="counter"><span id="p-st">Page 1 sur 3</span><span><b id="p-n">0</b> opérations</span></div>
+        <div class="bar"><i id="p-bar"></i></div>
+        <div class="card" style="padding:2px 14px" id="p-list"></div>
+      </div>
+    </div>
+    <div class="cap"><b>6. Relevé PDF.</b> Le plus long (plusieurs morceaux). Les pages du relevé s’affichent ; celle en cours se soulève avec le liseré, passe au vert quand elle est lue. Les opérations tombent dans la liste au fur et à mesure, déjà marquées « déjà saisie » ou « à ajouter ».</div>
+  </div>
+
+  <!-- 7. Pourquoi -->
+  <div class="col">
+    <div class="phone"><div class="head">Novembre</div>
+      <div class="dim"></div>
+      <div class="pop">
+        <div class="k">Pourquoi ce résultat ?</div>
+        <h3>+212 € ce mois-ci, contre +480 € en octobre à la même date.</h3>
+        <p class="glow" id="w-p" style="border-radius:12px;padding:6px 8px;margin:0 -8px"></p>
+        <div>
+          <div class="reason"><span>Assurance auto<small>186 € contre 0 €</small></span><b>−186 €</b></div>
+          <div class="reason"><span>Sorties<small>152 € contre 58 €</small></span><b>−94 €</b></div>
+          <div class="reason"><span>Courses<small>312 € contre 306 €</small></span><b>−6 €</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>7. « Pourquoi ? ».</b> Les écarts chiffrés (calculés par Moni) sont là dès l’ouverture. Seule la phrase attend : trois barres grises sous le liseré, puis le texte s’écrit au fil de l’eau.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles, pour toutes les fonctions</b>
+  <ul>
+    <li><b>Jamais d’écran vide</b> : ce que Moni sait déjà (champs, liste, chiffres) est affiché tout de suite ; l’IA complète.</li>
+    <li><b>Un seul signe « IA »</b> : le liseré lumineux autour de la zone qui travaille, qui s’éteint quand c’est fini. Il ne sert qu’à ça (les couleurs de statut restent vert, rouge, orange).</li>
+    <li><b>Le texte s’écrit au fil de l’eau</b> (le modèle d’Apple sait rendre sa réponse par morceaux) : message, explication. Les champs se remplissent un par un.</li>
+    <li><b>Progression réelle</b> quand il y a plusieurs étapes : « 3 sur 5 commerçants », « page 2 sur 3 », jamais une barre qui fait semblant.</li>
+    <li><b>Rien ne bloque</b> : on peut taper, choisir une catégorie, valider, fermer ; une réponse arrivée trop tard est ignorée.</li>
+    <li>Réduire les animations (Accessibilité) : pas de rotation ni de reflet, le texte apparaît d’un coup.</li>
+  </ul>
+</div>
+</div>
+
+<script>
+const timers=[];const later=(ms,f)=>timers.push(setTimeout(f,ms));
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function words(el,text,start,step,done){el.innerHTML='';const ws=text.split(' ');
+  ws.forEach((w,i)=>{const s=document.createElement('span');s.className='w';s.textContent=w+(i<ws.length-1?' ':'');el.appendChild(s);
+    later(start+(reduce?0:i*step),()=>s.classList.add('in'))});later(start+(reduce?0:ws.length*step),done||(()=>{}));}
+function typing(el,text,start,step){el.textContent='';[...text].forEach((c,i)=>later(start+i*step,()=>el.textContent+=c));return start+text.length*step;}
+const SPARK='<svg class="spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.8 5.6L19 9.5l-5.2 1.9L12 17l-1.8-5.6L5 9.5l5.2-1.9z"/></svg>';
+
+function ticket(){const doc=$('t-doc'),st=$('t-st');doc.classList.add('on');$('t-hl').classList.remove('on');
+  st.className='status';st.innerHTML=SPARK+'<span>Lecture du ticket…</span>';
+  ['t-a','t-d','t-m'].forEach(id=>$(id).innerHTML='<i class="sk"></i>');
+  later(2600,()=>{$('t-hl').classList.add('on');$('t-a').innerHTML='<span class="fade">39,20 €</span>';later(30,()=>$('t-a').firstChild.classList.add('in'))});
+  later(3000,()=>{$('t-d').innerHTML='<span class="fade">8 nov.</span>';later(30,()=>$('t-d').firstChild.classList.add('in'))});
+  later(3400,()=>{$('t-m').innerHTML='<span class="fade">Carrefour Market</span>';later(30,()=>$('t-m').firstChild.classList.add('in'))});
+  later(3600,()=>{doc.classList.remove('on');st.className='status done';st.innerHTML='<span>Lu : 39,20 € · 8 nov. · Carrefour Market. Vérifiez avant d’enregistrer.</span>'});}
+
+function category(){const g=$('c-grid'),m=$('c-maison'),st=$('c-st');g.classList.remove('on');m.classList.remove('sel');st.innerHTML='&nbsp;';st.className='status';
+  const end=typing($('c-note'),'Leroy Merlin',200,90);
+  later(end+700,()=>{g.classList.add('on');st.innerHTML=SPARK+'<span>Apple Intelligence cherche la catégorie…</span>'});
+  later(end+2300,()=>{g.classList.remove('on');m.classList.add('sel');st.innerHTML='<span>Catégorie suggérée : Maison</span>'});}
+
+const LABS=[['CB CARREFOUR 4521 PARIS 08/11','Carrefour','−39,20 €'],['PRLV SEPA EDF CLIENTS 0042','EDF','−64,00 €'],['CB LEROY MERLIN 77 IVRY','Leroy Merlin','−48,90 €'],['CB CARREFOUR 9930 PARIS 12/11','Carrefour','−22,15 €'],['VIR INST RECU M DUPONT','M. Dupont','+30,00 €']];
+function labels(){const list=$('l-list');list.innerHTML='';
+  LABS.forEach(l=>{const r=document.createElement('div');r.className='lab';
+    r.innerHTML=`<div class="names"><span class="raw">${l[0]}</span><span class="clean">${l[1]}<small>${l[0]}</small></span></div><b>${l[2]}</b>`;list.appendChild(r)});
+  const rows=[...list.children];let done=0;$('l-bar').style.width='0';$('l-st').textContent='Libellés remis au propre · 0 sur 5';
+  // Carrefour : une seule demande pour les deux lignes du même commerçant.
+  const order=[[0,3],[1],[2],[4]];let t=500;
+  order.forEach(g=>{later(t,()=>g.forEach(i=>rows[i].classList.add('work')));t+=1100;
+    later(t,()=>{g.forEach(i=>{rows[i].classList.remove('work');rows[i].classList.add('done')});done+=g.length;
+      $('l-st').textContent='Libellés remis au propre · '+done+' sur 5';$('l-bar').style.width=(done/5*100)+'%'})});}
+
+const MSGS=['Salut Lola, tu me dois 32,00 € pour le resto de samedi. Tu peux me les envoyer quand tu as un moment ?',
+            'Hello Lola ! Petit rappel tout doux : 32,00 € pour notre resto de samedi, c’était top. Merci d’avance !'];
+function refund(){const m=$('r-msg'),b=$('r-btn');['r-t0','r-t1','r-t2'].forEach((id,i)=>$(id).classList.toggle('on',i==0));
+  m.classList.add('on');b.classList.add('off');
+  words($('r-text'),MSGS[0],600,110,()=>{m.classList.remove('on');b.classList.remove('off');
+    later(1600,()=>{['r-t0','r-t1','r-t2'].forEach((id,i)=>$(id).classList.toggle('on',i==1));m.classList.add('on');b.classList.add('off');
+      words($('r-text'),MSGS[1],500,110,()=>{m.classList.remove('on');b.classList.remove('off')})})});}
+
+function search(){const q=$('s-q'),st=$('s-st'),chips=$('s-chips'),res=$('s-res');res.innerHTML='';chips.innerHTML='';st.className='status';st.innerHTML='&nbsp;';q.classList.remove('on');
+  const text='le cadeau pour maman l’an dernier';q.innerHTML='';
+  text.split(' ').forEach((w,i)=>{const s=document.createElement('span');s.className='word';s.dataset.w=w;s.textContent=w+' ';q.appendChild(s)});
+  later(600,()=>{q.classList.add('on');st.innerHTML=SPARK+'<span>Apple Intelligence cherche ce que vous voulez dire…</span>';
+    chips.innerHTML='<span class="chip ghost"><i class="sk"></i></span><span class="chip ghost"><i class="sk"></i></span><span class="chip ghost"><i class="sk"></i></span>'});
+  const got=[['cadeau','« cadeau »'],['maman','« maman »'],['dernier','2025']];
+  later(2600,()=>{chips.innerHTML='';got.forEach((g,i)=>later(i*350,()=>{
+      [...q.children].forEach(s=>{if(s.dataset.w==g[0]||(g[0]=='dernier'&&['l’an','dernier'].includes(s.dataset.w)))s.classList.add('lit')});
+      const c=document.createElement('span');c.className='chip';c.innerHTML=g[1]+' <span style="opacity:.5">✕</span>';chips.appendChild(c);later(30,()=>c.classList.add('in'))}))});
+  later(3800,()=>{q.classList.remove('on');st.innerHTML='<span>Compris par Apple Intelligence, sur votre iPhone</span>';
+    res.innerHTML='<div class="total fade"><span>2 résultats</span><b>−84,90 €</b></div><div class="tx fade"><span>Cadeau anniv maman<small>14 mars 2025 · Cadeaux</small></span><span>−59,90 €</span></div><div class="tx fade"><span>Fleurs maman<small>25 mai 2025 · Cadeaux</small></span><span>−25,00 €</span></div>';
+    [...res.children].forEach((e,i)=>later(80+i*140,()=>e.classList.add('in')))});}
+
+const OPS=[[['5 nov.','Carrefour','−39,20 €',0],['6 nov.','Salaire Acme','+2 150,00 €',0],['8 nov.','EDF','−64,00 €',0]],
+           [['12 nov.','Fnac','−84,50 €',1],['14 nov.','Leroy Merlin','−48,90 €',0],['15 nov.','Pharmacie','−12,40 €',1]],
+           [['20 nov.','Carrefour','−22,15 €',0],['22 nov.','SNCF','−56,00 €',1]]];
+function statement(){const pages=$('p-pages'),list=$('p-list');list.innerHTML='';pages.innerHTML='';$('p-n').textContent='0';$('p-bar').style.width='0';
+  for(let i=0;i<3;i++){const p=document.createElement('div');p.className='pg glow';p.style.borderRadius='9px';p.innerHTML='<i></i><i style="width:70%"></i><i></i><i style="width:85%"></i><i></i><i style="width:60%"></i><i></i>';pages.appendChild(p)}
+  let n=0,t=300;OPS.forEach((chunk,pi)=>{const pg=pages.children[pi];
+    later(t,()=>{pg.classList.add('on');$('p-st').textContent='Page '+(pi+1)+' sur 3'});t+=1700;
+    later(t,()=>{pg.classList.remove('on');pg.classList.add('done');$('p-bar').style.width=((pi+1)/3*100)+'%';
+      chunk.forEach((o,i)=>later(i*160,()=>{const r=document.createElement('div');r.className='op';
+        r.innerHTML=`<span>${o[1]}<small>${o[0]} · ${o[2]}</small></span><span class="tag ${o[3]?'add':''}">${o[3]?'à ajouter':'déjà saisie'}</span>`;
+        list.prepend(r);while(list.children.length>5)list.lastChild.remove();later(30,()=>r.classList.add('in'));n++;$('p-n').textContent=n}))})});
+  later(t+600,()=>$('p-st').textContent='Relevé lu · 5 déjà saisies, 3 à ajouter');}
+
+function why(){const p=$('w-p');p.classList.add('on');p.innerHTML='<span class="lines"><i class="sk" style="width:95%"></i><i class="sk" style="width:88%"></i><i class="sk" style="width:60%"></i></span>';
+  later(2200,()=>words(p,'La baisse vient surtout de l’assurance auto, payée une fois par an en novembre, et des sorties, plus nombreuses qu’en octobre. Les courses n’ont presque pas bougé.',0,80,()=>p.classList.remove('on')));}
+
+function run(){[ticket,category,labels,refund,search,statement,why].forEach(f=>f());}
+function restart(){timers.forEach(clearTimeout);timers.length=0;run();}
+run();setInterval(restart,11000);
+</script>

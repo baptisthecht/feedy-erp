@@ -1,0 +1,184 @@
+<title>Liste de courses</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 39 : liste de courses partagée liée au budget. Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6; --exp:#FBE3D3; --lola:#E8DFF5; --lola-ink:#4A3A6B;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.budget{display:flex;justify-content:space-between;align-items:center;font:600 13px var(--text)}
+.budget b{font:800 16px var(--display);font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:8px;background:var(--neutral);position:relative;margin-top:8px}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--ink)}
+.bar .est{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(-45deg,#1B1714 0 3px,#6F6760 3px 6px);opacity:.5;border-radius:0 8px 8px 0}
+.add{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:11px 12px;font:600 14px var(--text);color:var(--soft)}
+.it{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.ck{width:24px;height:24px;border-radius:50%;border:2px solid #CFC6BC;flex:none;display:grid;place-items:center}
+.ck.on{background:var(--pos);border-color:var(--pos)}
+.ck.on::after{content:"";width:8px;height:4px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.it .n{flex:1;font:600 14.5px var(--text)}
+.it .n small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.it .p{font:700 13.5px var(--display);color:var(--soft);font-variant-numeric:tabular-nums}
+.it.done .n{color:var(--soft);text-decoration:line-through}
+.tr{font:700 10px var(--text);padding:2px 6px;border-radius:99px;background:var(--pos-bg);color:var(--pos);margin-left:4px}
+.split{display:flex;flex-direction:column;gap:6px}
+.split .r{display:flex;justify-content:space-between;align-items:center;font:600 13.5px var(--text);background:var(--card);border-radius:12px;padding:10px 12px}
+.split .r b{font:800 15px var(--display)}
+.who{font:700 10px var(--text);padding:2px 6px;border-radius:99px;background:var(--lola);color:var(--lola-ink);margin-left:4px}
+.sep{font:700 11px var(--text);color:var(--soft);margin-top:4px}
+.btn{background:var(--ink);color:#fff;border-radius:18px;text-align:center;font:700 15px var(--text);padding:14px}
+.amount{font:800 50px var(--display);text-align:center;color:var(--tint-ink);margin-top:10px}
+.ctx{display:flex;justify-content:center;margin-top:4px}
+.ctx span{font:700 12.5px var(--text);background:var(--chip);border-radius:99px;padding:6px 12px;color:var(--tint-ink)}
+.hint{background:var(--card);border-radius:14px;padding:10px 12px;font:600 12.5px var(--text);color:var(--soft);line-height:1.4}
+.field{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line);font:600 14px var(--text)}
+.field span:first-child{color:var(--soft)}
+.env{display:flex;flex-direction:column;gap:4px}
+.env .t{display:flex;justify-content:space-between;align-items:center;font:600 13px var(--text)}
+.env .v{font:800 20px var(--display)}
+.chip{display:inline-flex;gap:6px;align-items:center;font:700 12px var(--text);background:var(--sheet);border-radius:99px;padding:6px 10px;margin-top:6px;align-self:flex-start}
+.toast{position:absolute;left:12px;right:12px;top:52px;background:#fff;border-radius:18px;padding:11px 13px;box-shadow:0 10px 28px rgba(0,0,0,.16);font:600 13px var(--text);display:flex;gap:10px;align-items:center;z-index:2}
+.toast .av{width:28px;height:28px;border-radius:50%;background:var(--lola);color:var(--lola-ink);display:grid;place-items:center;font:800 12px var(--display);flex:none}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Liste de courses</h1>
+  <p>Point 39. Une liste à deux, liée à l’enveloppe Courses : chacun ajoute, on coche en magasin, l’estimation se compare au reste du budget, et « Terminer les courses » prépare la dépense. Novembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Novembre</div>
+        <div style="font:600 12px var(--text);opacity:.75">jour 21 sur 30</div>
+      </div>
+      <div class="sheet" style="top:170px">
+        <div class="k">Enveloppes</div>
+        <div class="card env">
+          <div class="t"><span>🛒 Courses</span><span class="v">147,60&nbsp;€</span></div>
+          <div class="bar" style="margin-top:2px"><b style="width:58%"></b></div>
+          <span class="chip">📝 Liste · 8 articles · ≈ 64 €</span>
+        </div>
+        <div class="card env">
+          <div class="t"><span>⛽ Essence</span><span class="v">70&nbsp;€</span></div>
+          <div class="bar" style="margin-top:2px"><b style="width:61%"></b></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">1. L’enveloppe Courses porte la liste (« 8 articles · ≈ 64 € ») ; un toucher l’ouvre. Aussi dans Plus.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="toast"><span class="av">L</span><span>Lola a ajouté <b>Lait d’avoine</b></span></div>
+      <div class="head" style="padding-top:110px"><div class="top2"><span style="font:800 26px var(--display)">Liste de courses</span><span class="rb">⋯</span></div></div>
+      <div class="sheet" style="top:160px">
+        <div class="card">
+          <div class="budget"><span>Estimé <b>64&nbsp;€</b></span><span>reste Courses <b>147,60&nbsp;€</b></span></div>
+          <div class="bar"><b style="width:58%"></b><span class="est" style="left:58%;width:16%"></span></div>
+          <div style="font:600 12px var(--text);color:var(--pos);margin-top:8px">🎫 Éligible titres : ≈ 34 € · solde Titres-resto 112 €</div>
+        </div>
+        <div class="add">＋ Ajouter un article</div>
+        <div>
+          <div class="it"><span class="ck"></span><span class="n">Pâtes complètes <span class="tr">🎫 titres</span><small>× 2</small></span><span class="p">≈ 3,40 €</span></div>
+          <div class="it"><span class="ck"></span><span class="n">Lait d’avoine <span class="who">Lola</span><small>× 3</small></span><span class="p">≈ 5,70 €</span></div>
+          <div class="it"><span class="ck"></span><span class="n">Poulet fermier <span class="tr">🎫 titres</span></span><span class="p">≈ 12,90 €</span></div>
+          <div class="it"><span class="ck"></span><span class="n">Fruits et légumes <span class="tr">🎫 titres</span></span><span class="p">≈ 18 €</span></div>
+          <div class="it"><span class="ck"></span><span class="n">Liquide vaisselle <span class="who">Lola</span></span><span class="p"></span></div>
+        </div>
+        <div class="sep">Dans le panier · 2</div>
+        <div>
+          <div class="it done"><span class="ck on"></span><span class="n">Café en grains</span><span class="p">≈ 9,50 €</span></div>
+          <div class="it done"><span class="ck on"></span><span class="n">Œufs × 12</span><span class="p">≈ 4,20 €</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">2. La liste : ce qu’ajoute Lola arrive tout de suite (avec son nom) ; prix estimés facultatifs (Moni propose le dernier) ; les articles cochés descendent « dans le panier ».</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head" style="padding-top:60px"><div class="top2"><span style="font:800 26px var(--display)">Liste de courses</span><span class="rb">⋯</span></div></div>
+      <div class="sheet" style="top:110px">
+        <div class="card" style="background:var(--warn-bg)">
+          <div class="budget"><span>Estimé <b>162&nbsp;€</b></span><span style="color:var(--warn)">reste Courses <b style="color:var(--warn)">147,60&nbsp;€</b></span></div>
+          <div class="bar"><b style="width:58%;background:var(--warn)"></b><span class="est" style="left:58%;width:42%;opacity:.7"></span></div>
+          <div style="font:600 12px var(--text);color:var(--warn);margin-top:8px">L’estimation dépasse le reste du budget de 14,40 €.</div>
+        </div>
+        <div class="sep">Dans le panier · 11</div>
+        <div>
+          <div class="it done"><span class="ck on"></span><span class="n">Pâtes complètes<small>× 2</small></span><span class="p">≈ 3,40 €</span></div>
+          <div class="it done"><span class="ck on"></span><span class="n">Poulet fermier</span><span class="p">≈ 12,90 €</span></div>
+          <div class="it done"><span class="ck on"></span><span class="n">Fruits et légumes</span><span class="p">≈ 18 €</span></div>
+        </div>
+        <div class="btn" style="margin-top:auto">Terminer les courses</div>
+      </div>
+    </div>
+    <div class="cap">3. Si l’estimation dépasse le reste de l’enveloppe : orange. En sortant : « Terminer les courses ».</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div class="top2"><span class="rb">✕</span><span style="font:700 15px var(--text)">Dépense</span><span class="rb" style="opacity:0"></span></div>
+        <div class="amount">162,00&nbsp;€</div>
+        <div class="ctx"><span>🛒 Courses · 11 articles</span></div>
+      </div>
+      <div class="sheet" style="top:220px">
+        <div class="hint">Total estimé de la liste : remplacez-le par le montant du ticket.</div>
+        <div class="k">Payé avec</div>
+        <div class="split">
+          <div class="r"><span>🎫 Titres-resto<small style="display:block;font:500 11px var(--text);color:var(--soft)">articles éligibles, plafond 25 € par jour</small></span><b>25,00&nbsp;€</b></div>
+          <div class="r"><span>Compte courant</span><b>137,00&nbsp;€</b></div>
+        </div>
+        <div>
+          <div class="field"><span>Note</span><span>Courses (11 articles)</span></div>
+          <div class="field"><span>Ticket</span><span>📷 Ajouter</span></div>
+        </div>
+        <div class="hint" style="background:var(--pos-bg);color:var(--pos)">Après l’enregistrement, les 11 articles cochés quittent la liste ; les autres restent pour la prochaine fois.</div>
+        <div class="btn" style="margin-top:auto">Enregistrer</div>
+      </div>
+    </div>
+    <div class="cap">4. La dépense préremplie : Courses, total à corriger avec le ticket ; la part éligible part du compte titres (plafond du jour), le reste du compte courant. Les articles cochés quittent la liste.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Une liste par espace, partagée en direct par iCloud ; chaque article garde qui l’a ajouté.</li>
+    <li>Prix estimé facultatif ; Moni propose le dernier prix connu de l’article. Estimé = somme des prix (× quantité) des articles non retirés.</li>
+    <li>« 🎫 titres » sur un article : éligible aux titres-restaurant. La liste montre la part éligible et le solde du compte titres ; « Terminer les courses » propose de payer cette part (dans la limite du solde et du plafond du jour, 25 € en France, à vérifier) avec le compte titres et le reste avec le compte courant : deux dépenses Courses.</li>
+    <li>Catégorie liée : la catégorie de dépense nommée « Courses » (réglable dans la liste).</li>
+    <li>Nouveau type de données iCloud (ajout) : schéma à réinitialiser sur l’iPhone et à redéployer après le build.</li>
+  </ul>
+</div>
+</div>

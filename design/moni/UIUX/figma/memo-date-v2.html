@@ -1,0 +1,145 @@
+<title>Date du mémo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Mémo : un seul champ « Quand » au lieu de « Mois » + « Jour » (retour du 9 nov.). Deux pistes.
+   Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.letter{font:800 22px var(--display)}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.card{background:var(--card);border-radius:16px;padding:2px 14px}
+.f{display:flex;justify-content:space-between;align-items:center;min-height:44px;font:600 14px var(--text);border-top:1px solid var(--sheet);gap:10px}
+.f:first-child{border-top:0}
+.f .v{color:var(--soft);font-weight:600}
+.f .v.on{color:var(--ink)}
+.f.ring{outline:2px solid var(--ink);outline-offset:3px;border-radius:8px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.chips{display:flex;gap:6px;overflow:hidden}
+.chips span{flex:none;border-radius:99px;padding:7px 12px;font:700 12.5px var(--text);background:var(--card)}
+.chips span.on{background:var(--ink);color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.days b{font:700 10px var(--text);color:var(--soft);padding:2px 0}
+.days span{font:600 13px var(--text);padding:7px 0;border-radius:10px}
+.days span.on{background:var(--ink);color:#fff}
+.days span.out{color:#C9C0B6}
+.pill{border-radius:12px;padding:10px;text-align:center;font:700 13px var(--text);background:var(--card)}
+.pill.on{background:var(--ink);color:#fff}
+.dim{position:absolute;inset:0;background:rgba(20,16,12,.35)}
+.pop{position:absolute;left:10px;right:10px;bottom:10px;background:var(--sheet);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.tg{width:44px;height:26px;border-radius:99px;background:#13734A;position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:99px;background:#fff}
+.tg.off{background:var(--neutral)} .tg.off::after{right:auto;left:3px}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.btn{background:var(--ink);color:#fff;border-radius:14px;text-align:center;font:700 14px var(--text);padding:12px}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Date du mémo : un seul champ</h1>
+  <p>Retour du 9 nov. : « Mois » puis « Jour », deux lignes pour une date, ça fait bizarre. Les deux pistes remplacent les deux lignes par une seule, « Quand », qui affiche « Novembre 2026 » ou « 15 novembre 2026 ». Données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="letter">Avant</div>
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Annuler</span><span>Modifier la ligne</span><span class="rb">OK</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="card">
+          <div class="f"><span>Cadeau maman</span></div>
+          <div class="f"><span>150</span><span class="v">€</span></div>
+          <div class="f"><span>Mois</span><span class="v on">Novembre 2026</span></div>
+          <div class="f"><span>Jour</span><span class="v">Pas de jour précis</span></div>
+          <div class="f"><span>Catégorie</span><span class="v on">Cadeaux</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">Aujourd’hui : deux lignes qui parlent de la même chose.</div>
+  </div>
+
+  <div class="col">
+    <div class="letter">A</div>
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Annuler</span><span>Modifier la ligne</span><span class="rb">OK</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="card">
+          <div class="f"><span>Cadeau maman</span></div>
+          <div class="f"><span>150</span><span class="v">€</span></div>
+          <div class="f ring"><span>Quand</span><span class="v on">Novembre 2026</span></div>
+          <div class="f"><span>Catégorie</span><span class="v on">Cadeaux</span></div>
+        </div>
+      </div>
+      <div class="dim"></div>
+      <div class="pop">
+        <div class="chips"><span>sept.</span><span>oct.</span><span class="on">nov. 2026</span><span>déc.</span><span>janv.</span><span>févr.</span></div>
+        <div class="pill on">Dans le mois, pas de jour précis</div>
+        <div class="k">Ou un jour précis</div>
+        <div class="days">
+          <b>L</b><b>M</b><b>M</b><b>J</b><b>V</b><b>S</b><b>D</b>
+          <span class="out"></span><span class="out"></span><span class="out"></span><span>5</span><span>6</span><span>7</span><span>8</span>
+          <span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
+          <span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span>
+          <span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span>
+          <span>30</span><span>1</span><span>2</span><span>3</span><span>4</span><span class="out"></span><span class="out"></span>
+        </div>
+        <div class="note">Les jours du mois budgétaire (5 nov. → 4 déc.). Toucher un jour le choisit ; le retoucher revient à « pas de jour précis ».</div>
+      </div>
+    </div>
+    <div class="cap"><b>A. Un champ, une fenêtre.</b> « Quand » ouvre une petite fenêtre : les mois en pastilles en haut, « Dans le mois » sélectionné par défaut, et les jours du mois en dessous si l’on veut préciser.</div>
+  </div>
+
+  <div class="col">
+    <div class="letter">B</div>
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Annuler</span><span>Modifier la ligne</span><span class="rb">OK</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="card">
+          <div class="f"><span>Cadeau maman</span></div>
+          <div class="f"><span>150</span><span class="v">€</span></div>
+          <div class="f"><span>Quand</span><span class="v on">Novembre 2026</span></div>
+          <div class="f"><span>Jour précis</span><span class="tg off"></span></div>
+          <div class="f"><span>Catégorie</span><span class="v on">Cadeaux</span></div>
+        </div>
+        <div class="note" style="margin-top:6px">Interrupteur allumé :</div>
+        <div class="card">
+          <div class="f"><span>Quand</span><span class="v on">15 novembre 2026</span></div>
+          <div class="f"><span>Jour précis</span><span class="tg"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap"><b>B. Un interrupteur « Jour précis ».</b> Éteint, « Quand » choisit un mois ; allumé, « Quand » devient un sélecteur de date classique. Toujours deux lignes, mais la seconde est un simple oui/non.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Mon avis</b>
+  <ul>
+    <li>A : une seule ligne, un seul geste, et le « pas de jour » est le choix par défaut bien visible. C’est la plus propre.</li>
+    <li>B : plus banal (composants iOS standards), mais garde deux lignes.</li>
+    <li>Dans les deux cas, la ligne affiche « Novembre 2026 » sans jour, « 15 novembre 2026 » avec.</li>
+  </ul>
+</div>
+</div>

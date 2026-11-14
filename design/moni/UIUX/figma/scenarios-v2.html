@@ -1,0 +1,173 @@
+<title>Scénarios du prévisionnel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 20 : scénarios du prévisionnel (évolution de « Et si… »). Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --alert:#B42318; --warn:#C2760C; --warn-bg:#FFF0D6; --sc:#5B4BC4; --sc-bg:#ECE8FB;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.title{font:800 26px var(--display)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.sc{display:flex;flex-direction:column;gap:6px}
+.sc .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sc .h b{font:800 16px var(--display)}
+.sc .h span{font:800 14px var(--display);font-variant-numeric:tabular-nums}
+.sc .m{font:500 12px var(--text);color:var(--soft);line-height:1.4}
+.btn{background:var(--ink);color:#fff;border-radius:18px;text-align:center;font:700 15px var(--text);padding:14px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.hyp{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.hyp:first-child{border-top:0}
+.hyp .ic{width:30px;height:30px;border-radius:9px;background:var(--sc-bg);display:grid;place-items:center;font-size:14px;flex:none}
+.hyp .n{flex:1;font:600 13.5px var(--text)}
+.hyp .n small{display:block;font:600 11.5px var(--text);color:var(--soft)}
+.hyp .v{font:800 14px var(--display);font-variant-numeric:tabular-nums}
+.add{font:700 13.5px var(--text);color:var(--sc);padding:8px 0}
+.legendline{display:flex;gap:14px;font:700 11.5px var(--text)}
+.legendline span{display:flex;gap:6px;align-items:center}
+.legendline i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.tbl{width:100%;border-collapse:collapse;font:600 12.5px var(--text)}
+.tbl td{padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tbl td:not(:first-child){text-align:right}
+.tbl tr:first-child td{border-top:0;color:var(--soft);font-size:11px}
+.neg{color:var(--alert)}.low{color:var(--warn)}
+.diff{color:var(--sc)}
+svg{display:block;width:100%}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Scénarios du prévisionnel</h1>
+  <p>Point 20. « Et si… » existe déjà (hypothèses mensuelles, effet côte à côte, Appliquer). On le fait évoluer : des scénarios nommés et gardés, des hypothèses datées (« à partir de janvier », « en mars »), et la courbe du solde sur 12 mois, prévisionnel et scénario superposés. Données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span class="title" style="font-size:22px">Et si…</span><span class="rb">+</span></div></div>
+      <div class="sheet" style="top:100px">
+        <div class="k">Mes scénarios</div>
+        <div class="card sc">
+          <div class="h"><b>Lola à 80 %</b><span class="diff">−3&nbsp;360&nbsp;€ sur 12 mois</span></div>
+          <div class="m">1 hypothèse · solde le plus bas 412 € en février</div>
+        </div>
+        <div class="card sc">
+          <div class="h"><b>Voiture en mars</b><span class="neg">découvert en avril</span></div>
+          <div class="m">3 hypothèses · solde le plus bas −640 € début mai</div>
+        </div>
+        <div class="card sc">
+          <div class="h"><b>Livret A +100 €</b><span class="diff">−1&nbsp;200&nbsp;€ sur le compte</span></div>
+          <div class="m">1 hypothèse · épargne +1 200 € en un an</div>
+        </div>
+        <div class="btn ghost" style="margin-top:auto">Nouveau scénario</div>
+      </div>
+    </div>
+    <div class="cap">1. Plus › Et si… : les scénarios gardés, chacun avec son effet en une ligne. Rien ne touche le vrai prévisionnel.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span style="font:700 15px var(--text)">Scénario</span><span class="rb">⋯</span></div>
+        <div style="font:800 26px var(--display);margin-top:8px">Voiture en mars</div></div>
+      <div class="sheet" style="top:150px">
+        <div class="k">Hypothèses</div>
+        <div>
+          <div class="hyp"><span class="ic">🚗</span><span class="n">Achat de la voiture<small>Achat ponctuel · le 15 mars</small></span><span class="v">−6&nbsp;000&nbsp;€</span></div>
+          <div class="hyp"><span class="ic">🏦</span><span class="n">Crédit auto<small>12 000 € sur 48 mois · dès avril</small></span><span class="v">−272&nbsp;€/mois</span></div>
+          <div class="hyp"><span class="ic">🛡️</span><span class="n">Assurance en plus<small>Dépense mensuelle · dès mars</small></span><span class="v">−38&nbsp;€/mois</span></div>
+        </div>
+        <div class="add">+ Ajouter une hypothèse</div>
+        <div class="card" style="font:600 12.5px var(--text);line-height:1.45;color:var(--soft)">Chaque hypothèse a une date de début (et de fin si besoin). Types : revenu en plus ou en moins, dépense mensuelle, épargne, crédit, achat ponctuel.</div>
+        <div class="btn" style="margin-top:auto">Voir l’effet sur 12 mois</div>
+      </div>
+    </div>
+    <div class="cap">2. Un scénario = un nom et des hypothèses datées. Les mêmes types qu’aujourd’hui, plus une date.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span style="font:700 15px var(--text)">Voiture en mars</span><span class="rb">⋯</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="legendline"><span><i style="background:var(--ink)"></i>Prévisionnel</span><span><i style="background:var(--sc)"></i>Scénario</span></div>
+        <svg viewBox="0 0 280 150" aria-hidden="true">
+          <line x1="0" y1="112" x2="280" y2="112" stroke="#B42318" stroke-width="1" opacity=".5"/>
+          <text x="278" y="108" text-anchor="end" font-family="Figtree" font-weight="700" font-size="9" fill="#B42318" opacity=".7">0 €</text>
+          <path d="M0 40 L23 46 L46 52 L70 50 L93 44 L116 40 L140 36 L163 34 L186 30 L210 26 L233 22 L256 18 L280 16" fill="none" stroke="#1B1714" stroke-width="2.2"/>
+          <path d="M0 40 L23 46 L46 52 L70 50 L93 92 L116 116 L140 108 L163 104 L186 100 L210 96 L233 92 L256 88 L280 84" fill="none" stroke="#5B4BC4" stroke-width="2.6"/>
+          <circle cx="116" cy="116" r="4" fill="#B42318"/>
+          <g font-family="Figtree" font-weight="700" font-size="8.5" fill="#6F6760"><text x="0" y="146">déc.</text><text x="93" y="146">mars</text><text x="186" y="146">juin</text><text x="262" y="146">nov.</text></g>
+        </svg>
+        <div class="card" style="padding:10px 12px">
+          <table class="tbl">
+            <tr><td>Fin de mois</td><td>Prévu</td><td>Scénario</td></tr>
+            <tr><td>Février</td><td>1 820 €</td><td>1 820 €</td></tr>
+            <tr><td>Mars</td><td>2 110 €</td><td class="low">164 €</td></tr>
+            <tr><td>Avril</td><td>2 380 €</td><td class="neg">−186 €</td></tr>
+            <tr><td>Mai</td><td>2 640 €</td><td class="neg">−496 €</td></tr>
+            <tr><td>Novembre</td><td>4 210 €</td><td>1 274 €</td></tr>
+          </table>
+        </div>
+        <div style="font:700 12.5px var(--text);color:var(--alert)">Découvert d’avril à juillet : il manque 640 € au plus bas.</div>
+        <div style="display:flex;gap:8px;margin-top:auto"><div class="btn ghost" style="flex:1">Garder</div><div class="btn" style="flex:1.4">Appliquer…</div></div>
+      </div>
+    </div>
+    <div class="cap">3. L’effet : les deux courbes du solde sur 12 mois, la table des fins de mois (orange sous le plancher, rouge sous zéro) et la phrase qui résume. « Appliquer » crée les récurrences et dépenses prévues (avec confirmation).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="title">Prévisionnel</span><span class="rb">⋯</span></div>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><span style="font:700 12px var(--text);background:var(--tint-ink);color:#fff;border-radius:99px;padding:6px 11px">Prévu</span><span style="font:700 12px var(--text);background:var(--chip);border-radius:99px;padding:6px 11px">Lola à 80 %</span><span style="font:700 12px var(--text);background:var(--chip);border-radius:99px;padding:6px 11px">Voiture en mars</span></div></div>
+      <div class="sheet" style="top:148px">
+        <div class="card" style="background:var(--sc-bg)">
+          <div style="font:700 12.5px var(--text);color:var(--sc)">Comparer avec un scénario</div>
+          <div style="font:500 12px var(--text);color:var(--soft);margin-top:3px;line-height:1.4">Touchez un scénario en haut : chaque mois montre l’écart (« −1 946 € avec Voiture en mars »).</div>
+        </div>
+        <div class="k">Solde prévu en fin de mois</div>
+        <div class="card" style="padding:10px 12px">
+          <table class="tbl">
+            <tr><td>Mois</td><td>Prévu</td><td>Écart</td></tr>
+            <tr><td>Décembre</td><td>1 134 €</td><td>—</td></tr>
+            <tr><td>Janvier</td><td>1 486 €</td><td>—</td></tr>
+            <tr><td>Mars</td><td>2 110 €</td><td class="diff">−1 946 €</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="cap">4. Depuis le Prévisionnel : des pastilles pour comparer d’un toucher avec un scénario gardé.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Un scénario ne change rien tant qu’il n’est pas appliqué ; il est gardé dans l’espace (Lola le voit, peut l’ajuster).</li>
+    <li>Hypothèses : revenu (+ / −), dépense mensuelle, épargne, crédit (montant, durée, taux), achat ponctuel ; chacune avec un début et une fin facultative.</li>
+    <li>Calcul : le prévisionnel des 12 prochains mois, plus les hypothèses ; même plancher et même découvert que partout.</li>
+    <li>Appliquer : crée les récurrences (revenus, dépenses, crédit) et la dépense ponctuelle datée ; liste avant confirmation.</li>
+  </ul>
+</div>
+</div>

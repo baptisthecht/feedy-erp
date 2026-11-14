@@ -1,0 +1,153 @@
+<title>Objectif illustré</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 77 : la photo d'un objectif se dévoile au fil de l'épargne (flou et gris → net et en couleur).
+   Style Saison, novembre, données inventées. La « photo » est un dessin pour la maquette. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.photo{position:relative;overflow:hidden;border-radius:18px}
+.photo svg{display:block;width:100%;height:100%}
+.goal{height:132px}
+.goal .over{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55));display:flex;flex-direction:column;justify-content:flex-end;padding:12px 14px;color:#fff}
+.goal .over b{font:800 17px var(--display)}
+.goal .over span{font:600 12px var(--text);opacity:.9}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.35);margin-top:6px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:#fff}
+.mini{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.mini .t{flex:1;font:700 13.5px var(--text)} .mini .t small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.mini b{font:800 14px var(--display)}
+.ic{width:38px;height:38px;border-radius:11px;background:var(--card);display:grid;place-items:center;font-size:18px}
+.big{height:300px;border-radius:0}
+.big .pct{position:absolute;left:16px;bottom:16px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.big .pct b{font:800 44px var(--display);display:block;line-height:1}
+.big .pct span{font:700 13px var(--text)}
+.ctrl{display:flex;flex-direction:column;gap:6px}
+.ctrl input{width:100%}
+.btnrow{display:flex;gap:8px}
+.btn{flex:1;background:var(--ink);color:#fff;border-radius:14px;text-align:center;font:700 13.5px var(--text);padding:11px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.confetti{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(circle at 20% 30%,#FFB547 3px,transparent 4px),radial-gradient(circle at 70% 20%,#13734A 3px,transparent 4px),
+  radial-gradient(circle at 40% 60%,#F2CDBE 3px,transparent 4px),radial-gradient(circle at 85% 55%,#FFB547 3px,transparent 4px),
+  radial-gradient(circle at 60% 40%,#fff 2px,transparent 3px)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="fuji" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B9A1"/><stop offset=".6" stop-color="#FBD9C4"/><stop offset="1" stop-color="#FFEBD9"/></linearGradient>
+        <linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5B6FA6"/><stop offset="1" stop-color="#2F3B66"/></linearGradient>
+        <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FA7D6"/><stop offset="1" stop-color="#4F639A"/></linearGradient>
+      </defs>
+      <rect width="300" height="200" fill="url(#sky)"/>
+      <circle cx="225" cy="62" r="20" fill="#F26B4F" opacity=".85"/>
+      <path d="M40 150 L150 52 L260 150 Z" fill="url(#mt)"/>
+      <path d="M126 74 L150 52 L174 74 L163 80 L156 72 L150 80 L143 72 L136 80 Z" fill="#fff"/>
+      <rect y="150" width="300" height="50" fill="url(#lake)"/>
+      <path d="M0 150 Q40 140 80 150 T160 150 T240 150 T300 150 V160 H0Z" fill="#3D5A3A"/>
+      <g fill="#C0392B"><rect x="30" y="112" width="4" height="40"/><rect x="58" y="112" width="4" height="40"/><rect x="22" y="108" width="48" height="5" rx="2"/><rect x="26" y="118" width="40" height="3"/></g>
+      <g fill="#E8A0B4" opacity=".9"><circle cx="270" cy="128" r="14"/><circle cx="285" cy="118" r="12"/><circle cx="258" cy="116" r="10"/></g>
+      <rect x="272" y="128" width="3" height="24" fill="#5B3A2E"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Objectif illustré</h1>
+  <p>Proposition 77. Un objectif d’épargne avec sa photo : floue et en gris au début, elle se précise et prend ses couleurs à mesure que l’objectif avance, nette à 100 %. Faites glisser le curseur. Données inventées ; le dessin remplace une vraie photo.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div style="font:800 34px var(--display);letter-spacing:-1px;margin-top:8px">Épargnes</div><div style="font:600 12px var(--text);opacity:.8">7 734,50 € en tout</div></div>
+      <div class="sheet" style="top:130px">
+        <div class="k">Objectifs</div>
+        <div class="photo goal" id="card1"><svg><use href="#fuji"/></svg>
+          <div class="over"><b>✈️ Japon</b><span>1 850 € sur 2 500 € · juillet 2027</span><div class="bar"><i id="bar1" style="width:74%"></i></div></div></div>
+        <div class="mini"><span class="ic">🛟</span><span class="t">Fonds d’urgence<small>3 200 € sur 5 000 € · ajouter une photo</small></span><b>64&nbsp;%</b></div>
+        <div class="mini"><span class="ic">🎄</span><span class="t">Noël<small>600 € sur 800 €</small></span><b>75&nbsp;%</b></div>
+      </div>
+    </div>
+    <div class="cap">1. L’onglet Épargnes : la photo en fond de la carte de l’objectif, au niveau de dévoilement de son avancée (ici 74 %). Sans photo, la carte ne change pas.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="photo big" id="big"><svg><use href="#fuji"/></svg><div class="pct"><b id="pct">74 %</b><span>1 850 € sur 2 500 €</span></div></div>
+      <div style="position:absolute;top:44px;left:18px"><span class="rb">‹</span></div>
+      <div class="sheet" style="top:290px">
+        <div style="font:800 22px var(--display)">✈️ Japon</div>
+        <div class="ctrl"><span class="k">Essayez : avancée de l’objectif</span><input id="slide" type="range" min="0" max="100" value="74"></div>
+        <div class="note">Mettez 72,23 € par mois pour l’atteindre en juillet 2027.</div>
+        <div class="btnrow"><div class="btn ghost">Changer la photo</div><div class="btn">Verser</div></div>
+        <div class="note">La photo vient de votre photothèque ; elle reste dans l’espace (iCloud), visible des membres qui partagent l’objectif.</div>
+      </div>
+    </div>
+    <div class="cap">2. La fiche de l’objectif : la photo en grand. Faites glisser le curseur pour voir le dévoilement, du flou gris à 0 % jusqu’à net et en couleur à 100 %.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="photo big" style="height:100%;filter:none"><svg><use href="#fuji"/></svg><div class="confetti"></div>
+        <div class="pct" style="bottom:220px"><b>100 %</b><span>Objectif atteint</span></div></div>
+      <div class="sheet" style="top:auto;height:200px">
+        <div style="font:800 22px var(--display)">Le Japon, c’est bon ✈️</div>
+        <div class="note">2 500 € de côté, avec un mois d’avance. Bravo.</div>
+        <div class="btnrow"><div class="btn ghost">Partager</div><div class="btn">Fermer</div></div>
+      </div>
+    </div>
+    <div class="cap">3. À 100 % : la photo nette et en couleur en plein écran, une petite fête (avec la vibration « réussite »), et de quoi partager.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Une photo facultative par objectif, choisie dans la photothèque, réduite et gardée avec l’espace (iCloud).</li>
+    <li>Dévoilement : flou de 24 points et gris complet à 0 %, qui diminuent jusqu’à net et en couleur à 100 %. Le bas de la photo est assombri pour que le texte reste lisible.</li>
+    <li>Le premier passage à 100 % ouvre l’écran de fête ; « Réduire les animations » le garde, sans mouvement.</li>
+  </ul>
+</div>
+</div>
+
+<script>
+function reveal(el, p){
+  const blur = (1 - p/100) * 14, gray = 1 - p/100, sat = 0.4 + 0.6 * p/100;
+  el.style.filter = `blur(${blur.toFixed(1)}px) grayscale(${gray.toFixed(2)}) saturate(${sat.toFixed(2)})`;
+}
+const big = document.getElementById('big').querySelector('svg'), card = document.getElementById('card1').querySelector('svg');
+const slide = document.getElementById('slide'), pct = document.getElementById('pct');
+function update(){ const p = +slide.value; reveal(big, p); pct.textContent = p + ' %'; }
+slide.addEventListener('input', update); update();
+reveal(card, 74);
+</script>

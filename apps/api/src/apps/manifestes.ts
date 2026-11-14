@@ -1,0 +1,66 @@
+/**
+ * Les manifestes des 14 apps de la phase 1 (cahier des charges, partie 8).
+ * Quand une app sera construite, son manifeste ira dans son propre dossier : src/apps/<cle>/manifeste.ts.
+ */
+import type { Manifeste } from "@feedy/core";
+
+const m = (x: Omit<Manifeste, "phase" | "droits" | "publie" | "ecoute" | "besoinDe"> & Partial<Manifeste>): Manifeste =>
+  ({ phase: 1, besoinDe: [], droits: [], publie: [], ecoute: [], ...x });
+
+export const MANIFESTES: Manifeste[] = [
+  m({ cle: "etablissements", nom: "Établissements", numero: "A49", toujoursActive: true,
+      droits: [{ cle: "etablissements.modifier", libelle: "Modifier les réglages de l'établissement" }],
+      publie: ["etablissements.compte.cree", "etablissements.app.activee", "etablissements.app.coupee"] }),
+  m({ cle: "utilisateurs", nom: "Utilisateurs et droits", numero: "A50", toujoursActive: true,
+      droits: [{ cle: "utilisateurs.gerer", libelle: "Inviter des personnes et régler les droits" }],
+      publie: ["utilisateurs.membre.ajoute", "utilisateurs.droits.modifies"] }),
+  m({ cle: "packs-pays", nom: "Packs pays", numero: "A53", toujoursActive: true }),
+  m({ cle: "materiel", nom: "Matériel", numero: "A51",
+      droits: [{ cle: "materiel.gerer", libelle: "Ajouter et régler les appareils" }] }),
+  m({ cle: "carte", nom: "Carte", numero: "A24",
+      droits: [{ cle: "carte.modifier", libelle: "Modifier la carte et les prix" },
+               { cle: "carte.epuiser", libelle: "Marquer un plat épuisé ou un ingrédient en rupture" }],
+      publie: ["carte.plat.modifie", "carte.plat.epuise", "carte.ingredient.rupture", "carte.ingredient.retour", "carte.plat.reactive"] }),
+  m({ cle: "import", nom: "Import", numero: "A55", besoinDe: ["carte"],
+      droits: [{ cle: "import.lancer", libelle: "Importer une carte" }] }),
+  m({ cle: "plan-de-salle", nom: "Plan de salle", numero: "A02",
+      droits: [{ cle: "plan-de-salle.modifier", libelle: "Modifier le plan de salle" }],
+      publie: ["plan-de-salle.table.ouverte", "plan-de-salle.table.liberee"] }),
+  m({ cle: "prise-de-commande", nom: "Prise de commande", numero: "A03", besoinDe: ["carte"],
+      droits: [{ cle: "prise-de-commande.prendre", libelle: "Prendre et envoyer des commandes" },
+               { cle: "prise-de-commande.annuler-envoye", libelle: "Annuler un plat déjà envoyé" },
+               { cle: "prise-de-commande.tables-des-autres", libelle: "Voir les tables des autres serveurs" }],
+      publie: ["prise-de-commande.commande.envoyee", "prise-de-commande.ligne.annulee"],
+      ecoute: ["carte.ingredient.rupture", "carte.ingredient.retour", "carte.plat.epuise"] }),
+  m({ cle: "ecran-cuisine", nom: "Écran cuisine", numero: "A19", besoinDe: ["prise-de-commande"],
+      droits: [{ cle: "ecran-cuisine.bons", libelle: "Voir les bons et marquer ce qui est prêt" }],
+      publie: ["ecran-cuisine.plat.pret", "ecran-cuisine.bon.pret"],
+      ecoute: ["prise-de-commande.commande.envoyee", "prise-de-commande.ligne.annulee"] }),
+  m({ cle: "addition", nom: "Addition", numero: "A04", besoinDe: ["prise-de-commande"],
+      droits: [{ cle: "addition.encaisser", libelle: "Marquer une addition payée" },
+               { cle: "addition.remise", libelle: "Accorder une remise ou offrir un plat" },
+               { cle: "addition.rouvrir", libelle: "Rouvrir une addition réglée" }],
+      publie: ["addition.paiement.recu", "addition.reglee", "addition.remise.accordee"],
+      ecoute: ["prise-de-commande.commande.envoyee", "prise-de-commande.ligne.annulee"] }),
+  m({ cle: "service", nom: "Service", numero: "A01",
+      droits: [{ cle: "service.voir-encaisse", libelle: "Voir l'encaissé du jour" }],
+      ecoute: ["prise-de-commande.commande.envoyee", "ecran-cuisine.bon.pret", "addition.reglee", "carte.ingredient.rupture", "carte.plat.reactive",
+               "commande-a-table.appel", "paiement-a-table.addition.demandee"] }),
+  m({ cle: "carte-qr", nom: "Carte QR", numero: "A08", besoinDe: ["carte"],
+      ecoute: ["carte.plat.modifie", "carte.plat.epuise", "carte.ingredient.rupture", "carte.ingredient.retour", "carte.plat.reactive"] }),
+  m({ cle: "commande-a-table", nom: "Commande à table", numero: "A09", besoinDe: ["carte-qr", "ecran-cuisine"],
+      publie: ["commande-a-table.appel", "commande-a-table.retour"],
+      ecoute: ["ecran-cuisine.plat.pret"] }),
+  m({ cle: "paiement-a-table", nom: "Paiement à table", numero: "A10", besoinDe: ["addition"],
+      publie: ["paiement-a-table.addition.demandee"],
+      ecoute: ["addition.reglee"] }),
+];
+
+/** Les droits que chaque rôle reçoit à la création d'un compte. Le gérant a toujours tous les droits. */
+export const DROITS_PAR_DEFAUT: Record<"responsable" | "serveur" | "cuisine" | "comptable", string[]> = {
+  responsable: ["carte.epuiser", "plan-de-salle.modifier", "prise-de-commande.prendre", "prise-de-commande.annuler-envoye", "prise-de-commande.tables-des-autres",
+                "ecran-cuisine.bons", "addition.encaisser", "addition.remise", "addition.rouvrir", "service.voir-encaisse"],
+  serveur: ["carte.epuiser", "prise-de-commande.prendre", "prise-de-commande.tables-des-autres", "addition.encaisser"],
+  cuisine: ["carte.epuiser", "ecran-cuisine.bons"],
+  comptable: [],
+};

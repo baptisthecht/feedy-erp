@@ -1,0 +1,131 @@
+<title>Abonnements à résilier</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 45 : date de renouvellement, préavis, rappel avant la date limite, coût annuel. Style Saison, novembre,
+   données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.total{display:flex;justify-content:space-between;align-items:baseline}
+.total b{font:800 26px var(--display)}
+.sub{font:600 12px var(--text);color:var(--soft)}
+.sub-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sub-row:first-child{border-top:0}
+.ic{width:36px;height:36px;border-radius:11px;background:var(--card);display:grid;place-items:center;font-size:17px;flex:none}
+.sub-row .t{flex:1;font:700 13.5px var(--text)}
+.sub-row .t small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.sub-row .t small.warn{color:var(--warn);font-weight:700}
+.sub-row b{font:800 14px var(--display);text-align:right}
+.sub-row b small{display:block;font:500 10.5px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:4px 14px}
+.f{display:flex;justify-content:space-between;align-items:center;min-height:44px;font:600 13.5px var(--text);border-top:1px solid var(--sheet)}
+.f:first-child{border-top:0}
+.f span:first-child{color:var(--soft)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font:700 12px var(--text);padding:7px 11px;border-radius:99px;background:var(--card)}
+.pill.on{background:var(--ink);color:#fff}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.btn{background:var(--ink);color:#fff;border-radius:16px;text-align:center;font:700 14.5px var(--text);padding:12px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.notif{position:absolute;left:10px;right:10px;top:54px;background:rgba(245,242,238,.96);border-radius:20px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:10px}
+.notif .app{width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--tint);display:grid;place-items:center;font:800 13px var(--display);flex:none}
+.notif b{font:700 13px -apple-system,sans-serif;display:block}
+.notif span{font:400 12.5px -apple-system,sans-serif;line-height:1.35}
+.acts{position:absolute;left:10px;right:10px;top:160px;background:rgba(245,242,238,.96);border-radius:14px;overflow:hidden}
+.acts div{padding:11px 14px;font:500 14px -apple-system,sans-serif;border-top:1px solid rgba(0,0,0,.07)}
+.acts div:first-child{border-top:0}
+.lock{position:absolute;inset:0;background:linear-gradient(160deg,#5B6B8C,#2E3550)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Abonnements à résilier</h1>
+  <p>Proposition 45. Pour chaque abonnement repéré par Moni : la date de renouvellement, le préavis, un rappel avant le dernier jour pour résilier, et le coût sur l’année. Données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Abonnements</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:100px">
+        <div class="total"><span class="k">Sur un an</span><b>1&nbsp;482&nbsp;€</b></div>
+        <div class="sub">6 abonnements · 123,50 € par mois</div>
+        <div class="k" style="margin-top:6px">Par prochaine date limite</div>
+        <div>
+          <div class="sub-row"><span class="ic">🏋️</span><span class="t">Salle de sport<small class="warn">résilier avant le 12 déc. · préavis 1 mois</small></span><b>420&nbsp;€<small>par an</small></b></div>
+          <div class="sub-row"><span class="ic">🛡️</span><span class="t">Assurance habitation<small>renouvelée le 1er mars · préavis 2 mois</small></span><b>216&nbsp;€<small>par an</small></b></div>
+          <div class="sub-row"><span class="ic">🌐</span><span class="t">Box internet<small>sans engagement</small></span><b>360&nbsp;€<small>30 € par mois</small></b></div>
+          <div class="sub-row"><span class="ic">🎬</span><span class="t">Netflix<small>sans engagement</small></span><b>167,88&nbsp;€<small>13,99 € par mois</small></b></div>
+          <div class="sub-row"><span class="ic">🎵</span><span class="t">Spotify<small>Ajouter la date de renouvellement ›</small></span><b>131,88&nbsp;€<small>10,99 € par mois</small></b></div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">1. Plus › Abonnements : le coût sur un an en grand, chaque abonnement avec sa prochaine date limite (en orange dans le mois), triés par urgence.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>🏋️ Salle de sport</span><span class="rb" style="opacity:0">x</span></div>
+        <div style="text-align:center;font:800 36px var(--display);margin-top:10px">35&nbsp;€<span style="font:600 14px var(--text)"> / mois</span></div>
+        <div style="text-align:center;font:600 12.5px var(--text);opacity:.75">420 € sur un an</div></div>
+      <div class="sheet" style="top:190px">
+        <div class="k">Engagement</div>
+        <div class="pills"><span class="pill">Sans engagement</span><span class="pill on">Annuel</span><span class="pill">Autre…</span></div>
+        <div class="card">
+          <div class="f"><span>Renouvellement</span><span>12 janv. 2027</span></div>
+          <div class="f"><span>Préavis</span><span>1 mois ›</span></div>
+          <div class="f"><span>Dernier jour pour résilier</span><span style="color:var(--warn);font-weight:800">12 déc.</span></div>
+          <div class="f"><span>Me le rappeler</span><span>7 jours avant ›</span></div>
+        </div>
+        <div class="note">Le rappel arrive le 5 décembre à 9 h. Moni ne résilie rien à votre place.</div>
+        <div class="btn ghost" style="margin-top:auto">Je l’ai résilié</div>
+      </div>
+    </div>
+    <div class="cap">2. La fiche d’un abonnement : engagement, date de renouvellement, préavis. Moni calcule le dernier jour pour résilier et le rappel. « Je l’ai résilié » arrête la récurrence.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="lock"></div>
+      <div class="notif"><span class="app">m</span><div><b>Salle de sport : résilier avant le 12 décembre</b><span>Sinon elle repart pour un an : 420 €. Préavis d’un mois.</span></div></div>
+      <div class="acts"><div>Ouvrir dans Moni</div><div>Je l’ai résilié</div><div>Je la garde</div></div>
+    </div>
+    <div class="cap">3. Le rappel, 7 jours avant le dernier jour : ce qu’il en coûte de ne rien faire. Actions directes : résilié (arrête la récurrence) ou je la garde (plus de rappel cette année).</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Pour les abonnements repérés par Moni (récurrences et paiements réguliers) et ceux qu’on ajoute à la main.</li>
+    <li>Dernier jour pour résilier = renouvellement − préavis ; rappel 7 jours avant (réglable : 1, 3, 7, 14 jours, ou aucun).</li>
+    <li>Coût sur un an : montant × 12 pour un mensuel, montant de l’échéance pour un annuel ; total en haut de la liste.</li>
+    <li>« Je l’ai résilié » : la récurrence s’arrête après la dernière échéance due ; « Je la garde » : la date passe à l’an prochain.</li>
+  </ul>
+</div>
+</div>

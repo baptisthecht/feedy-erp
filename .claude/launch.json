@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "feedy-design", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "4173", "--directory", "design"], "port": 4173 }
+  ]
+}

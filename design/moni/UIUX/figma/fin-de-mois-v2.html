@@ -1,0 +1,249 @@
+<title>Fin de mois</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Trois iPhone (390 × 844) : le mois, une ligne ouverte (montant et comptes), l'année. Style Saison, mois de décembre. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --month:#C9DDF0; --month-ink:#15283A; --month-chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --neutral:#ECE6DE; --line:#EEE8E2;
+  --ink:#1B1714; --soft:#6F6760; --action:#1B1714; --on-action:#FFFFFF;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C;
+  --bill:#E8DFF5; --exp:#FBE3D3; --sav:#DCEFE2; --inc:#DDEBF7;
+  --display:'Gabarito', 'Avenir Next', system-ui, sans-serif;
+  --text:'Figtree', -apple-system, 'Helvetica Neue', sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:32px 48px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:72ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:12px;width:390px;max-width:100%}
+figcaption h2{font:800 19px var(--display);margin:0 0 4px}
+figcaption p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+.phone{width:390px;max-width:100%;height:844px;border-radius:48px;overflow:hidden;position:relative;
+  background:var(--month);box-shadow:0 0 0 10px #111, 0 18px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;color:var(--ink)}
+.sb{display:flex;justify-content:space-between;padding:16px 30px 0;font:600 15px var(--text);color:var(--month-ink);flex:none}
+.top{padding:8px 20px 0;color:var(--month-ink);flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;height:44px;gap:8px}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--month-chip);display:inline-flex;align-items:center;gap:6px;
+  font:600 14.5px var(--text);color:var(--month-ink);border:0}
+.round{width:36px;padding:0;justify-content:center}
+.seg{display:inline-flex;background:var(--month-chip);border-radius:18px;padding:3px}
+.seg span{height:30px;padding:0 14px;border-radius:15px;display:flex;align-items:center;font:600 14px var(--text);color:var(--month-ink)}
+.seg span.on{background:var(--month-ink);color:var(--month)}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.mhead h3{font:800 40px/1 var(--display);letter-spacing:-1px;margin:0}
+.arrows{display:flex;gap:8px}
+.lbl{font:600 14px var(--text);opacity:.75;margin-top:14px}
+.big{font:800 46px/1.05 var(--display);letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font:600 14px var(--text);opacity:.8;margin-top:4px;line-height:1.4}
+.strip{display:flex;gap:6px;margin-top:14px;overflow:hidden}
+.mc{flex:none;width:62px;height:50px;border-radius:14px;background:var(--month-chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.mc b{font:700 12px var(--text)} .mc small{font:700 11px var(--text);font-variant-numeric:tabular-nums}
+.mc.on{background:var(--month-ink);color:var(--month)} .mc.neg small{color:var(--alert)}
+.sheet{background:var(--sheet);border-radius:34px 34px 0 0;margin-top:16px;flex:1;min-height:0;overflow:hidden;padding:20px 20px 0;display:flex;flex-direction:column;gap:14px}
+.flow{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.flow i{display:block;height:100%}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 12.5px var(--text);color:var(--soft)}
+.keys span{display:inline-flex;align-items:center;gap:5px}.keys i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.sec{display:flex;flex-direction:column;gap:0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.sh h4{font:800 19px var(--display);margin:0}.sh b{font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:54px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.em{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.nm{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nm b{font:600 15px var(--text)}
+.nm small{font:500 12.5px var(--text);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{margin-left:auto;font:700 15.5px var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.amt small{display:block;font:600 11.5px var(--text);color:var(--soft)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:7px;background:var(--neutral);font:700 11px var(--text);color:var(--soft);margin-left:6px}
+.voucher{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 14px}
+.voucher .ok{color:var(--pos);font:700 13px var(--text)}
+/* Ligne ouverte */
+.dim{position:absolute;inset:0;background:rgba(21,40,58,.38)}
+.drawer{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:34px 34px 0 0;padding:10px 20px 30px;display:flex;flex-direction:column;gap:14px;height:700px}
+.grab{width:40px;height:5px;border-radius:3px;background:#DDD6CE;margin:0 auto 4px}
+.dh{display:flex;align-items:center;justify-content:space-between}
+.dh h4{font:800 22px var(--display);margin:0;display:flex;align-items:center;gap:8px}
+.bigin{font:800 54px/1 var(--display);letter-spacing:-1px;text-align:center;font-variant-numeric:tabular-nums;margin-top:6px}
+.hint{text-align:center;font:600 13.5px var(--text);color:var(--soft)}
+.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.quick span{height:34px;padding:0 12px;border-radius:17px;background:var(--card);display:inline-flex;align-items:center;font:600 13.5px var(--text)}
+.cap{font:700 14px var(--text);color:var(--soft);margin-bottom:-6px}
+.acc{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.acc:first-child{border-top:0}
+.acc .v{margin-left:auto;height:34px;min-width:96px;padding:0 10px;border-radius:10px;background:var(--sheet);display:flex;align-items:center;justify-content:flex-end;font:700 15px var(--text);font-variant-numeric:tabular-nums}
+.acc .auto{color:var(--soft);background:transparent;font-weight:600}
+.add{color:var(--soft);font:600 14px var(--text)}
+.tog{width:51px;height:31px;border-radius:16px;background:#E2DDD7;position:relative;margin-left:auto;flex:none}
+.tog::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:var(--action)}.tog.on::after{left:22px}
+.cta{height:56px;border-radius:18px;background:var(--action);color:var(--on-action);border:0;width:100%;font:700 17px var(--text);margin-top:auto;display:flex;align-items:center;justify-content:center}
+/* Année */
+.yr{display:flex;flex-direction:column}
+.ym{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--line);padding:0 14px}
+.ym:first-child{border-top:0}
+.ym b{font:700 15px var(--text)} .ym .past{color:var(--soft)}
+.track{height:8px;border-radius:4px;background:var(--neutral);position:relative;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--month-ink)}
+.track.neg i{background:var(--alert)}
+.ym .v{font:700 15px var(--text);font-variant-numeric:tabular-nums;text-align:right;min-width:92px}
+.ym .v.neg{color:var(--alert)}
+.ym.now{background:var(--sheet);outline:2px solid var(--action);outline-offset:-2px;border-radius:14px}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tot div{background:var(--card);border-radius:16px;padding:10px 12px}
+.tot small{display:block;font:600 12px var(--text);color:var(--soft)} .tot b{font:800 18px var(--display);font-variant-numeric:tabular-nums}
+.alertline{display:flex;gap:10px;align-items:center;background:var(--alert-bg);color:var(--alert);border-radius:14px;padding:10px 12px;font:600 13.5px var(--text)}
+.ico{width:18px;height:18px;flex:none}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:1240px}
+.legend div{background:#fff;border-radius:18px;padding:16px 18px}
+.legend b{display:block;font:800 16px var(--display);margin-bottom:4px}
+.legend p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+/* Fin de mois : ce qui reste réellement, pourquoi, et le mettre de côté. Novembre = brique douce. */
+.phone.nov{--month:#F2CDBE;--month-ink:#3A1D13;background:#F2CDBE}
+.chips{display:flex;gap:6px;margin-top:14px;flex-wrap:nowrap;overflow:hidden}
+.chips span{height:34px;padding:0 12px;border-radius:17px;background:var(--month-chip);display:inline-flex;align-items:center;font:600 13.5px var(--text);color:var(--month-ink);white-space:nowrap}
+.chips span.on{background:var(--month-ink);color:var(--month)}
+.why .li{min-height:50px}
+.why .nm small{font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)} .neg{color:var(--alert)}
+.flowrow{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-top:1px solid var(--line);font:600 15px var(--text)}
+.flowrow:first-child{border-top:0}
+.flowrow span{font-variant-numeric:tabular-nums;font-weight:700}
+.flowrow.total{font:800 16px var(--display)}
+.cta2{height:56px;border-radius:18px;background:var(--action);color:var(--on-action);display:flex;align-items:center;justify-content:center;font:700 16.5px var(--text);flex:none}
+.note2{font:500 12.5px/1.4 var(--text);color:var(--soft)}
+.steps{display:flex;gap:6px;margin-top:14px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--month-chip)}.steps i.on{background:var(--month-ink)}
+.title2{font:800 30px/1.1 var(--display);margin:10px 0 0;letter-spacing:-.5px}
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="fwd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Fin de mois : ce qui reste vraiment</h1>
+  <p>Ta vraie question : « à la fin du mois, combien il me reste pour finir à zéro pile, et je mets la différence sur le Livret A ». Le relevé montrait des soldes ; il ne disait ni <b>combien mettre de côté</b>, ni <b>pourquoi</b> il en reste. Cette version y répond, avec le bouton pour le faire. Exemple : 4 décembre, dernier jour de novembre.</p>
+</header>
+
+<div class="row">
+  <!-- 1. Fin de mois, tous les comptes -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill">Fin de mois</span></div>
+        <div class="mhead"><h3>Novembre</h3>
+          <div class="arrows"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill round"><svg class="ico"><use href="#fwd"/></svg></span></div>
+        </div>
+        <div class="lbl">Il vous reste, pour finir le mois à zéro</div>
+        <div class="big">482,30 €</div>
+        <div class="sub">sur vos comptes courants, après les 2 dépenses encore à passer (150,40 €)</div>
+        <div class="chips"><span class="on">Tous</span><span>Compte courant</span><span>Compte joint</span><span>Livret A</span></div>
+      </div>
+      <div class="sheet">
+        <div class="sh"><h4>Pourquoi il reste de l’argent</h4></div>
+        <div class="list why">
+          <div class="li"><span class="em" style="background:var(--neutral)">📈</span><span class="nm"><b>Prévu en fin de mois</b><small>le prévisionnel</small></span><span class="amt">250,40 €</span></div>
+          <div class="li"><span class="em" style="background:var(--exp)">🛍️</span><span class="nm"><b>Shopping</b><small>120 € dépensés sur 150 €</small></span><span class="amt pos">+30,00 €</span></div>
+          <div class="li"><span class="em" style="background:var(--exp)">🛒</span><span class="nm"><b>Courses</b><small>312,60 € sur 400 €</small></span><span class="amt pos">+87,40 €</span></div>
+          <div class="li"><span class="em" style="background:var(--exp)">🎉</span><span class="nm"><b>Sorties</b><small>164 € sur 150 €</small></span><span class="amt neg">−14,00 €</span></div>
+          <div class="li"><span class="em" style="background:var(--inc)">🩺</span><span class="nm"><b>Mutuelle</b><small>rentrée non prévue</small></span><span class="amt pos">+128,50 €</span></div>
+        </div>
+        <div class="cta2">Mettre 482,30 € sur le Livret A</div>
+      </div>
+    </div>
+    <figcaption><h2>1. Combien il reste, et pourquoi</h2><p>Le chiffre en grand : ce qu’il y a réellement sur les comptes courants, moins ce qui doit encore passer. Dessous, la différence avec le prévu expliquée catégorie par catégorie : les 30 € de shopping non dépensés y sont. Puis un seul bouton.</p></figcaption>
+  </figure>
+
+  <!-- 2. Mettre de côté -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top" style="opacity:.55"><div class="bar"><span class="pill">Fin de mois</span></div><div class="mhead"><h3>Novembre</h3></div></div>
+      <div class="dim"></div>
+      <div class="drawer" style="height:640px">
+        <div class="grab"></div>
+        <div class="dh"><h4>Mettre de côté</h4><span class="pill" style="background:var(--card);color:var(--ink)">Annuler</span></div>
+        <div class="bigin">482,30 €</div>
+        <div class="quick"><span>Tout · 482,30 €</span><span>Garder 50 €</span><span>Arrondi · 480 €</span></div>
+        <div class="list">
+          <div class="acc">Depuis<span class="v auto" style="min-width:auto">Compte courant ›</span></div>
+          <div class="acc">Vers<span class="v auto" style="min-width:auto">Livret A ›</span></div>
+          <div class="acc">Pour l’objectif<span class="v auto" style="min-width:auto">Vacances ›</span></div>
+          <div class="acc">Date<span class="v auto" style="min-width:auto">4 déc. ›</span></div>
+        </div>
+        <div class="hint" style="text-align:left">Le compte courant finira novembre à 0,00 €. Le virement est enregistré comme une épargne, à pointer quand il passe en banque.</div>
+        <button class="cta" type="button">Virer 482,30 €</button>
+      </div>
+    </div>
+    <figcaption><h2>2. Le virement, prêt à valider</h2><p>Montant pré-rempli, avec « garder 50 € » ou un arrondi. Le compte d’épargne habituel (et son objectif) est déjà choisi. Avec deux comptes courants, le virement part de chacun pour sa part.</p></figcaption>
+  </figure>
+
+  <!-- 3. Par compte -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill">Fin de mois</span></div>
+        <div class="mhead"><h3>Novembre</h3></div>
+        <div class="lbl">Compte courant, il reste</div>
+        <div class="big">403,00 €</div>
+        <div class="sub">réel 553,40 € − à passer 150,40 €</div>
+        <div class="chips"><span>Tous</span><span class="on">Compte courant</span><span>Compte joint</span><span>Livret A</span></div>
+      </div>
+      <div class="sheet">
+        <div class="sh"><h4>Le mois en réel</h4></div>
+        <div class="list">
+          <div class="flowrow">Début (5 nov.)<span>721,59 €</span></div>
+          <div class="flowrow">Entré<span class="pos">+2 578,50 €</span></div>
+          <div class="flowrow">Dépensé<span>−2 296,69 €</span></div>
+          <div class="flowrow">Mis de côté<span>−450,00 €</span></div>
+          <div class="flowrow">Encore à passer<span>−150,40 €</span></div>
+          <div class="flowrow total">Il reste<span class="pos">403,00 €</span></div>
+        </div>
+        <div class="note2">Livret A : un toucher sur sa puce montre ce qui y est entré ce mois-ci et son solde réel en fin de mois.</div>
+        <div class="cta2">Mettre 403,00 € sur le Livret A</div>
+      </div>
+    </div>
+    <figcaption><h2>3. Compte par compte</h2><p>Les puces en haut : « Tous » (comptes courants affichés) ou un compte précis, épargne comprise. Pour un compte : début, entré, dépensé, mis de côté, encore à passer, et ce qui reste.</p></figcaption>
+  </figure>
+
+  <!-- 4. Dans la clôture -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill">3 sur 4</span></div>
+        <div class="title2">Le reste de novembre</div>
+        <div class="sub">482,30 € n’ont pas été dépensés. On les met de côté ?</div>
+        <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      </div>
+      <div class="sheet">
+        <div class="list why">
+          <div class="li"><span class="em" style="background:var(--sav)">🏦</span><span class="nm"><b>Livret A</b><small>objectif Vacances, 74 %</small></span><span class="amt">482,30 €</span></div>
+        </div>
+        <div class="quick" style="justify-content:flex-start"><span>Garder 50 €</span><span>Arrondi · 480 €</span><span>Pas ce mois-ci</span></div>
+        <div class="note2">Le détail « pourquoi il reste » est sur la page Fin de mois (Plus › Fin de mois, ou toucher le solde de l’accueil le dernier jour).</div>
+        <div class="cta2" style="margin-top:auto">Mettre de côté et continuer</div>
+      </div>
+    </div>
+    <figcaption><h2>4. Et dans la clôture du mois</h2><p>La clôture (V2-02) gagne une étape « Le reste du mois » : le virement en un toucher. La page Fin de mois reste disponible à tout moment depuis Plus, et le dernier jour depuis l’accueil.</p></figcaption>
+  </figure>
+</div>
+
+<div class="legend">
+  <div><b>Le calcul</b><p>Il reste = solde réel des comptes courants (pointé) − dépenses non pointées du mois encore à passer − factures prévues du mois pas encore payées. Le Livret A n’entre pas dans « Tous » : il reçoit.</p></div>
+  <div><b>Pourquoi</b><p>Écart avec le prévisionnel, catégorie par catégorie : enveloppes pas entièrement dépensées (+), dépassées (−), rentrées non prévues (+). Ensemble, elles expliquent le chiffre.</p></div>
+  <div><b>Ce qui change par rapport au relevé</b><p>On garde l’idée (soldes réels, compte par compte) mais la page répond d’abord à « combien je mets de côté », avec le virement en un toucher.</p></div>
+</div>
+</div>

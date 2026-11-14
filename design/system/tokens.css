@@ -1,0 +1,173 @@
+/* Feedy : jetons repris du design system « Saison » de Moni (validé en production).
+   Source : design/moni/code/Colors.swift, Typography.swift, MonthTones.swift. Valeurs reprises telles quelles.
+   Rien n'est inventé ici : si une valeur doit changer, c'est une décision du porteur. */
+
+@font-face{ font-family: 'Gabarito'; src: url('../fonts/Gabarito-Variable.ttf') format('truetype'); font-weight: 400 900; font-display: swap; }
+@font-face{ font-family: 'Figtree';  src: url('../fonts/Figtree-Variable.ttf')  format('truetype'); font-weight: 300 900; font-display: swap; }
+
+:root{
+  color-scheme: light;
+
+  /* ---- Couleurs (clair) ---- */
+  --fd-bg:          #FFFFFF; /* fond des écrans : la feuille blanche */
+  --fd-surface:     #FFFFFF; /* surface qui se détache (menus, fenêtres) */
+  --fd-card:        #F5F2EE; /* bloc discret posé sur la feuille : jamais d'ombre */
+  --fd-form-sheet:  #F5F2EE; /* feuille des listes et formulaires (lignes blanches dessus) */
+  --fd-neutral:     #ECE6DE; /* pastilles, pistes de jauge, fonds d'étiquettes neutres */
+  --fd-separator:   #EEE8E2;
+  --fd-ink:         #1B1714; /* texte principal */
+  --fd-ink-soft:    #6F6760; /* texte secondaire */
+  --fd-action:      #1B1714; /* bouton principal, sélection */
+  --fd-on-action:   #FFFFFF;
+
+  /* Statuts : vert et rouge uniquement pour les statuts, orange pour « attention » */
+  --fd-positive: #13734A;  --fd-positive-bg: #DCEFE2;
+  --fd-alert:    #B42318;  --fd-alert-bg:    #FDE3DF;
+  --fd-warning:  #C2760C;  --fd-warning-bg:  #FFF0D6;
+
+  /* Teinte : couleur du haut d'écran et son encre. Chez Moni elle suivait le mois ; chez Feedy c'est un réglage
+     (décision du 14 nov. 2026). « Brique » par défaut ; les douze teintes sont plus bas, voir [data-tint]. */
+  --fd-tint:     #F2CDBE;
+  --fd-tint-ink: #3A1D13;
+  --fd-on-tint:  rgba(255,255,255,.55); /* fond des boutons ronds et des pastilles posés sur la teinte */
+
+  /* Pastels de catégorie (fond d'une icône ou d'un emoji dans une liste) */
+  --fd-pastel-1: #E4F1DC; --fd-pastel-2: #FDE7D6; --fd-pastel-3: #FFF1C9; --fd-pastel-4: #F3E1F1;
+  --fd-pastel-5: #DDEBF7; --fd-pastel-6: #FBE0E0; --fd-pastel-7: #E3EEE6; --fd-pastel-8: #ECE7F6;
+  /* Encre de chaque pastel : la même teinte, en foncé, pour une icône posée dessus */
+  --fd-pastel-1-ink: #2F5A1E; --fd-pastel-2-ink: #8A4513; --fd-pastel-3-ink: #775600; --fd-pastel-4-ink: #7A2F73; --fd-pastel-5-ink: #1F4E79; --fd-pastel-6-ink: #8A2F3A; --fd-pastel-7-ink: #2A5A3C; --fd-pastel-8-ink: #4A3A8A;
+
+  /* ---- Typographie : Gabarito 800 (titres, montants), Figtree (texte) ---- */
+  --fd-font-title: 'Gabarito', system-ui, sans-serif;
+  --fd-font:       'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fd-weight-title: 800;
+  --fd-weight-text:  500;   /* Figtree « medium » est la graisse de base chez Moni */
+  --fd-hero:          44px; /* grand chiffre */
+  --fd-screen-title:  32px;
+  --fd-balance:       30px;
+  --fd-amount:        22px;
+  --fd-section-title: 21px;
+  --fd-nav-title:     18px;
+  --fd-card-title:    17px;
+  --fd-body:          16px;
+  --fd-label:         14px; /* semi-gras */
+  --fd-caption:       13px;
+
+  /* ---- Formes et espacements ---- */
+  --fd-r-row:    14px;
+  --fd-r-card:   18px;  /* blocs */
+  --fd-r-button: 18px;
+  --fd-r-sheet:  34px;  /* coin de la feuille blanche posée sur la couleur du mois */
+  --fd-screen-padding: 20px;
+  --fd-card-padding:   16px;
+  --fd-block-spacing:  16px;
+  --fd-min-touch:      44px;
+  --fd-readable-width: 720px;
+}
+
+/* ---- Sombre : direction « Nuit » (fond presque noir, action ambre) ---- */
+[data-theme="dark"]{
+  color-scheme: dark;
+  --fd-bg:          #0E0F12;
+  --fd-surface:     #17191E;
+  --fd-card:        #17191E;
+  --fd-form-sheet:  #0E0F12;
+  --fd-neutral:     #262930;
+  --fd-separator:   #262930;
+  --fd-ink:         #F4F4F6;
+  --fd-ink-soft:    #9B9DA6;
+  --fd-action:      #FFB547;
+  --fd-on-action:   #141414;
+  --fd-positive: #4BD48B;  --fd-positive-bg: #163024;
+  --fd-alert:    #FF7A6B;  --fd-alert-bg:    #3A1C19;
+  --fd-warning:  #FFB547;  --fd-warning-bg:  #3A2E17;
+  --fd-tint:     #3A2119;
+  --fd-tint-ink: #F2CDBE;
+  --fd-on-tint:  rgba(255,255,255,.12);
+  --fd-pastel-1: #24361C; --fd-pastel-2: #3E2412; --fd-pastel-3: #3A2E10; --fd-pastel-4: #3A2038;
+  --fd-pastel-5: #1C2C3A; --fd-pastel-6: #3E1D1D; --fd-pastel-7: #1D3324; --fd-pastel-8: #2A2440;
+  --fd-pastel-1-ink: #BFE0AC; --fd-pastel-2-ink: #F6C5A0; --fd-pastel-3-ink: #F0D98A; --fd-pastel-4-ink: #E5B8E0; --fd-pastel-5-ink: #A9CDEE; --fd-pastel-6-ink: #F2B0B0; --fd-pastel-7-ink: #B5D8C0; --fd-pastel-8-ink: #C9BDF0;
+}
+
+/* ---- Les douze teintes (reprises des couleurs de mois de Moni) : data-tint="…" sur <html> ou sur un bloc ---- */
+[data-tint="givre"]{ --fd-tint:#DCE6F0; --fd-tint-ink:#1E3346; }
+[data-tint="rose"]{ --fd-tint:#F3D6DC; --fd-tint-ink:#4A1E2A; }
+[data-tint="sauge"]{ --fd-tint:#DDE8CF; --fd-tint-ink:#2E4220; }
+[data-tint="lilas"]{ --fd-tint:#E3DCF2; --fd-tint-ink:#352B52; }
+[data-tint="beurre"]{ --fd-tint:#F6E6A8; --fd-tint-ink:#4A3B05; }
+[data-tint="peche"]{ --fd-tint:#FBD9C2; --fd-tint-ink:#5A2E12; }
+[data-tint="lagon"]{ --fd-tint:#C9E6EE; --fd-tint-ink:#123F4C; }
+[data-tint="sable"]{ --fd-tint:#EEDDBF; --fd-tint-ink:#4B3815; }
+[data-tint="olive"]{ --fd-tint:#E2E1C4; --fd-tint-ink:#3D3C16; }
+[data-tint="ambre"]{ --fd-tint:#F5D2A8; --fd-tint-ink:#5A3008; }
+[data-tint="brique"]{ --fd-tint:#F2CDBE; --fd-tint-ink:#3A1D13; }
+[data-tint="sapin"]{ --fd-tint:#CFE0D6; --fd-tint-ink:#173A2B; }
+[data-theme="dark"][data-tint="givre"], [data-theme="dark"] [data-tint="givre"]{ --fd-tint:#1B2733; --fd-tint-ink:#C9DAEA; }
+[data-theme="dark"][data-tint="rose"], [data-theme="dark"] [data-tint="rose"]{ --fd-tint:#2F1C21; --fd-tint-ink:#EDC6CF; }
+[data-theme="dark"][data-tint="sauge"], [data-theme="dark"] [data-tint="sauge"]{ --fd-tint:#212A1A; --fd-tint-ink:#CFE0BD; }
+[data-theme="dark"][data-tint="lilas"], [data-theme="dark"] [data-tint="lilas"]{ --fd-tint:#24203A; --fd-tint-ink:#D6CCF0; }
+[data-theme="dark"][data-tint="beurre"], [data-theme="dark"] [data-tint="beurre"]{ --fd-tint:#2E2810; --fd-tint-ink:#EFDC94; }
+[data-theme="dark"][data-tint="peche"], [data-theme="dark"] [data-tint="peche"]{ --fd-tint:#33231A; --fd-tint-ink:#F6C9AA; }
+[data-theme="dark"][data-tint="lagon"], [data-theme="dark"] [data-tint="lagon"]{ --fd-tint:#16282E; --fd-tint-ink:#B5DCE7; }
+[data-theme="dark"][data-tint="sable"], [data-theme="dark"] [data-tint="sable"]{ --fd-tint:#2C2519; --fd-tint-ink:#E8D2A8; }
+[data-theme="dark"][data-tint="olive"], [data-theme="dark"] [data-tint="olive"]{ --fd-tint:#26261A; --fd-tint-ink:#D6D4AE; }
+[data-theme="dark"][data-tint="ambre"], [data-theme="dark"] [data-tint="ambre"]{ --fd-tint:#33230F; --fd-tint-ink:#F0C08C; }
+[data-theme="dark"][data-tint="brique"], [data-theme="dark"] [data-tint="brique"]{ --fd-tint:#3A2119; --fd-tint-ink:#F2CDBE; }
+[data-theme="dark"][data-tint="sapin"], [data-theme="dark"] [data-tint="sapin"]{ --fd-tint:#18281F; --fd-tint-ink:#BFD8C9; }
+
+/* ---- Tailles des composants. « Confort » = les mesures de Moni (iPhone, doigt). ---- */
+:root, [data-density="comfort"]{
+  --fd-hero: 44px;  --fd-screen-title: 32px;  --fd-balance: 30px;  --fd-amount: 22px;
+  --fd-section-title: 21px;  --fd-nav-title: 18px;  --fd-card-title: 17px;
+  --fd-body: 16px;  --fd-label: 14px;  --fd-caption: 13px;
+  --fd-r-row: 14px;  --fd-r-card: 18px;  --fd-r-button: 18px;  --fd-r-sheet: 34px;
+  --fd-screen-padding: 20px;  --fd-card-padding: 16px;  --fd-block-spacing: 16px;
+  --fd-btn-h: 54px;  --fd-btn-text: 17px;  --fd-btn-pad-y: 12px;  --fd-btn-pad-x: 20px;
+  --fd-btn-small-h: 40px;  --fd-btn-small-text: 14px;  --fd-btn-small-r: 12px;  --fd-btn-small-pad: 14px;
+  --fd-pill-h: 36px;  --fd-pill-text: 14px;  --fd-pill-pad: 14px;
+  --fd-tag-text: 12px;  --fd-tag-pad: 4px 9px;  --fd-tag-r: 8px;
+  --fd-badge: 42px;  --fd-badge-sm: 34px;
+  --fd-round: 44px;
+  --fd-tick: 26px;  --fd-tick-margin: 9px;
+  --fd-row-h: 58px;  --fd-row-pad: 8px;  --fd-day-pad: 16px;
+  --fd-cell-h: 48px;
+  --fd-input-h: 50px;  --fd-input-pad: 14px;
+  --fd-switch-h: 31px;
+  --fd-arc: 48px;  --fd-envelope-w: 124px;  --fd-envelope-pad: 13px;  --fd-envelope-value: 19px;
+  --fd-fab: 62px;  --fd-add: 36px;  --fd-dish-photo: 88px;
+  --fd-side-w: 240px;  --fd-nav-h: 44px;  --fd-nav-r: 12px;  --fd-nav-icon: 19px;  --fd-app-gap: 10px;  --fd-app-pad: 28px 32px;
+}
+
+/* ---- Densité « dense » : tablette de salle au stylet ou à la souris, bureau. Ajout web (décision du 14 nov. 2026).
+   Mêmes couleurs, mêmes polices : tout est plus fin (texte de 13, lignes de 38 px, coins de 6 à 14).
+   Réglé le 14 nov. 2026 après que Baptist a trouvé la première version « un peu gros, un peu enfant » sur PC.
+   Attention : les cibles passent sous 44 px. Pour un écran utilisé au doigt, rester en « confort ». ---- */
+[data-density="dense"]{
+  --fd-hero: 28px;  --fd-screen-title: 20px;  --fd-balance: 20px;  --fd-amount: 15px;
+  --fd-section-title: 14px;  --fd-nav-title: 14px;  --fd-card-title: 14px;
+  --fd-body: 13px;  --fd-label: 12px;  --fd-caption: 11.500px;
+  --fd-r-row: 6px;  --fd-r-card: 10px;  --fd-r-button: 8px;  --fd-r-sheet: 14px;
+  --fd-screen-padding: 16px;  --fd-card-padding: 12px;  --fd-block-spacing: 12px;
+  --fd-btn-h: 32px;  --fd-btn-text: 13px;  --fd-btn-pad-y: 4px;  --fd-btn-pad-x: 12px;
+  --fd-btn-small-h: 26px;  --fd-btn-small-text: 12px;  --fd-btn-small-r: 6px;  --fd-btn-small-pad: 9px;
+  --fd-pill-h: 26px;  --fd-pill-text: 12px;  --fd-pill-pad: 10px;
+  --fd-tag-text: 10.500px;  --fd-tag-pad: 1px 6px;  --fd-tag-r: 5px;
+  --fd-badge: 26px;  --fd-badge-sm: 22px;
+  --fd-round: 30px;
+  --fd-tick: 18px;  --fd-tick-margin: 4px;
+  --fd-row-h: 38px;  --fd-row-pad: 3px;  --fd-day-pad: 10px;
+  --fd-cell-h: 30px;
+  --fd-input-h: 32px;  --fd-input-pad: 10px;
+  --fd-switch-h: 20px;
+  --fd-arc: 34px;  --fd-envelope-w: 92px;  --fd-envelope-pad: 9px;  --fd-envelope-value: 15px;
+  --fd-fab: 42px;  --fd-add: 26px;  --fd-dish-photo: 56px;
+  --fd-side-w: 186px;  --fd-nav-h: 30px;  --fd-nav-r: 7px;  --fd-nav-icon: 15px;  --fd-app-gap: 6px;  --fd-app-pad: 20px 24px;
+}
+
+/* ---- Ombre : seulement pour ce qui flotte au-dessus de l'écran (menu, fenêtre, message, barre flottante) ---- */
+:root{ --fd-shadow-float: 0 8px 28px rgba(27,23,20,.16), 0 0 0 1px rgba(27,23,20,.05); --fd-backdrop: rgba(27,23,20,.45); }
+[data-theme="dark"]{ --fd-shadow-float: 0 8px 28px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.07); --fd-backdrop: rgba(0,0,0,.6); }
+
+/* ---- Mouvement ---- */
+:root{ --fd-fast: 180ms; --fd-ease: cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce){ :root{ --fd-fast: 0ms; } }

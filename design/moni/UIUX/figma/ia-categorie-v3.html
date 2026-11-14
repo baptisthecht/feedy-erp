@@ -1,0 +1,245 @@
+<title>Catégorie devinée, attente</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Attente des fonctions Apple Intelligence (retour du 10 nov. : « c'est long »). Une maquette par fonction, animée en
+   boucle. Principes : montrer tout de suite ce qui est déjà calculé, faire avancer ce qui arrive par morceaux,
+   écrire le texte au fil de l'eau, et un seul signe « IA » : le liseré lumineux autour de la zone qui travaille.
+   Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --ink:#1B1714; --soft:#6F6760; --faint:#B9B0A7;
+  --pos:#13734A; --alert:#B3361F; --warn:#B86A00;
+  --ai1:#FF9F5A; --ai2:#FF6FA8; --ai3:#9B7BFF; --ai4:#4FB4FF;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px;text-wrap:balance}
+header p{margin:0;max-width:82ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.45}
+.cap b{color:var(--page-ink)}
+.phone{width:320px;max-width:100%;height:600px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:40px 18px 0;color:var(--tint-ink);font:800 24px var(--display)}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:96px;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.status{display:flex;align-items:center;gap:7px;font:600 12px var(--text);color:var(--soft);min-height:18px}
+.status.done{color:var(--pos)}
+.spark{width:14px;height:14px;flex:none}
+.replay{font:700 12px var(--text);color:var(--page-soft);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+
+/* Le liseré Apple Intelligence : seulement autour de ce qui travaille. */
+.glow{position:relative;isolation:isolate}
+.glow::before{content:"";position:absolute;inset:-3px;border-radius:inherit;padding:2.5px;filter:drop-shadow(0 0 6px rgba(155,123,255,.45));z-index:-1;
+  background:conic-gradient(from var(--a,0deg),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .4s}
+  background:conic-gradient(from var(--a,0deg),var(--ai1),var(--ai2),var(--ai3),var(--ai4),var(--ai1));opacity:0;transition:opacity .4s}
+.glow.on::before{opacity:1;animation:spin 2.4s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+
+/* Barres d'attente (texte pas encore là). */
+.sk{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,#ECE6DF 0%,#F7F3EE 40%,#ECE6DF 80%);background-size:220% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{from{background-position:120% 0}to{background-position:-100% 0}}
+.fade{opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.fade.in{opacity:1;transform:none}
+.w{opacity:0;transition:opacity .18s}
+.w.in{opacity:1}
+
+/* 1. Ticket */
+.doc{height:150px;border-radius:14px;background:#FBFAF8;border:1px solid var(--line);position:relative;overflow:hidden;padding:12px 16px;font:500 9px/1.6 ui-monospace,Menlo,monospace;color:#8F877F}
+.scan{position:absolute;left:0;right:0;height:26px;top:-26px;background:linear-gradient(180deg,transparent,rgba(155,123,255,.22),transparent)}
+.doc.on .scan{animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{to{top:150px}}
+.doc .hl{transition:background .3s,color .3s;border-radius:3px}
+.doc .hl.on{background:#EFE7FF;color:var(--ink)}
+.field{display:flex;justify-content:space-between;align-items:center;min-height:38px;border-top:1px solid var(--sheet);font:600 13px var(--text)}
+.field:first-child{border-top:0}
+.field>span:first-child{color:var(--soft)}
+.field .v{font-weight:800;min-width:90px;text-align:right;display:flex;justify-content:flex-end}
+.field .sk{width:80px}
+
+/* 2. Catégorie */
+.input{background:var(--card);border-radius:14px;min-height:44px;display:flex;align-items:center;padding:0 14px;font:600 15px var(--text)}
+.caret{display:inline-block;width:2px;height:18px;background:var(--ink);margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cell{background:var(--card);border-radius:16px;height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px var(--text);position:relative;transition:background .3s,transform .3s}
+.cell .e{font-size:22px}
+.cell.sel{background:#1B1714;color:#fff;transform:scale(1.04)}
+.badge{position:absolute;top:-7px;right:-4px;font:700 9.5px var(--text);background:#fff;color:var(--ink);border-radius:99px;padding:3px 7px;box-shadow:0 1px 4px rgba(0,0,0,.12);opacity:0;transform:scale(.6);transition:all .3s}
+.cell.sel .badge{opacity:1;transform:none}
+
+/* 3. Libellés */
+.lab{display:flex;justify-content:space-between;align-items:center;min-height:46px;border-top:1px solid var(--line);gap:8px}
+.lab:first-child{border-top:0}
+.lab .names{position:relative;flex:1;min-width:0;height:34px}
+.lab .raw,.lab .clean{position:absolute;left:0;right:0;transition:opacity .35s,transform .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab .raw{font:500 11.5px ui-monospace,Menlo,monospace;color:var(--soft);top:9px}
+.lab .clean{font:700 13.5px var(--text);opacity:0;transform:translateY(6px);top:0}
+.lab .clean small{display:block;font:500 10.5px ui-monospace,Menlo,monospace;color:var(--faint)}
+.lab.done .raw{opacity:0;transform:translateY(-6px)}
+.lab.done .clean{opacity:1;transform:none}
+.lab.work{background:linear-gradient(90deg,transparent,#F3EEFF,transparent);background-size:200% 100%;animation:sh 1.2s linear infinite}
+.lab b{font:800 13px var(--display)}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--ai1),var(--ai2),var(--ai3),var(--ai4));transition:width .4s}
+
+/* 4. Remboursement */
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px}
+.seg span{flex:1;text-align:center;font:600 12.5px var(--text);padding:7px 0;border-radius:10px;color:var(--soft)}
+.seg span.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.msg{background:var(--card);border-radius:18px;padding:14px;font:500 14px/1.5 var(--text);min-height:118px}
+.btn{background:var(--ink);color:#fff;border-radius:18px;min-height:50px;display:flex;align-items:center;justify-content:center;font:700 15px var(--text);transition:opacity .3s}
+.btn.off{opacity:.35}
+
+/* 5. Recherche */
+.chips{display:flex;gap:6px;flex-wrap:wrap;min-height:32px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;min-height:30px;padding:0 11px;font:700 12.5px var(--text);opacity:0;transform:scale(.7);transition:all .3s cubic-bezier(.3,1.4,.5,1)}
+.chip.in{opacity:1;transform:none}
+.chip.ghost{width:70px;opacity:1;transform:none;padding:0;background:transparent}
+.chip.ghost .sk{width:100%;height:30px;border-radius:99px}
+.q .word{transition:background .3s,color .3s;border-radius:4px;padding:0 1px}
+.q .word.lit{background:#EFE7FF}
+.tx{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);font:600 13px var(--text)}
+.tx small{display:block;font:500 11px var(--text);color:var(--soft)}
+.total{display:flex;justify-content:space-between;align-items:baseline;background:var(--card);border-radius:14px;padding:10px 14px;font:600 12.5px var(--text);color:var(--soft)}
+.total b{font:800 20px var(--display);color:var(--ink)}
+
+/* 6. Relevé PDF */
+.pages{display:flex;gap:10px;justify-content:center}
+.pg{width:62px;height:84px;border-radius:9px;background:#FBFAF8;border:1px solid var(--line);padding:9px 7px;display:flex;flex-direction:column;gap:5px;transition:transform .3s}
+.pg i{display:block;height:3px;border-radius:2px;background:#E2DBD3}
+.pg.done{border-color:#BFE0CB}
+.pg.done i{background:#CFE6D7}
+.pg.on{transform:translateY(-4px)}
+.counter{display:flex;justify-content:space-between;font:600 12.5px var(--text);color:var(--soft)}
+.counter b{color:var(--ink);font:800 14px var(--display)}
+.op{display:flex;justify-content:space-between;align-items:center;min-height:40px;border-top:1px solid var(--line);font:600 12.5px var(--text);opacity:0;transform:translateY(-8px);transition:all .3s}
+.op.in{opacity:1;transform:none}
+.op small{display:block;font:500 10.5px var(--text);color:var(--soft)}
+.tag{font:700 10px var(--text);border-radius:99px;padding:3px 7px;background:#DCEFE2;color:var(--pos)}
+.tag.add{background:#FFF0D9;color:var(--warn)}
+
+/* 7. Pourquoi */
+.dim{position:absolute;inset:0;background:rgba(20,16,12,.35)}
+.pop{position:absolute;left:10px;right:10px;bottom:10px;background:var(--sheet);border-radius:26px;padding:18px 16px;display:flex;flex-direction:column;gap:11px}
+.pop h3{margin:0;font:800 17px/1.25 var(--display)}
+.pop p{margin:0;font:500 13.5px/1.5 var(--text);min-height:60px}
+.reason{display:flex;justify-content:space-between;align-items:center;min-height:36px;border-top:1px solid var(--line);font:600 13px var(--text)}
+.reason small{display:block;font:500 11px var(--text);color:var(--soft)}
+.reason b{font:800 14px var(--display);color:var(--alert)}
+.lines{display:flex;flex-direction:column;gap:7px;padding-top:3px}
+
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:96ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+@media (prefers-reduced-motion: reduce){.glow.on::before,.sk,.doc.on .scan,.lab.work{animation:none}}
+
+/* v3 : disposition réelle de la saisie (grille, puis libellé, puis « Rangée dans… »). */
+.ttl{display:flex;align-items:center;gap:8px;font:800 19px var(--display)}
+.pill{display:inline-flex;align-items:center;gap:5px;font:700 11px var(--text);border-radius:99px;padding:4px 9px;background:var(--card);color:var(--soft);transition:all .3s}
+.pill.ok{background:#1B1714;color:#fff}
+.under{display:flex;align-items:center;gap:6px;font:600 12.5px var(--text);color:var(--soft);min-height:20px}
+.dots i{display:inline-block;width:4px;height:4px;border-radius:9px;background:currentColor;margin-left:2px;animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.cell{transition:background .35s,transform .35s,box-shadow .35s}
+.cell.ring{box-shadow:0 0 0 2.5px #1B1714}
+.cell.dim{opacity:.45}
+.cell.pick{box-shadow:0 0 0 2.5px #1B1714;background:#fff}
+.input{border:1.5px solid var(--line);background:#fff}
+.input.glow{border-color:transparent}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Catégorie devinée : trois autres attentes</h1>
+  <p>Retour du 10 nov. sur la v2 (« c’est nul »). Ici, la vraie disposition de la saisie : la grille des catégories, le libellé dessous, puis la ligne « Rangée dans… » qui existe déjà. Attente réelle : 1 à 2 secondes après la fin de la frappe. Données inventées. <button class="replay" onclick="restart()">Rejouer</button></p>
+</header>
+<div class="row">
+  <div class="col">
+    <div class="phone"><div class="head">49,90 €</div>
+      <div class="sheet"><div class="ttl">C’était pour quoi ? <span class="pill" id="a-pill">&nbsp;</span></div>
+        <div class="grid" id="a-grid">
+          <div class="cell" id="a-c0"><span class="e">🛒</span>Courses</div>
+          <div class="cell" id="a-c1"><span class="e">🍽️</span>Sorties</div>
+          <div class="cell" id="a-c2"><span class="e">⛽</span>Essence</div>
+          <div class="cell" id="a-c3"><span class="e">🛍️</span>Shopping</div>
+          <div class="cell" id="a-c4"><span class="e">🏠</span>Maison</div>
+          <div class="cell" id="a-c5"><span class="e">🎁</span>Cadeaux</div>
+        </div>
+        <div class="input"><span id="a-note"></span><span class="caret"></span></div>
+        <div class="under" id="a-under">&nbsp;</div></div>
+    </div>
+    <div class="cap"><b>A. Une étiquette discrète.</b> À côté du titre, une petite étiquette « Je cherche » avec trois points. Quand la réponse arrive, elle devient « Maison · suggérée », la case se sélectionne, et la ligne sous le libellé confirme. La grille ne bouge pas : on peut toucher une autre case à tout moment.</div>
+  </div>
+  <div class="col">
+    <div class="phone"><div class="head">49,90 €</div>
+      <div class="sheet"><div class="ttl">C’était pour quoi ?</div>
+        <div class="grid" id="b-grid">
+          <div class="cell" id="b-c0"><span class="e">🛒</span>Courses</div>
+          <div class="cell" id="b-c1"><span class="e">🍽️</span>Sorties</div>
+          <div class="cell" id="b-c2"><span class="e">⛽</span>Essence</div>
+          <div class="cell" id="b-c3"><span class="e">🛍️</span>Shopping</div>
+          <div class="cell" id="b-c4"><span class="e">🏠</span>Maison</div>
+          <div class="cell" id="b-c5"><span class="e">🎁</span>Cadeaux</div>
+        </div>
+        <div class="input glow" id="b-in" style="border-radius:14px"><span id="b-note"></span><span class="caret"></span></div>
+        <div class="under" id="b-under">&nbsp;</div></div>
+    </div>
+    <div class="cap"><b>B. Le libellé travaille.</b> C’est le libellé qu’Apple Intelligence lit : c’est lui qui prend le liseré, avec « Apple Intelligence range “Leroy Merlin”… » dessous. Puis la sélection glisse vers Maison et la ligne devient « Rangée dans « Maison » ». Lien direct entre ce qu’on a tapé et le résultat.</div>
+  </div>
+  <div class="col">
+    <div class="phone"><div class="head">49,90 €</div>
+      <div class="sheet"><div class="ttl">C’était pour quoi ?</div>
+        <div class="grid" id="c-grid">
+          <div class="cell" id="c-c0"><span class="e">🛒</span>Courses</div>
+          <div class="cell" id="c-c1"><span class="e">🍽️</span>Sorties</div>
+          <div class="cell" id="c-c2"><span class="e">⛽</span>Essence</div>
+          <div class="cell" id="c-c3"><span class="e">🛍️</span>Shopping</div>
+          <div class="cell" id="c-c4"><span class="e">🏠</span>Maison</div>
+          <div class="cell" id="c-c5"><span class="e">🎁</span>Cadeaux</div>
+        </div>
+        <div class="input"><span id="c-note"></span><span class="caret"></span></div>
+        <div class="under" id="c-under">&nbsp;</div></div>
+    </div>
+    <div class="cap"><b>C. Les candidates.</b> Pendant l’attente, les catégories peu probables s’estompent (Moni écarte déjà celles qui ne collent pas : revenus, essence…), les deux ou trois plausibles restent nettes, puis la bonne se sélectionne. On voit le choix se resserrer.</div>
+  </div>
+</div>
+<div class="legend"><b>Ce qui ne change pas</b><ul>
+<li>Seulement pour un libellé que Moni ne connaît pas encore ; jamais par-dessus un choix fait à la main.</li>
+<li>Si la réponse arrive après qu’on a touché une case, elle est ignorée.</li>
+<li>Ma préférence : <b>B</b>, parce que l’attente est accrochée à ce qu’on vient de taper, et que la ligne « Rangée dans… » existe déjà.</li>
+</ul></div>
+</div>
+<script>
+const timers=[];const later=(ms,f)=>timers.push(setTimeout(f,ms));const $=id=>document.getElementById(id);
+function typing(el,text,start,step){el.textContent='';[...text].forEach((c,i)=>later(start+i*step,()=>el.textContent+=c));return start+text.length*step;}
+const DOTS='<span class="dots"><i></i><i></i><i></i></span>';
+function reset(p){for(let i=0;i<6;i++){$(p+'-c'+i).className='cell'};$(p+'-under').innerHTML='&nbsp;'}
+function A(){reset('a');$('a-pill').className='pill';$('a-pill').innerHTML='&nbsp;';$('a-pill').style.visibility='hidden';
+  const e=typing($('a-note'),'Leroy Merlin',300,90);
+  later(e+600,()=>{$('a-pill').style.visibility='visible';$('a-pill').innerHTML='Je cherche'+DOTS});
+  later(e+2200,()=>{$('a-pill').className='pill ok';$('a-pill').textContent='🏠 Maison · suggérée';$('a-c4').classList.add('pick');$('a-under').textContent='Rangée dans « Maison »'});}
+function B(){reset('b');$('b-in').classList.remove('on');
+  const e=typing($('b-note'),'Leroy Merlin',300,90);
+  later(e+600,()=>{$('b-in').classList.add('on');$('b-under').innerHTML='Apple Intelligence range « Leroy Merlin »'+DOTS});
+  later(e+2200,()=>{$('b-in').classList.remove('on');$('b-c4').classList.add('pick');$('b-under').textContent='Rangée dans « Maison » · suggérée'});}
+function C(){reset('c');
+  const e=typing($('c-note'),'Leroy Merlin',300,90);
+  later(e+600,()=>{[0,1,2,5].forEach(i=>$('c-c'+i).classList.add('dim'));$('c-under').innerHTML='Je cherche la bonne catégorie'+DOTS});
+  later(e+1500,()=>{$('c-c0').classList.remove('dim')});
+  later(e+2300,()=>{for(let i=0;i<6;i++)$('c-c'+i).classList.remove('dim');$('c-c4').classList.add('pick');$('c-under').textContent='Rangée dans « Maison » · suggérée'});}
+function run(){A();B();C()}function restart(){timers.forEach(clearTimeout);timers.length=0;run()}
+run();setInterval(restart,7000);
+</script>

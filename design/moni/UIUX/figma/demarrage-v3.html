@@ -1,0 +1,158 @@
+<title>Démarrage animé v3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Retour du 8 nov. : à l'ouverture, la couleur du mois en plein écran avec le logo, le logo s'en va, les textes du haut
+   apparaissent, puis la feuille blanche monte d'en bas (sans jamais descendre d'abord). Novembre, données des maquettes. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --ink:#1B1714; --soft:#6F6760; --pos:#13734A; --alert:#B3261E; --warn:#C2760C;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  --k:1;   /* vitesse : 1 = réelle, 3 = ralentie */
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:78ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.stage{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.controls{display:flex;flex-direction:column;gap:12px;min-width:0;flex:1 1 300px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:700 14px var(--text);border:0;border-radius:14px;padding:11px 16px;background:var(--ink);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink)}
+button.on{outline:2px solid var(--ink);outline-offset:2px}
+.steps{background:#fff;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.step{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.45;opacity:.45;transition:opacity .2s}
+.step.now{opacity:1}
+.step b{font:800 13px var(--display);min-width:68px;color:var(--soft)}
+
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--tint-ink);flex:none}
+.logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.mark{width:96px;height:96px;border-radius:26px;background:var(--tint-ink);color:var(--tint);display:grid;place-items:center;font:800 64px/1 var(--display);letter-spacing:-2px;padding-bottom:8px}
+.word{font:800 26px var(--display);letter-spacing:-.5px}
+.head{position:absolute;left:0;right:0;top:0;padding:52px 20px 0}
+.row1{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7A9A5A,#E9D27A)}
+.hi b{display:block;font:800 16px var(--display)} .hi span{font:500 12px var(--text);opacity:.8}
+.rb{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:14px}
+.month{display:flex;justify-content:space-between;align-items:flex-end;margin-top:18px}
+.month b{font:800 46px/1 var(--display);letter-spacing:-1.5px}
+.month span{font:600 12px var(--text);text-align:right;opacity:.85;line-height:1.35}
+.bal{display:flex;gap:28px;margin-top:16px}
+.bal div span{display:block;font:500 12px var(--text);opacity:.8}
+.bal div b{font:800 24px var(--display);letter-spacing:-.5px}
+.bal .pos{color:var(--pos)}
+.day{font:600 12px var(--text);margin-top:8px;opacity:.85}
+.sheet{position:absolute;left:0;right:0;top:268px;bottom:0;background:var(--sheet);border-radius:30px 30px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:12px;color:var(--ink)}
+.card{background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;font:800 15px var(--display)}
+.card small{display:block;font:500 12px var(--text);opacity:.8;margin-top:2px}
+.envs{display:flex;gap:8px}
+.env{flex:1;background:var(--card);border-radius:16px;padding:12px;font:700 12px var(--text)}
+.env b{display:block;font:800 16px var(--display);margin-top:24px}
+.env.over{background:#FBE1DE} .env.over b{color:var(--alert)}
+.tx{display:flex;justify-content:space-between;font:600 13px var(--text);padding:8px 0;border-bottom:1px solid #EEE7E0}
+.tab{position:absolute;left:12px;right:70px;bottom:18px;height:54px;border-radius:27px;background:rgba(255,255,255,.85);box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.plus{position:absolute;right:12px;bottom:18px;width:54px;height:54px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 26px var(--text)}
+
+/* États de départ */
+.logo{opacity:0}
+.head > *{opacity:0;transform:translateY(10px)}
+.sheet,.tab,.plus{transform:translateY(110%)}
+/* Lecture */
+.play .logo{animation:logoIn calc(.35s*var(--k)) ease-out forwards, logoOut calc(.45s*var(--k)) cubic-bezier(.5,0,.75,0) calc(.75s*var(--k)) forwards}
+.play .head > *{animation:rise calc(.4s*var(--k)) cubic-bezier(.2,.8,.2,1) forwards}
+.play .head > :nth-child(1){animation-delay:calc(1.05s*var(--k))}
+.play .head > :nth-child(2){animation-delay:calc(1.13s*var(--k))}
+.play .head > :nth-child(3){animation-delay:calc(1.21s*var(--k))}
+.play .head > :nth-child(4){animation-delay:calc(1.29s*var(--k))}
+.play .sheet{animation:sheetUp calc(.55s*var(--k)) cubic-bezier(.2,.85,.25,1) calc(1.45s*var(--k)) forwards}
+.play .tab,.play .plus{animation:sheetUp calc(.45s*var(--k)) cubic-bezier(.2,.85,.25,1) calc(1.7s*var(--k)) forwards}
+@keyframes logoIn{from{opacity:0;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes logoOut{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}25%{transform:translate(-50%,-50%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-120%) scale(.55)}}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes sheetUp{to{transform:none}}
+/* Variante B : le logo rapetisse et devient l'avatar en haut à gauche */
+.vb.play .logo{animation:logoIn calc(.35s*var(--k)) ease-out forwards, toAvatar calc(.5s*var(--k)) cubic-bezier(.6,0,.2,1) calc(.75s*var(--k)) forwards}
+@keyframes toAvatar{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-245%,-500%) scale(.32)}}
+@media (prefers-reduced-motion: reduce){.play *{animation-duration:.01s!important;animation-delay:0s!important}}
+.legend{background:#fff;border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Démarrage animé</h1>
+  <p>Retour du 8 novembre : plus de feuille qui descend puis remonte. La couleur du mois remplit l’écran avec le logo, le logo s’en va, les textes du haut apparaissent, puis la feuille blanche monte d’en bas. Environ 2 secondes en tout. Touchez « Rejouer », ou « Ralenti » pour voir chaque étape.</p>
+</header>
+
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="logo"><div class="mark">m</div><div class="word">moni</div></div>
+    <div class="head">
+      <div class="row1"><div class="av"></div><div class="hi"><b>Bonjour</b><span>mercredi 25 novembre</span></div><div class="rb">◔</div></div>
+      <div class="month"><b>Novembre</b><span>jour 21 sur 30<br>encore 10 jours</span></div>
+      <div class="bal"><div><span>Solde réel</span><b>1 284,50 €</b></div><div><span>Résultat</span><b class="pos">+662,51 €</b></div></div>
+      <div class="day">14,99 € par jour jusqu’au 4 déc.</div>
+    </div>
+    <div class="sheet">
+      <div class="card">Préparer décembre<small>Revenus, factures, enveloppes, épargne.</small></div>
+      <div class="envs"><div class="env over">Sorties<b>−14,00 €</b></div><div class="env">Essence<b>21,50 €</b></div><div class="env">Courses<b>87,40 €</b></div></div>
+      <div class="tx"><span>Carrefour</span><span>−86,40 €</span></div>
+      <div class="tx"><span>Le Vieux Port</span><span>−64,00 €</span></div>
+    </div>
+    <div class="tab"></div><div class="plus">+</div>
+  </div>
+
+  <div class="controls">
+    <div class="btns">
+      <button id="replay">Rejouer</button>
+      <button class="ghost" id="slow">Ralenti</button>
+      <button class="ghost on" id="va">A : le logo s’envole</button>
+      <button class="ghost" id="vb">B : le logo devient l’avatar</button>
+    </div>
+    <div class="steps">
+      <div class="step" data-t="0"><b>0 s</b>La couleur du mois remplit l’écran, le logo apparaît (comme l’écran de lancement d’iOS, sans coupure).</div>
+      <div class="step" data-t="0.75"><b>0,75 s</b>Le logo s’en va : il monte et s’efface (A), ou rapetisse jusqu’à la photo de profil (B).</div>
+      <div class="step" data-t="1.05"><b>1,05 s</b>Les textes du haut apparaissent l’un après l’autre : bonjour, mois, soldes.</div>
+      <div class="step" data-t="1.45"><b>1,45 s</b>La feuille blanche monte d’en bas, d’un seul mouvement, puis la barre d’onglets.</div>
+      <div class="step" data-t="2.15"><b>2,15 s</b>Prêt.</div>
+    </div>
+    <div class="legend">
+      <b>Les règles</b>
+      <ul>
+        <li>Seulement au lancement à froid (pas en revenant dans l’app), et jamais avant Face ID : l’animation joue après.</li>
+        <li>« Réduire les animations » : l’écran apparaît d’un coup.</li>
+        <li>L’écran de lancement d’iOS prend la même couleur et le même logo : on ne voit pas le passage.</li>
+        <li>Un toucher pendant l’animation la termine aussitôt.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const phone = document.getElementById('phone');
+let k = 1, timers = [];
+function play(){
+  phone.classList.remove('play'); void phone.offsetWidth;
+  document.documentElement.style.setProperty('--k', k);
+  phone.classList.add('play');
+  timers.forEach(clearTimeout); timers = [];
+  const steps = [...document.querySelectorAll('.step')];
+  steps.forEach(s => s.classList.remove('now'));
+  steps.forEach((s, i) => timers.push(setTimeout(() => {
+    steps.forEach(x => x.classList.remove('now')); s.classList.add('now');
+  }, parseFloat(s.dataset.t) * 1000 * k)));
+}
+document.getElementById('replay').onclick = play;
+document.getElementById('slow').onclick = e => { k = k === 1 ? 3 : 1; e.target.classList.toggle('on', k !== 1); play(); };
+document.getElementById('va').onclick = e => { phone.classList.remove('vb'); e.target.classList.add('on'); document.getElementById('vb').classList.remove('on'); play(); };
+document.getElementById('vb').onclick = e => { phone.classList.add('vb'); e.target.classList.add('on'); document.getElementById('va').classList.remove('on'); play(); };
+phone.onclick = play;
+setTimeout(play, 400);
+</script>

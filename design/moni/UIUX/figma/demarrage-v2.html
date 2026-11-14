@@ -1,0 +1,116 @@
+<title>Démarrage animé</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 54 : démarrage animé (0,6 s). Novembre, chiffres du scénario des maquettes. Page claire volontaire (maquette d'écran). */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1300px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:72ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:700 15px var(--text);border:0;border-radius:18px;padding:12px 20px;background:#1B1714;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1B1714}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:330px;line-height:1.4}
+
+/* Téléphone (390 × 844, réduit à 0,8) */
+.phone{--bg:#FFFFFF;--tint:#F2CDBE;--tint-ink:#3A1D13;--chip:rgba(255,255,255,.55);--sheet:#FFFFFF;--card:#F5F2EE;--ink:#1B1714;--soft:#6F6760;--alert:#B42318;--warn:#C2760C;
+  width:312px;height:675px;border-radius:46px;overflow:hidden;position:relative;background:var(--bg);box-shadow:0 18px 44px rgba(0,0,0,.16);border:6px solid #1B1714}
+.phone.dark{--bg:#0E0F12;--tint:#5A3426;--tint-ink:#F6DED3;--chip:rgba(255,255,255,.12);--sheet:#0E0F12;--card:#17191E;--ink:#F4F4F6;--soft:#9B9DA6;--alert:#FF8A7A;--warn:#FFB547;border-color:#2A2B30}
+.tint{position:absolute;inset:0;background:var(--tint);color:var(--tint-ink);padding:44px 18px 0;transform-origin:top}
+.top{display:flex;justify-content:space-between;align-items:center}
+.month{font:800 21px var(--display)}
+.rb{width:30px;height:30px;border-radius:50%;background:var(--chip)}
+.rbs{display:flex;gap:7px}
+.lab{font:600 11px var(--text);opacity:.75;margin-top:18px}
+.amt{font:800 35px var(--display);letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.amt small{font-size:22px}
+.sub{font:600 11px var(--text);opacity:.75}
+.sheet{position:absolute;left:0;right:0;top:205px;bottom:0;background:var(--sheet);border-radius:27px 27px 0 0;padding:18px 16px;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+.card{background:var(--card);border-radius:15px;padding:12px 13px}
+.card .k{font:700 10.5px var(--text);color:var(--soft)}
+.card .v{font:800 20px var(--display);font-variant-numeric:tabular-nums}
+.pace{height:6px;border-radius:6px;background:rgba(127,127,127,.18);margin-top:7px;position:relative;overflow:hidden}
+.pace b{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--ink)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tab{position:absolute;left:14px;right:70px;bottom:14px;height:50px;border-radius:25px;background:rgba(127,127,127,.16);backdrop-filter:blur(8px)}
+.plus{position:absolute;right:14px;bottom:14px;width:50px;height:50px;border-radius:50%;background:var(--ink)}
+
+/* Animation : la couleur descend (0,25 s), la feuille remonte avec un léger rebond (0,35 s) */
+.play .tint{animation:tintIn calc(.25s * var(--k)) cubic-bezier(.2,.8,.2,1) both}
+.play .top,.play .lab,.play .amt,.play .sub{animation:fade calc(.22s * var(--k)) calc(.12s * var(--k)) ease-out both}
+.play .sheet{animation:sheetUp calc(.35s * var(--k)) calc(.25s * var(--k)) cubic-bezier(.3,1.35,.5,1) both}
+.play .sheet > *{animation:fade calc(.2s * var(--k)) calc(.38s * var(--k)) ease-out both}
+.play .tab,.play .plus{animation:fade calc(.2s * var(--k)) calc(.45s * var(--k)) ease-out both}
+@keyframes tintIn{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes sheetUp{from{transform:translateY(470px)}to{transform:translateY(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+/* Réduire les animations : simple fondu */
+.reduced.play .tint,.reduced.play .sheet,.reduced.play .top,.reduced.play .lab,.reduced.play .amt,.reduced.play .sub,.reduced.play .sheet>*,.reduced.play .tab,.reduced.play .plus{animation:none}
+.reduced.play .screen{animation:fade calc(.3s * var(--k)) ease-out both}
+.phone{--k:1}.phone.slow{--k:5}
+.screen{position:absolute;inset:0}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Démarrage animé</h1>
+  <p>Point 54. L’écran de lancement d’iOS est blanc (noir en sombre). Puis la couleur du mois descend du haut (0,25 s) et la feuille remonte à sa place avec un léger rebond (0,35 s) : on arrive pile sur l’accueil. Seulement au vrai lancement, jamais bloquant.</p>
+</header>
+<div class="bar">
+  <button id="replay">Rejouer</button>
+  <button class="alt" id="slow">Rejouer au ralenti (×5)</button>
+</div>
+<div class="row">
+  <div class="col"><div class="phone" data-p></div><div class="cap">Clair</div></div>
+  <div class="col"><div class="phone dark" data-p></div><div class="cap">Sombre</div></div>
+  <div class="col"><div class="phone reduced" data-p></div><div class="cap">« Réduire les animations » : simple fondu</div></div>
+</div>
+</div>
+
+<template id="screen">
+  <div class="screen">
+    <div class="tint">
+      <div class="top"><span class="month">Novembre</span><span class="rbs"><span class="rb"></span><span class="rb"></span></span></div>
+      <div class="lab">Compte courant · réel</div>
+      <div class="amt">1 284<small>,50&nbsp;€</small></div>
+      <div class="sub">1 134,10 € à venir</div>
+    </div>
+    <div class="sheet">
+      <div class="card"><div class="k">Reste à vivre</div><div class="v">38&nbsp;€ <span style="font:600 11px var(--text);color:var(--soft)">par jour · 10 jours</span></div><div class="pace"><b style="width:68%"></b></div></div>
+      <div class="duo">
+        <div class="card"><div class="k">Résultat du mois</div><div class="v">+662,51&nbsp;€</div></div>
+        <div class="card"><div class="k">Sorties</div><div class="v" style="color:var(--alert)">−14&nbsp;€</div></div>
+      </div>
+      <div class="card"><div class="k">À pointer</div><div class="v" style="color:var(--warn)">150,40&nbsp;€</div></div>
+    </div>
+    <div class="tab"></div><div class="plus"></div>
+  </div>
+</template>
+
+<script>
+const tpl = document.getElementById('screen');
+const phones = [...document.querySelectorAll('[data-p]')];
+function play(slow){
+  phones.forEach(p => {
+    p.classList.remove('play','slow');
+    p.innerHTML = '';
+    p.appendChild(tpl.content.cloneNode(true));
+    void p.offsetWidth;
+    if (slow) p.classList.add('slow');
+    p.classList.add('play');
+  });
+}
+document.getElementById('replay').addEventListener('click', () => play(false));
+document.getElementById('slow').addEventListener('click', () => play(true));
+play(false);
+</script>

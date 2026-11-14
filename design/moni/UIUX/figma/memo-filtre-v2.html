@@ -1,0 +1,172 @@
+<title>Filtre du mémo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Retour du 8 nov. : filtrer le mémo (à faire / déjà fait). Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --accent:#FBE3D3; --accent-ink:#7A3E22; --pos:#13734A;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.title{font:800 30px var(--display);letter-spacing:-.5px;margin-top:8px}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:128px;background:var(--sheet);border-radius:28px 28px 0 0;padding:14px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.sub{font:500 12.5px var(--text);color:var(--soft)}
+.pills{display:flex;gap:6px}
+.pill{font:700 12px var(--text);padding:6px 11px;border-radius:99px;background:var(--card)}
+.pill.on{background:var(--ink);color:#fff}
+.tiles{display:flex;gap:8px}
+.tile{flex:1;border-radius:16px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:2px;position:relative;border:2px solid transparent}
+.tile .k{font:700 11px var(--text);color:var(--soft);display:flex;justify-content:space-between;align-items:center}
+.tile .v{font:800 20px var(--display);font-variant-numeric:tabular-nums}
+.tile .n{font:600 11px var(--text);color:var(--soft)}
+.tile.todo{background:var(--accent)} .tile.todo .k{color:var(--accent-ink)}
+.tile.on{border-color:var(--ink)}
+.tile.dim{opacity:.5}
+.chk{width:16px;height:16px;border-radius:50%;background:var(--ink);color:#fff;font:800 10px var(--text);display:grid;place-items:center}
+.filterbar{display:flex;justify-content:space-between;align-items:center;font:600 12px var(--text);color:var(--soft)}
+.filterbar b{color:var(--ink)}
+.filterbar span.x{font:700 12px var(--text);color:var(--ink);text-decoration:underline}
+.mh{display:flex;justify-content:space-between;font:800 13px var(--display);margin-top:4px}
+.mh span:last-child{font:600 12px var(--text);color:var(--soft)}
+.it{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 12px 8px 8px}
+.c{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);flex:none}
+.c.done{background:var(--ink);display:grid;place-items:center;color:#fff;font:800 11px var(--text)}
+.it .t{flex:1;font:600 13.5px var(--text)}
+.it .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.it.done .t{color:var(--soft);text-decoration:line-through}
+.it b{font:700 13.5px var(--text);font-variant-numeric:tabular-nums}
+.it.done b{color:var(--soft)}
+.it .rep{font:600 11.5px var(--text);border:1.2px solid var(--ink);border-radius:99px;padding:4px 9px}
+.empty{background:var(--card);border-radius:14px;padding:12px;font:600 12.5px var(--text);color:var(--soft);text-align:center}
+.seg{display:flex;background:var(--neutral);border-radius:10px;padding:2px}
+.seg span{flex:1;text-align:center;font:600 12px var(--text);padding:7px 0;border-radius:8px}
+.seg span.on{background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+.tag{display:inline-block;font:800 11px var(--text);background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:2px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Filtrer le mémo</h1>
+  <p>Retour du 8 novembre : voir seulement ce qui reste à faire, ou seulement ce qui est déjà fait. Proposition A : les deux blocs du haut deviennent les filtres (on touche « À faire » ou « Déjà fait »). Proposition B, plus classique : un sélecteur Tout · À faire · Fait. Année 2026, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span class="rb">+</span></div><div class="title">Mémo</div></div>
+      <div class="sheet">
+        <div class="sub">Dépenses annuelles · 2026</div>
+        <div class="pills"><span class="pill">2025</span><span class="pill on">2026</span><span class="pill">2027</span></div>
+        <div class="tiles">
+          <div class="tile todo"><div class="k">À faire</div><div class="v">1&nbsp;840&nbsp;€</div><div class="n">5 lignes</div></div>
+          <div class="tile"><div class="k">Déjà fait</div><div class="v">960&nbsp;€</div><div class="n">4 lignes</div></div>
+        </div>
+        <div class="sub" style="text-align:right">sur 2&nbsp;800&nbsp;€ prévus dans l’année</div>
+        <div class="mh"><span>Novembre</span><span>780 €</span></div>
+        <div class="it done"><span class="c done">✓</span><span class="t">Taxe foncière<small>Logement · transaction créée le 14 nov.</small></span><b>640&nbsp;€</b></div>
+        <div class="it"><span class="c"></span><span class="t">Contrôle chaudière<small>Logement</small></span><span class="rep">Reporter</span><b>140&nbsp;€</b></div>
+        <div class="mh"><span>Décembre</span><span>1 200 €</span></div>
+        <div class="it"><span class="c"></span><span class="t">Cadeaux de Noël<small>Cadeaux</small></span><span class="rep">Reporter</span><b>600&nbsp;€</b></div>
+        <div class="it"><span class="c"></span><span class="t">Assurance auto<small>Transport</small></span><b>480&nbsp;€</b></div>
+      </div>
+    </div>
+    <div class="cap"><span class="tag">A</span>1. Par défaut, tout s’affiche. Les deux blocs disent maintenant « À faire » et « Déjà fait » (montant et nombre de lignes) ; le total prévu passe en petit dessous.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span class="rb">+</span></div><div class="title">Mémo</div></div>
+      <div class="sheet">
+        <div class="sub">Dépenses annuelles · 2026</div>
+        <div class="pills"><span class="pill">2025</span><span class="pill on">2026</span><span class="pill">2027</span></div>
+        <div class="tiles">
+          <div class="tile todo on"><div class="k">À faire <span class="chk">✓</span></div><div class="v">1&nbsp;840&nbsp;€</div><div class="n">5 lignes</div></div>
+          <div class="tile dim"><div class="k">Déjà fait</div><div class="v">960&nbsp;€</div><div class="n">4 lignes</div></div>
+        </div>
+        <div class="filterbar"><span>Seulement <b>à faire</b></span><span class="x">Tout afficher</span></div>
+        <div class="mh"><span>Novembre</span><span>140 € à faire</span></div>
+        <div class="it"><span class="c"></span><span class="t">Contrôle chaudière<small>Logement</small></span><span class="rep">Reporter</span><b>140&nbsp;€</b></div>
+        <div class="mh"><span>Décembre</span><span>1 080 € à faire</span></div>
+        <div class="it"><span class="c"></span><span class="t">Cadeaux de Noël<small>Cadeaux</small></span><span class="rep">Reporter</span><b>600&nbsp;€</b></div>
+        <div class="it"><span class="c"></span><span class="t">Assurance auto<small>Transport</small></span><b>480&nbsp;€</b></div>
+        <div class="mh"><span>Mars 2027</span><span>620 € à faire</span></div>
+        <div class="it"><span class="c"></span><span class="t">Révision voiture<small>Transport</small></span><b>420&nbsp;€</b></div>
+      </div>
+    </div>
+    <div class="cap"><span class="tag">A</span>2. On touche « À faire » : le bloc est cerclé, l’autre s’estompe, seules les lignes à faire restent. Les mois sans rien à faire disparaissent, le total du mois devient « à faire ». Retoucher le bloc ou « Tout afficher » enlève le filtre.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span class="rb">+</span></div><div class="title">Mémo</div></div>
+      <div class="sheet">
+        <div class="sub">Dépenses annuelles · 2026</div>
+        <div class="pills"><span class="pill">2025</span><span class="pill on">2026</span><span class="pill">2027</span></div>
+        <div class="tiles">
+          <div class="tile todo dim"><div class="k">À faire</div><div class="v">1&nbsp;840&nbsp;€</div><div class="n">5 lignes</div></div>
+          <div class="tile on"><div class="k">Déjà fait <span class="chk">✓</span></div><div class="v">960&nbsp;€</div><div class="n">4 lignes</div></div>
+        </div>
+        <div class="filterbar"><span>Seulement <b>déjà fait</b></span><span class="x">Tout afficher</span></div>
+        <div class="mh"><span>Février</span><span>120 € faits</span></div>
+        <div class="it done"><span class="c done">✓</span><span class="t">Abonnement presse<small>Loisirs · transaction créée le 6 févr.</small></span><b>120&nbsp;€</b></div>
+        <div class="mh"><span>Juin</span><span>200 € faits</span></div>
+        <div class="it done"><span class="c done">✓</span><span class="t">Anniversaire Léa<small>Cadeaux</small></span><b>200&nbsp;€</b></div>
+        <div class="mh"><span>Novembre</span><span>640 € faits</span></div>
+        <div class="it done"><span class="c done">✓</span><span class="t">Taxe foncière<small>Logement · transaction créée le 14 nov.</small></span><b>640&nbsp;€</b></div>
+      </div>
+    </div>
+    <div class="cap"><span class="tag">A</span>3. « Déjà fait » : l’historique de l’année. Décocher une ligne ici la renvoie dans « À faire » (elle quitte la liste avec une petite animation).</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span class="rb">+</span></div><div class="title">Mémo</div></div>
+      <div class="sheet">
+        <div class="sub">Dépenses annuelles · 2026</div>
+        <div class="pills"><span class="pill">2025</span><span class="pill on">2026</span><span class="pill">2027</span></div>
+        <div class="tiles">
+          <div class="tile todo"><div class="k">Prévu sur l’année</div><div class="v">2&nbsp;800&nbsp;€</div></div>
+          <div class="tile"><div class="k">Déjà fait</div><div class="v">960&nbsp;€</div></div>
+        </div>
+        <div class="seg"><span>Tout</span><span class="on">À faire · 5</span><span>Fait · 4</span></div>
+        <div class="mh"><span>Novembre</span><span>140 €</span></div>
+        <div class="it"><span class="c"></span><span class="t">Contrôle chaudière<small>Logement</small></span><span class="rep">Reporter</span><b>140&nbsp;€</b></div>
+        <div class="mh"><span>Décembre</span><span>1 080 €</span></div>
+        <div class="it"><span class="c"></span><span class="t">Cadeaux de Noël<small>Cadeaux</small></span><span class="rep">Reporter</span><b>600&nbsp;€</b></div>
+        <div class="it"><span class="c"></span><span class="t">Assurance auto<small>Transport</small></span><b>480&nbsp;€</b></div>
+      </div>
+    </div>
+    <div class="cap"><span class="tag">B</span>4. Variante : les blocs ne changent pas, un sélecteur « Tout · À faire · Fait » (avec le nombre de lignes) sous eux. Plus visible, mais une ligne de plus à l’écran.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Trois états : tout (par défaut), à faire, déjà fait. Le filtre est retenu d’une ouverture à l’autre sur cet iPhone.</li>
+    <li>Les mois sans ligne pour le filtre sont masqués ; le total de chaque mois suit le filtre.</li>
+    <li>« Reconduire sur 2027 » et la sélection travaillent sur toutes les lignes, quel que soit le filtre.</li>
+    <li>Mon avis : A. Les blocs du haut sont déjà là et parlent des mêmes choses, le filtre ne coûte aucune place, et « À faire » en montant est plus utile que « Prévu sur l’année ».</li>
+  </ul>
+</div>
+</div>

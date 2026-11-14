@@ -1,0 +1,180 @@
+<title>Recherche en phrase</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 12 : recherche en phrase. Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --warn:#C2760C; --exp:#FBE3D3; --inc:#DDEBF7;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:76ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 16px 0;color:var(--tint-ink)}
+.search{display:flex;align-items:center;gap:8px;background:var(--sheet);border-radius:14px;padding:11px 12px;font:600 15px var(--text);color:var(--ink)}
+.search svg{width:16px;height:16px;flex:none}
+.search .caret{width:2px;height:18px;background:#1B1714;margin-left:-6px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.cancel{font:600 14px var(--text);color:var(--tint-ink);white-space:nowrap}
+.understood{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.u{display:inline-flex;align-items:center;gap:6px;font:700 12px var(--text);padding:6px 6px 6px 10px;border-radius:99px;background:var(--chip);color:var(--tint-ink)}
+.u .x{width:16px;height:16px;border-radius:50%;background:rgba(58,29,19,.14);display:grid;place-items:center;font-size:9px}
+.u small{font-weight:600;opacity:.7}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.total{display:flex;justify-content:space-between;align-items:baseline;background:var(--card);border-radius:16px;padding:12px 14px}
+.total .k{font:700 12px var(--text);color:var(--soft)}
+.total b{font:800 22px var(--display);font-variant-numeric:tabular-nums}
+.day{font:700 12px var(--text);color:var(--soft);margin-top:4px}
+.tx{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.tx.first{border-top:0}
+.em{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:15px;flex:none;background:var(--exp)}
+.tx .n{flex:1;min-width:0;font:600 14px var(--text);display:flex;flex-direction:column;gap:2px}
+.tx .n small{font:500 11.5px var(--text);color:var(--soft)}
+.tx .a{font:800 15px var(--display);font-variant-numeric:tabular-nums}
+mark{background:#FFE9A8;color:inherit;border-radius:3px;padding:0 1px}
+.sugg{display:flex;flex-direction:column;gap:2px}
+.sg{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);font:600 14px var(--text)}
+.sg:first-child{border-top:0}
+.sg svg{width:16px;height:16px;flex:none;color:var(--soft)}
+.sg small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.h2{font:800 15px var(--display);margin-top:4px}
+.empty{text-align:center;padding:26px 10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.empty b{font:800 17px var(--display)}
+.empty p{margin:0;color:var(--soft);font-size:13px;line-height:1.45}
+.pill{font:700 13px var(--text);padding:8px 14px;border-radius:99px;background:var(--card)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:90ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend table{border-collapse:collapse;margin-top:8px;font-size:14px}
+.legend td{padding:5px 14px 5px 0;vertical-align:top}
+.legend td:first-child{font-weight:700;white-space:nowrap}
+.tw{overflow-x:auto}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Recherche en phrase</h1>
+  <p>Point 12. On écrit comme on parle dans la recherche des Transactions ; Moni montre ce qu’il a compris en pastilles (chacune se retire), cherche sur la bonne période et donne le total. Règles simples, sans IA. Novembre, données inventées.</p>
+</header>
+
+<div class="row">
+  <!-- 1. Suggestions -->
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="search" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="#6F6760" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="caret"></span><span style="color:var(--soft);font-weight:500">Courses plus de 50 € en octobre…</span></div>
+          <span class="cancel">Annuler</span>
+        </div>
+      </div>
+      <div class="sheet" style="top:112px">
+        <div class="h2">Essayez</div>
+        <div class="sugg">
+          <div class="sg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>amazon cette année<small>combien chez Amazon depuis janvier</small></span></div>
+          <div class="sg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>restaurant le mois dernier<small>vos sorties d’octobre</small></span></div>
+          <div class="sg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>plus de 100 € à pointer<small>les grosses dépenses pas encore passées</small></span></div>
+        </div>
+        <div class="h2" style="margin-top:8px">Récentes</div>
+        <div class="sugg">
+          <div class="sg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>essence ce mois</div>
+          <div class="sg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>salaire 2026</div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">1. Champ vide : des exemples pour apprendre la formule, puis les recherches récentes.</div>
+  </div>
+
+  <!-- 2. Résultat -->
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="search" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="#6F6760" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>courses plus de 50 € en octobre</div>
+          <span class="cancel">Annuler</span>
+        </div>
+        <div class="understood"><span class="u">🛒 Courses <span class="x">✕</span></span><span class="u">Plus de 50&nbsp;€ <span class="x">✕</span></span><span class="u">Octobre 2026 <small>5 oct. – 4 nov.</small> <span class="x">✕</span></span></div>
+      </div>
+      <div class="sheet" style="top:186px">
+        <div class="total"><span class="k">4 résultats</span><b>−287,40&nbsp;€</b></div>
+        <div class="day">Samedi 31 octobre</div>
+        <div class="tx first"><span class="em">🛒</span><span class="n">Carrefour<small>Courses · Compte courant</small></span><span class="a">−86,40&nbsp;€</span></div>
+        <div class="day">Samedi 24 octobre</div>
+        <div class="tx first"><span class="em">🛒</span><span class="n">Leclerc Drive<small>Courses · Compte courant</small></span><span class="a">−72,10&nbsp;€</span></div>
+        <div class="day">Samedi 17 octobre</div>
+        <div class="tx first"><span class="em">🛒</span><span class="n">Carrefour<small>Courses · Compte joint</small></span><span class="a">−64,90&nbsp;€</span></div>
+        <div class="day">Vendredi 9 octobre</div>
+        <div class="tx first"><span class="em">🛒</span><span class="n">Grand Frais<small>Courses · Compte courant</small></span><span class="a">−64,00&nbsp;€</span></div>
+      </div>
+    </div>
+    <div class="cap">2. Ce qui est compris passe en pastilles ; la période est le mois budgétaire d’octobre, quel que soit le mois affiché. Le total répond tout de suite.</div>
+  </div>
+
+  <!-- 3. Texte libre + date -->
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="search" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="#6F6760" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>amazon cette année</div>
+          <span class="cancel">Annuler</span>
+        </div>
+        <div class="understood"><span class="u">« amazon » <span class="x">✕</span></span><span class="u">2026 <small>depuis le 5 janv.</small> <span class="x">✕</span></span></div>
+      </div>
+      <div class="sheet" style="top:186px">
+        <div class="total"><span class="k">17 résultats · 11 mois</span><b>−643,18&nbsp;€</b></div>
+        <div class="day">Novembre</div>
+        <div class="tx first"><span class="em" style="background:#E8DFF5">📦</span><span class="n"><span><mark>Amazon</mark> Prime</span><small>Abonnements · 21 nov.</small></span><span class="a">−6,99&nbsp;€</span></div>
+        <div class="tx"><span class="em">🛍️</span><span class="n"><span><mark>Amazon</mark> — câble USB-C</span><small>Shopping · 12 nov.</small></span><span class="a">−14,99&nbsp;€</span></div>
+        <div class="day">Octobre</div>
+        <div class="tx first"><span class="em">🛍️</span><span class="n"><span><mark>Amazon</mark> — casque</span><small>Shopping · 28 oct.</small></span><span class="a">−89,00&nbsp;€</span></div>
+        <div class="tx"><span class="em" style="background:#E8DFF5">📦</span><span class="n"><span><mark>Amazon</mark> Prime</span><small>Abonnements · 21 oct.</small></span><span class="a">−6,99&nbsp;€</span></div>
+        <div class="tx"><span class="em" style="background:var(--inc)">↩️</span><span class="n"><span><mark>Amazon</mark> remboursement</span><small>Remboursement · 3 oct.</small></span><span class="a" style="color:var(--pos)">+24,90&nbsp;€</span></div>
+      </div>
+    </div>
+    <div class="cap">3. Les mots non reconnus cherchent dans la description (surlignés). Sur plusieurs mois : regroupé par mois, remboursements déduits du total.</div>
+  </div>
+
+  <!-- 4. Rien trouvé -->
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="search" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="#6F6760" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>essence plus de 200 € hier</div>
+          <span class="cancel">Annuler</span>
+        </div>
+        <div class="understood"><span class="u">⛽ Essence <span class="x">✕</span></span><span class="u">Plus de 200&nbsp;€ <span class="x">✕</span></span><span class="u">Hier <small>24 nov.</small> <span class="x">✕</span></span></div>
+      </div>
+      <div class="sheet" style="top:186px">
+        <div class="empty">
+          <b>Aucun résultat</b>
+          <p>Rien ne correspond aux trois critères. Sans « Plus de 200 € », il y en a 1.</p>
+          <span class="pill">Retirer « Plus de 200 € »</span>
+        </div>
+      </div>
+    </div>
+    <div class="cap">4. Rien trouvé : Moni dit quel critère retirer pour obtenir des résultats.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Ce que la recherche comprend</b>
+  <div class="tw"><table>
+    <tr><td>Montants</td><td>« plus de 50 € », « + de 50 », « &gt; 50 », « moins de 20 », « entre 20 et 50 », « 86,40 » (montant exact, comme aujourd’hui)</td></tr>
+    <tr><td>Dates</td><td>« en octobre », « octobre 2025 », « ce mois », « le mois dernier », « cette année », « l’an dernier », « cette semaine », « hier », « aujourd’hui », « depuis mars ». Un mois = le mois budgétaire.</td></tr>
+    <tr><td>Catégories, comptes</td><td>par leur nom ou un mot du nom (« courses », « livret A », « joint »), sans accents ni majuscules</td></tr>
+    <tr><td>Type</td><td>« revenus », « dépenses », « factures », « virements », « épargne », « remboursements »</td></tr>
+    <tr><td>Pointage, auteur</td><td>« à pointer », « pointées », « par Lola » (espace partagé)</td></tr>
+    <tr><td>Le reste</td><td>les mots non reconnus cherchent dans la description, comme aujourd’hui</td></tr>
+  </table></div>
+</div>
+</div>

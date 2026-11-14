@@ -1,0 +1,331 @@
+<title>Clôture du mois</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Clôture du mois (propositions 2, 69, 78). Style Saison. Novembre = brique douce, décembre = sapin. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --nov:#F2CDBE; --nov-ink:#3A1D13; --dec:#CFE0D6; --dec-ink:#173A2B; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --neutral:#ECE6DE; --line:#EEE8E2;
+  --ink:#1B1714; --soft:#6F6760; --action:#1B1714; --on-action:#FFFFFF;
+  --pos:#13734A; --pos-bg:#DCEFE2; --alert:#B42318; --alert-bg:#FDE3DF; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --bill:#E8DFF5; --exp:#FBE3D3; --sav:#DCEFE2; --inc:#DDEBF7;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,'Helvetica Neue',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:76ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;display:flex;flex-direction:column;gap:12px;width:390px;max-width:100%}
+figcaption h2{font:800 19px var(--display);margin:0 0 4px}
+figcaption p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+.phone{width:390px;max-width:100%;height:844px;border-radius:48px;overflow:hidden;position:relative;
+  box-shadow:0 0 0 10px #111,0 18px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;color:var(--ink)}
+.phone.nov{background:var(--nov);--m:var(--nov);--mi:var(--nov-ink)} .phone.dec{background:var(--dec);--m:var(--dec);--mi:var(--dec-ink)}
+.sb{display:flex;justify-content:space-between;padding:16px 30px 0;font:600 15px var(--text);color:var(--mi);flex:none}
+.top{padding:8px 20px 0;color:var(--mi);flex:none}
+.bar{display:flex;align-items:center;justify-content:space-between;height:44px;gap:8px}
+.pill{height:36px;padding:0 14px;border-radius:18px;background:var(--chip);display:inline-flex;align-items:center;gap:6px;font:600 14.5px var(--text);color:var(--mi)}
+.round{width:36px;padding:0;justify-content:center}
+.lbl{font:600 14px var(--text);opacity:.75;margin-top:10px}
+.big{font:800 46px/1.05 var(--display);letter-spacing:-1px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font:600 14px var(--text);opacity:.8;margin-top:4px;line-height:1.4}
+.title{font:800 30px/1.1 var(--display);margin:10px 0 0;letter-spacing:-.5px}
+.steps{display:flex;gap:6px;margin-top:14px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--chip)}.steps i.on{background:var(--mi)}
+.sheet{background:var(--sheet);border-radius:34px 34px 0 0;margin-top:16px;flex:1;min-height:0;overflow:hidden;padding:20px 20px 30px;display:flex;flex-direction:column;gap:14px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:-4px}
+.sh h4{font:800 19px var(--display);margin:0}.sh small{font:600 13px var(--text);color:var(--soft)}
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:56px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.em{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.nm{display:flex;flex-direction:column;gap:1px;min-width:0}
+.nm b{font:600 15px var(--text)} .nm small{font:500 12.5px var(--text);color:var(--soft)}
+.amt{margin-left:auto;font:700 15.5px var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.acts{display:flex;gap:6px;padding:0 14px 12px 60px}
+.acts span{height:32px;padding:0 12px;border-radius:16px;background:var(--sheet);display:inline-flex;align-items:center;gap:5px;font:600 13px var(--text)}
+.acts span.on{background:var(--action);color:var(--on-action)}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.cta{height:56px;border-radius:18px;background:var(--action);color:var(--on-action);width:100%;font:700 17px var(--text);margin-top:auto;display:flex;align-items:center;justify-content:center;flex:none}
+.ghost{height:44px;display:flex;align-items:center;justify-content:center;font:600 15px var(--text);color:var(--soft);flex:none;margin-top:-6px}
+.ico{width:18px;height:18px;flex:none}
+.pos{color:var(--pos)} .neg{color:var(--alert)}
+.why{display:flex;flex-direction:column;gap:10px}
+.why div{display:flex;align-items:center;gap:10px;font:600 14.5px var(--text)}
+.why .amt{font-size:15px}
+.chk{width:24px;height:24px;border-radius:7px;border:2px solid #CFC7BE;flex:none;display:flex;align-items:center;justify-content:center}
+.chk.on{background:var(--action);border-color:var(--action);color:#fff}
+.tog{width:51px;height:31px;border-radius:16px;background:#E2DDD7;position:relative;margin-left:auto;flex:none}
+.tog::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:var(--action)}.tog.on::after{left:22px}
+.note{font:500 12.5px/1.4 var(--text);color:var(--soft)}
+.field{background:var(--card);border-radius:18px;padding:16px;min-height:120px;font:500 17px/1.4 var(--text)}
+.field .caret{display:inline-block;width:2px;height:20px;background:var(--action);vertical-align:-4px;margin-left:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{height:34px;padding:0 12px;border-radius:17px;background:var(--card);display:inline-flex;align-items:center;font:600 13.5px var(--text)}
+.kb{background:#D1D5DB;margin:auto -20px -30px;height:250px;padding:8px 4px;display:grid;grid-template-rows:repeat(4,1fr);gap:10px}
+.kb div{display:flex;gap:6px;justify-content:center}.kb i{width:33px;background:#fff;border-radius:5px;box-shadow:0 1px 0 #898A8D}
+.kb i.w{width:180px}.kb i.m{width:80px;background:#ABB0BA}
+/* Bilan */
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px;color:var(--mi);gap:8px}
+.done .badge{width:84px;height:84px;border-radius:28px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:42px;margin-bottom:8px}
+.done h3{font:800 34px/1.1 var(--display);margin:0}
+.done p{font:600 15px/1.45 var(--text);margin:0;opacity:.85}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:14px}
+.stats div{background:var(--chip);border-radius:16px;padding:10px 12px;text-align:left}
+.stats small{display:block;font:600 12px var(--text);opacity:.8}.stats b{font:800 20px var(--display);font-variant-numeric:tabular-nums}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.alert{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:290px;border-radius:22px;background:rgba(246,246,248,.97);text-align:center;overflow:hidden;color:#000}
+.alert .in{padding:20px 18px 14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.alert .ic{width:58px;height:58px;border-radius:14px;background:var(--nov);display:flex;align-items:center;justify-content:center;font:800 26px var(--display);color:var(--nov-ink)}
+.alert b{font:700 17px -apple-system,var(--text)} .alert p{margin:0;font:400 13px/1.35 -apple-system,var(--text)}
+.alert .stars{font-size:26px;color:#0A84FF;letter-spacing:6px;margin-top:4px}
+.alert .bt{border-top:1px solid #D7D7DB;height:44px;display:flex;align-items:center;justify-content:center;font:400 17px -apple-system,var(--text);color:#0A84FF}
+.alert .bt b{font-size:17px;color:#0A84FF}
+.alert .two{display:grid;grid-template-columns:1fr 1fr}.alert .two span{display:flex;align-items:center;justify-content:center;height:44px}
+.alert .two span+span{border-left:1px solid #D7D7DB}
+.letter{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.letter .q{font:800 30px/1 var(--display);color:var(--dec-ink);opacity:.5}
+.letter b{display:block;font:800 16px var(--display);margin-bottom:2px}
+.letter p{margin:0;font:500 14px/1.4 var(--text);color:var(--soft)}
+.letter .meter{margin-top:8px;font:600 13px var(--text);color:var(--ink)}
+.prep{background:var(--action);color:var(--on-action);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.prep b{font:800 17px var(--display)} .prep small{display:block;font:500 13px var(--text);opacity:.8}
+.lock{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:var(--neutral);font:700 12px var(--text);color:var(--soft)}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;max-width:1240px}
+.legend div{background:#fff;border-radius:18px;padding:16px 18px}
+.legend b{display:block;font:800 16px var(--display);margin-bottom:4px}
+.legend p{margin:0;font-size:14px;line-height:1.45;color:var(--page-soft)}
+</style>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>Clôture du mois</h1>
+  <p>Les propositions 2, 69 et 78 réunies en un seul parcours. Le dernier jour du mois budgétaire, une carte invite à clôturer. Trois étapes courtes : ce qui reste à pointer, le mois en bref avec le report des enveloppes, une phrase pour le mois suivant. Ensuite le bilan, et au bon moment la demande de note. Exemple : novembre 2026 (5 nov. au 4 déc.), chiffres du scénario de référence.</p>
+</header>
+
+<div class="row">
+  <!-- 1. Accueil, dernier jour -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● 5G ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill">Novembre</span><span class="pill round">B</span></div>
+        <div class="lbl">Sur vos comptes courants</div>
+        <div class="big">1 134,10 €</div>
+        <div class="sub">Dernier jour de novembre</div>
+      </div>
+      <div class="sheet">
+        <div class="prep">
+          <div style="flex:1"><b>Clôturer novembre</b><small>3 transactions à trancher, 2 minutes</small></div>
+          <svg class="ico"><use href="#right"/></svg>
+        </div>
+        <div class="sh"><h4>Ce mois-ci</h4><small>prévu +510,01 €</small></div>
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+          <div><div class="note">Résultat réel</div><div style="font:800 26px var(--display)" class="pos">+662,51 €</div></div>
+          <div style="text-align:right"><div class="note">Taux d’épargne</div><div style="font:800 26px var(--display)">10,2 %</div></div>
+        </div>
+        <div class="list">
+          <div class="li"><div class="em" style="background:var(--exp)">🛒</div><div class="nm"><b>Courses</b><small>412 € sur 450 €</small></div><div class="amt">38 € restants</div></div>
+          <div class="li"><div class="em" style="background:var(--exp)">🍹</div><div class="nm"><b>Sorties</b><small>134 € sur 120 €</small></div><div class="amt neg">Dépassé de 14 €</div></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>1. La carte du dernier jour</h2><p>En haut de l’accueil, le dernier jour du mois budgétaire (et les jours suivants tant que ce n’est pas fait). On peut la fermer : elle ne revient pas pour ce mois-là.</p></figcaption>
+  </figure>
+
+  <!-- 2. À trancher -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● 5G ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#x"/></svg></span><span class="pill">1 sur 3</span></div>
+        <div class="title">Encore à pointer</div>
+        <div class="sub">Pointé si c’est passé sur le compte, reporté si ça tombera en décembre.</div>
+        <div class="steps"><i class="on"></i><i></i><i></i></div>
+      </div>
+      <div class="sheet">
+        <div class="list">
+          <div class="li"><span class="dot"></span><div class="em" style="background:var(--bill)">💡</div><div class="nm"><b>Électricité</b><small>Prélèvement prévu le 2 déc.</small></div><div class="amt">82,40 €</div></div>
+          <div class="acts"><span>Pointer</span><span class="on">Reporter</span><span>Supprimer</span></div>
+        </div>
+        <div class="list">
+          <div class="li"><span class="dot"></span><div class="em" style="background:var(--exp)">💊</div><div class="nm"><b>Pharmacie</b><small>28 nov. · Compte courant</small></div><div class="amt">23 €</div></div>
+          <div class="acts"><span class="on"><svg class="ico" style="width:14px;height:14px"><use href="#check"/></svg>Pointer</span><span>Reporter</span><span>Supprimer</span></div>
+        </div>
+        <div class="list">
+          <div class="li"><span class="dot"></span><div class="em" style="background:var(--inc)">↩︎</div><div class="nm"><b>Virement de Lola</b><small>30 nov. · Compte joint</small></div><div class="amt pos">+45 €</div></div>
+          <div class="acts"><span>Pointer</span><span>Reporter</span><span>Supprimer</span></div>
+        </div>
+        <div class="note">« Reporter » garde la transaction et la déplace au 5 décembre. Rien n’est supprimé sans le dire.</div>
+        <div class="cta">Continuer</div>
+        <div class="ghost">Tout pointer</div>
+      </div>
+    </div>
+    <figcaption><h2>2. Ce qui traîne</h2><p>Seulement les transactions non pointées du mois. S’il n’y en a aucune, l’étape est sautée. Un choix par ligne, rien d’obligatoire : « Continuer » laisse le reste tel quel.</p></figcaption>
+  </figure>
+
+  <!-- 3. Le mois en bref + report -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● 5G ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill">2 sur 3</span></div>
+        <div class="title">Novembre en bref</div>
+        <div class="sub">+662,51 € au lieu des +510,01 € prévus</div>
+        <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+      </div>
+      <div class="sheet">
+        <div class="sh"><h4>Pourquoi 152,50 € de mieux</h4></div>
+        <div class="card why">
+          <div><span>🛒 Courses, moins que prévu</span><span class="amt pos">+38 €</span></div>
+          <div><span>🩺 Mutuelle, rentrée non prévue</span><span class="amt pos">+128,50 €</span></div>
+          <div><span>🍹 Sorties, dépassement</span><span class="amt neg">−14 €</span></div>
+        </div>
+        <div class="sh"><h4>Reporter sur décembre</h4><small>Tout · Rien</small></div>
+        <div class="list">
+          <div class="li"><span class="chk on"><svg class="ico" style="width:14px;height:14px"><use href="#check"/></svg></span><div class="nm"><b>Courses</b><small>450 € deviennent 488 €</small></div><div class="amt pos">+38 €</div></div>
+          <div class="li"><span class="chk on"><svg class="ico" style="width:14px;height:14px"><use href="#check"/></svg></span><div class="nm"><b>Transport</b><small>80 € deviennent 92,40 €</small></div><div class="amt pos">+12,40 €</div></div>
+          <div class="li"><span class="chk"></span><div class="nm"><b>Sorties</b><small>Le dépassement réduirait décembre</small></div><div class="amt neg">−14 €</div></div>
+        </div>
+        <div class="list"><div class="li"><div class="nm"><b>Faire pareil à chaque clôture</b><small>Modifiable dans Réglages › Budget</small></div><span class="tog"></span></div></div>
+        <div class="cta">Continuer</div>
+      </div>
+    </div>
+    <figcaption><h2>3. Le mois en bref et le report (point 14)</h2><p>L’écart expliqué en trois lignes au plus, les plus fortes. Puis les enveloppes à reporter : cochées une à une, tout ou rien, et l’option pour que ce choix se refasse tout seul aux clôtures suivantes.</p></figcaption>
+  </figure>
+
+  <!-- 4. Une phrase pour décembre -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● 5G ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="pill">3 sur 3</span></div>
+        <div class="title">Une chose à changer en décembre&nbsp;?</div>
+        <div class="sub">Facultatif. Moni vous la rappellera début décembre.</div>
+        <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      </div>
+      <div class="sheet">
+        <div class="field">Moins de sorties le vendredi<span class="caret"></span></div>
+        <div class="chips"><span>Sorties : viser 120 €</span><span>Pointer chaque semaine</span><span>Rien, c’était bien</span></div>
+        <div class="cta">Clôturer novembre</div>
+        <div class="kb">
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i class="m" style="width:44px"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="m" style="width:44px"></i></div>
+          <div><i class="m"></i><i class="w"></i><i class="m"></i></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>4. La phrase pour soi (point 78)</h2><p>Un champ libre, des suggestions tirées du mois (la catégorie dépassée). Dans un espace partagé, la phrase est visible des deux et signée de son auteur.</p></figcaption>
+  </figure>
+
+  <!-- 5. Bilan + note -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● 5G ▮</span></div>
+      <div class="done">
+        <div class="badge">🎉</div>
+        <h3>Novembre clôturé</h3>
+        <p>152,50 € de mieux que prévu.<br>50,40 € reportés sur décembre.</p>
+        <div class="stats">
+          <div><small>Épargné</small><b>+300 €</b></div>
+          <div><small>Taux d’épargne</small><b>10,2 %</b></div>
+          <div><small>Dépenses</small><b>620,10 €</b></div>
+          <div><small>Enveloppes tenues</small><b>7 sur 8</b></div>
+        </div>
+        <div class="pill" style="margin-top:16px;background:var(--nov-ink);color:var(--nov);height:44px;padding:0 20px">Partager le bilan</div>
+      </div>
+      <div class="dim"></div>
+      <div class="alert">
+        <div class="in">
+          <div class="ic">M</div>
+          <b>Vous aimez Moni&nbsp;?</b>
+          <p>Touchez une étoile pour la noter dans l’App Store.</p>
+          <div class="stars">☆☆☆☆☆</div>
+        </div>
+        <div class="bt">Plus tard</div>
+      </div>
+    </div>
+    <figcaption><h2>5. Le bilan, puis la note (point 69)</h2><p>Le bilan existant, en plein écran. La fenêtre de note est celle d’Apple (3 fois par an au plus) : seulement si le mois finit dans le vert, et jamais deux fois de suite. Sinon, rien.</p></figcaption>
+  </figure>
+
+  <!-- 6. Début décembre -->
+  <figure>
+    <div class="phone dec">
+      <div class="sb"><span>9:41</span><span>●●● 5G ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill">Décembre</span><span class="pill round">B</span></div>
+        <div class="lbl">Sur vos comptes courants</div>
+        <div class="big">2 941,70 €</div>
+        <div class="sub">Salaire reçu aujourd’hui</div>
+      </div>
+      <div class="sheet">
+        <div class="letter">
+          <div class="q">«</div>
+          <div><b>Vous vous étiez dit</b><p>Moins de sorties le vendredi. Baptist, le 4 déc.</p><div class="meter">Sorties en novembre : 134 €, dont 96 € le vendredi</div></div>
+        </div>
+        <div class="prep">
+          <div style="flex:1"><b>Préparer décembre</b><small>Revenus, factures, enveloppes, épargne</small></div>
+          <svg class="ico"><use href="#right"/></svg>
+        </div>
+        <div class="sh"><h4>Enveloppes</h4><small>reports inclus</small></div>
+        <div class="list">
+          <div class="li"><div class="em" style="background:var(--exp)">🛒</div><div class="nm"><b>Courses</b><small>450 € + 38 € reportés</small></div><div class="amt">488 €</div></div>
+          <div class="li"><div class="em" style="background:var(--exp)">🚌</div><div class="nm"><b>Transport</b><small>80 € + 12,40 € reportés</small></div><div class="amt">92,40 €</div></div>
+        </div>
+      </div>
+    </div>
+    <figcaption><h2>6. Le mois suivant</h2><p>La phrase revient en haut de l’accueil pendant quelques jours (fermable), avec le chiffre qui s’y rapporte quand Moni le trouve. Juste dessous, l’assistant « Préparer décembre » (V2-01). Les reports se voient dans l’enveloppe.</p></figcaption>
+  </figure>
+
+  <!-- 7. Mois clôturé : modifier quand même -->
+  <figure>
+    <div class="phone nov">
+      <div class="sb"><span>9:41</span><span>●●● 5G ▮</span></div>
+      <div class="top">
+        <div class="bar"><span class="pill round"><svg class="ico"><use href="#back"/></svg></span><span class="lock"><svg class="ico" style="width:13px;height:13px"><use href="#lock"/></svg>Novembre clôturé</span></div>
+        <div class="title">Pharmacie</div>
+        <div class="big" style="font-size:40px;margin-top:6px">23 €</div>
+        <div class="sub">28 nov. · Compte courant · Santé</div>
+      </div>
+      <div class="sheet">
+        <div class="list">
+          <div class="li"><div class="nm"><b>Montant</b></div><div class="amt">23 €</div></div>
+          <div class="li"><div class="nm"><b>Date</b></div><div class="amt">28 nov. 2026</div></div>
+          <div class="li"><div class="nm"><b>Catégorie</b></div><div class="amt">Santé</div></div>
+        </div>
+      </div>
+      <div class="dim"></div>
+      <div class="alert">
+        <div class="in" style="padding-top:22px">
+          <b>Novembre est clôturé</b>
+          <p>Modifier cette transaction change le bilan de novembre et les reports de décembre.</p>
+        </div>
+        <div class="two" style="border-top:1px solid #D7D7DB"><span style="color:#0A84FF">Annuler</span><span style="color:#0A84FF;font-weight:600">Modifier</span></div>
+      </div>
+    </div>
+    <figcaption><h2>7. Un mois clôturé reste modifiable</h2><p>Pas de blocage : une question avant la première modification, puis on édite normalement. Les reports se recalculent. « Rouvrir novembre » existe aussi dans Budget pour tout reprendre.</p></figcaption>
+  </figure>
+</div>
+
+<div class="legend">
+  <div><b>Une clôture pour l’espace</b><p>Si Lola clôture, c’est clôturé pour vous deux. L’autre voit « Novembre clôturé par Lola » et le bilan.</p></div>
+  <div><b>Jamais obligatoire</b><p>Un mois non clôturé fonctionne comme aujourd’hui. Pas de report sans clôture, sauf si l’option « à chaque clôture » est activée et qu’on clôture.</p></div>
+  <div><b>Réglages › Budget</b><p>Report automatique des enveloppes (oui / non, lesquelles), rappel de clôture (oui / non), phrase du mois (oui / non).</p></div>
+</div>
+</div>

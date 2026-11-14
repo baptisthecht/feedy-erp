@@ -1,0 +1,157 @@
+<title>Aide à la déclaration</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Point 47 : aide à la déclaration d'impôts. Style Saison, avril 2027 (déclaration des revenus 2026), données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --apr:#E8DCC8; --apr-ink:#3D2F1A; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6; --box:#E8DFF5; --box-ink:#4A3A6B;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:82ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--apr);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.phone.white{background:var(--sheet)}
+.head{padding:44px 18px 0;color:var(--apr-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font:700 14px var(--text);flex:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.nav{padding:46px 16px 8px;display:flex;align-items:center;gap:10px}
+.nav b{font:800 21px var(--display)}
+.group{background:var(--card);border-radius:16px;margin:0 14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font:600 14px var(--text)}
+.item:first-child{border-top:0}
+.item small{display:block;font:500 12px var(--text);color:var(--soft);margin-top:2px}
+.foot{margin:6px 26px 14px;font:500 12px var(--text);color:var(--soft);line-height:1.45}
+.sh{margin:14px 26px 6px;font:700 12px var(--text);color:var(--soft)}
+.opt{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-top:1px solid var(--line);font:600 13.5px var(--text)}
+.opt:first-child{border-top:0}
+.opt .ck{color:var(--pos);font-weight:800}
+.box{font:800 11px var(--display);background:var(--box);color:var(--box-ink);border-radius:7px;padding:3px 7px;white-space:nowrap}
+.sug{background:var(--pos-bg);color:var(--pos);border-radius:12px;padding:9px 12px;font:600 12.5px var(--text);margin:0 14px}
+.hcard{background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.hcard .h{display:flex;gap:10px;align-items:center}
+.hcard .ic{width:40px;height:40px;border-radius:12px;background:var(--box);display:grid;place-items:center;font-size:19px;flex:none}
+.hcard b{font:800 15.5px var(--display)}
+.hcard p{margin:0;font:500 13px var(--text);color:var(--soft);line-height:1.45}
+.btn{background:var(--ink);color:#fff;border-radius:16px;text-align:center;font:700 14.5px var(--text);padding:12px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.tax{display:flex;flex-direction:column;gap:5px;padding:11px 0;border-top:1px solid var(--line)}
+.tax:first-child{border-top:0}
+.tax .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tax .n{font:700 14px var(--text)}
+.tax .v{font:800 16px var(--display);font-variant-numeric:tabular-nums}
+.tax .m{display:flex;justify-content:space-between;font:600 12px var(--text);color:var(--soft)}
+.tax .m b{color:var(--pos)}
+.warnline{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:9px 11px;font:600 12px var(--text);line-height:1.4}
+.pay{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font:600 13px var(--text)}
+.pay:first-child{border-top:0}
+.pay small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.pay b{font:800 14px var(--display)}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Aide à la déclaration</h1>
+  <p>Point 47. Une catégorie peut porter un avantage fiscal (dons, garde d’enfant, emploi à domicile, épargne retraite…). Au moment de déclarer, Moni rassemble les totaux de l’année, la case indicative et les paiements, avec leurs justificatifs. Montants indicatifs, rien n’est rempli à votre place. Avril 2027, revenus 2026, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone white">
+      <div class="nav"><span class="rb" style="background:var(--card)">‹</span><b>❤️ Dons</b></div>
+      <div class="sh">Avantage fiscal</div>
+      <div class="sug">Moni propose : « Dons aux associations » (nom de la catégorie).</div>
+      <div class="group" style="margin-top:10px">
+        <div class="opt"><span>Aucun</span></div>
+        <div class="opt"><span>Dons aux associations <span class="box">7UF</span></span><span class="ck">✓</span></div>
+        <div class="opt"><span>Dons, aide aux personnes en difficulté <span class="box">7UD</span></span></div>
+        <div class="opt"><span>Frais de garde (moins de 6 ans) <span class="box">7GA</span></span></div>
+        <div class="opt"><span>Emploi à domicile <span class="box">7DB</span></span></div>
+        <div class="opt"><span>Épargne retraite (PER) <span class="box">6NS</span></span></div>
+        <div class="opt"><span>Cotisations syndicales <span class="box">7AC</span></span></div>
+        <div class="opt"><span>Pension alimentaire versée <span class="box">6GU</span></span></div>
+      </div>
+      <div class="foot">Pays de déclaration : France (réglable dans Plus › Impôts ; Belgique : titres-services, garde, dons de 40 € et plus, épargne-pension…).</div>
+    </div>
+    <div class="cap">1. Dans la fiche d’une catégorie : l’avantage fiscal (proposé d’après le nom), avec sa case indicative. Une dépense isolée peut aussi être cochée dans la saisie.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head">
+        <div style="font:800 40px var(--display);letter-spacing:-1px;margin-top:10px">Avril</div>
+        <div style="font:600 12px var(--text);opacity:.75">jour 12 sur 30</div>
+      </div>
+      <div class="sheet" style="top:170px">
+        <div class="hcard">
+          <div class="h"><span class="ic">🧾</span><b>Votre déclaration 2026 : ce que Moni a trouvé</b></div>
+          <p>3 avantages, 3 300 € de paiements, environ 1 690 € d’avantage fiscal. À reporter sur votre déclaration avant fin mai.</p>
+          <div class="btn">Voir le récapitulatif</div>
+        </div>
+        <div class="card"><div class="k">Enveloppes</div></div>
+      </div>
+    </div>
+    <div class="cap">2. En avril et mai, une carte sur l’accueil (masquable) ; le récapitulatif reste aussi dans Plus › Impôts.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span style="font:700 15px var(--text)">Déclaration 2026</span><span class="rb">⋯</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="card">
+          <div class="tax"><div class="t"><span class="n">Dons aux associations</span><span class="box">7UF</span></div><div class="t"><span class="m" style="flex:1"><span>6 paiements</span></span><span class="v">240&nbsp;€</span></div><div class="m"><span>Réduction d’impôt 66 %</span><b>≈ 158 €</b></div></div>
+          <div class="tax"><div class="t"><span class="n">Emploi à domicile</span><span class="box">7DB</span></div><div class="t"><span class="m" style="flex:1"><span>12 paiements · ménage</span></span><span class="v">1&nbsp;860&nbsp;€</span></div><div class="m"><span>Crédit d’impôt 50 %</span><b>≈ 930 €</b></div></div>
+          <div class="tax"><div class="t"><span class="n">Frais de garde (moins de 6 ans)</span><span class="box">7GA</span></div><div class="t"><span class="m" style="flex:1"><span>10 paiements · crèche</span></span><span class="v">1&nbsp;200&nbsp;€</span></div><div class="m"><span>Crédit d’impôt 50 %</span><b>≈ 600 €</b></div></div>
+        </div>
+        <div class="warnline">Montants indicatifs, d’après vos saisies. Retirez les aides reçues (CAF, CESU préfinancé) et vérifiez les cases sur impots.gouv.fr.</div>
+        <div style="display:flex;gap:8px;margin-top:auto"><div class="btn ghost" style="flex:1">Exporter (PDF)</div><div class="btn" style="flex:1">Partager</div></div>
+      </div>
+    </div>
+    <div class="cap">3. Le récapitulatif : par avantage, la case, le total, le nombre de paiements et l’avantage estimé. Export PDF ou CSV à garder avec ses reçus.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span style="font:700 15px var(--text)">Dons aux associations</span><span class="box">7UF</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="card">
+          <div class="pay"><span>Restos du Cœur<small>15 déc. · 📎 reçu fiscal</small></span><b>60&nbsp;€</b></div>
+          <div class="pay"><span>Croix-Rouge<small>2 oct. · 📎 reçu fiscal</small></span><b>50&nbsp;€</b></div>
+          <div class="pay"><span>Médecins du Monde<small>14 juin · reçu manquant</small></span><b>40&nbsp;€</b></div>
+          <div class="pay"><span>WWF<small>chaque trimestre · 3 paiements</small></span><b>90&nbsp;€</b></div>
+        </div>
+        <div class="warnline" style="background:var(--card);color:var(--soft)">Les Restos du Cœur relèvent souvent de l’aide aux personnes en difficulté (7UD, 75 %) : vérifiez le reçu, et déplacez le paiement d’un toucher si besoin.</div>
+        <div class="btn ghost" style="margin-top:auto">Ajouter un reçu manquant</div>
+      </div>
+    </div>
+    <div class="cap">4. Le détail d’un avantage : chaque paiement, son justificatif (photo jointe à la transaction) ou « reçu manquant ».</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Avantage fiscal par catégorie (proposé d’après le nom), ou par transaction ; pays de déclaration France ou Belgique.</li>
+    <li>Totaux de l’année civile précédente ; taux et cases de l’année, mis à jour avec l’app (indicatifs, plafonds rappelés, pas appliqués au calcul).</li>
+    <li>Rien n’est envoyé ni rempli : récapitulatif, export PDF / CSV, partage.</li>
+    <li>Plus tard : frais réels kilométriques (il faudrait saisir les trajets), calcul de l’impôt.</li>
+  </ul>
+</div>
+</div>

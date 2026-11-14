@@ -1,0 +1,135 @@
+<title>Garanties</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Proposition 43 : garanties des achats (facture, durée, rappel avant la fin). Style Saison, novembre,
+   données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#E4DDD5; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --warn:#C2760C; --warn-bg:#FFF0D6;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:80ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:100%}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;max-width:100%;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.k{font:700 11px var(--text);color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:2px 14px}
+.f{display:flex;justify-content:space-between;align-items:center;min-height:44px;font:600 13.5px var(--text);border-top:1px solid var(--sheet);gap:10px}
+.f:first-child{border-top:0}
+.f .v{color:var(--soft)} .f .v.on{color:var(--ink)}
+.ring{outline:2px solid var(--ink);outline-offset:3px;border-radius:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg span{border-radius:99px;padding:7px 12px;font:700 12.5px var(--text);background:var(--sheet);border:1px solid var(--line)}
+.seg span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hint{background:var(--warn-bg);border-radius:14px;padding:10px 12px;font:600 12.5px var(--text);display:flex;gap:8px;align-items:center}
+.hint b{margin-left:auto;font:700 12px var(--text);background:var(--ink);color:#fff;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.big{font:800 36px var(--display);letter-spacing:-1px}
+.w{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.w:first-child{border-top:0}
+.ic{width:38px;height:38px;border-radius:11px;background:var(--sheet);display:grid;place-items:center;font-size:18px;flex:none}
+.w .t{flex:1;font:700 13.5px var(--text);min-width:0} .w .t small{display:block;font:500 11px var(--text);color:var(--soft)}
+.bar{height:5px;border-radius:5px;background:var(--neutral);margin-top:5px;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--ink)}
+.bar i.end{background:var(--warn)}
+.doc{width:30px;height:38px;border-radius:6px;background:var(--sheet);border:1px solid var(--line);display:grid;place-items:center;font-size:14px;flex:none}
+.tag{font:700 10.5px var(--text);border-radius:99px;padding:3px 8px;background:var(--warn-bg);color:var(--warn)}
+.done{opacity:.5}
+.lock{position:absolute;inset:0;background:linear-gradient(180deg,#5B7FA3,#2E4A6B);padding:70px 14px 0;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff}
+.lock .time{font:700 64px var(--display);letter-spacing:-2px}
+.lock .date{font:600 15px var(--text);opacity:.9;margin-bottom:22px}
+.notif{width:100%;background:rgba(255,255,255,.85);color:var(--ink);border-radius:20px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
+.notif .app{display:flex;justify-content:space-between;font:600 11px var(--text);color:var(--soft)}
+.notif b{font:700 13.5px var(--text)} .notif span{font:500 13px var(--text);line-height:1.35}
+.note{font:500 11.5px var(--text);color:var(--soft);line-height:1.45}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Garanties</h1>
+  <p>Proposition 43. Une garantie, c’est une transaction avec sa facture, une durée et un rappel avant la fin. Tout est rangé dans Plus › Garanties. Novembre 2026, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Transaction</span><span class="rb">Modifier</span></div>
+        <div class="big" style="margin-top:10px">−649&nbsp;€</div>
+        <div style="font:600 12.5px var(--text);opacity:.8">Lave-linge · Darty · 12 nov.</div></div>
+      <div class="sheet" style="top:170px">
+        <div class="hint">🧾 Garder la garantie de cet achat ?<b>2 ans</b></div>
+        <div class="card">
+          <div class="f"><span>Catégorie</span><span class="v on">🏠 Maison</span></div>
+          <div class="f"><span>Compte</span><span class="v on">Compte courant</span></div>
+          <div class="f ring"><span>Garantie</span><span class="v on">2 ans · jusqu’au 12 nov. 2028</span></div>
+          <div class="f"><span>Facture</span><span class="v on">📄 facture-darty.pdf</span></div>
+        </div>
+        <div class="k">Durée</div>
+        <div class="seg"><span>Aucune</span><span>1 an</span><span class="on">2 ans</span><span>3 ans</span><span>5 ans</span><span>Autre…</span></div>
+        <div class="note">2 ans : la garantie légale en France et en Belgique. Rappel un mois avant la fin, à 9 h.</div>
+      </div>
+    </div>
+    <div class="cap">1. La fiche d’un achat de plus de 150 € (Maison, Shopping, Multimédia…) : Moni propose de garder la garantie. Un champ « Garantie » avec la durée, et la facture en pièce jointe.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">‹</span><span>Garanties</span><span class="rb">+</span></div></div>
+      <div class="sheet" style="top:96px">
+        <div class="k">En cours · 4</div>
+        <div class="card">
+          <div class="w"><span class="ic">📺</span><span class="t">Télévision<small>899 € · fin le 2 janv. 2027</small><div class="bar"><i class="end" style="width:96%"></i></div></span><span class="tag">2 mois</span></div>
+          <div class="w"><span class="ic">💻</span><span class="t">Ordinateur<small>1 249 € · encore 14 mois</small><div class="bar"><i style="width:42%"></i></div></span><span class="doc">📄</span></div>
+          <div class="w"><span class="ic">🫧</span><span class="t">Lave-linge<small>649 € · encore 24 mois</small><div class="bar"><i style="width:2%"></i></div></span><span class="doc">📄</span></div>
+          <div class="w"><span class="ic">🚲</span><span class="t">Vélo<small>480 € · encore 3 ans</small><div class="bar"><i style="width:30%"></i></div></span><span class="doc">📄</span></div>
+        </div>
+        <div class="k">Terminées</div>
+        <div class="card done">
+          <div class="w"><span class="ic">📱</span><span class="t">Téléphone<small>fin le 4 sept. 2026</small></span><span class="doc">📄</span></div>
+        </div>
+        <div class="note">« + » : ajouter une garantie à un achat déjà saisi (on le choisit dans la liste).</div>
+      </div>
+    </div>
+    <div class="cap">2. Plus › Garanties : celles en cours, la plus proche de la fin en haut (orange dans les 3 derniers mois), la facture à un toucher. Les terminées en dessous, estompées.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="lock">
+        <div class="time">9:00</div><div class="date">mercredi 2 décembre</div>
+        <div class="notif"><div class="app"><span>MONI</span><span>maintenant</span></div>
+          <b>Télévision : garantie jusqu’au 2 janvier</b>
+          <span>Un souci à signaler ? C’est le moment. La facture est dans Moni.</span></div>
+      </div>
+    </div>
+    <div class="cap">3. Le rappel, un mois avant la fin. Le toucher ouvre la garantie avec sa facture, prête à envoyer au vendeur.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Une garantie = une transaction + une durée (1, 2, 3, 5 ans ou autre) ; la date de fin part de la date d’achat. Facture : les pièces jointes existantes.</li>
+    <li>Proposée d’elle-même pour une dépense de 150 € ou plus dans une catégorie d’objets (Maison, Shopping, Multimédia, Électroménager, Sport) ; « Pas maintenant » la fait disparaître.</li>
+    <li>Rappel un mois avant la fin, à 9 h ; désactivable dans Notifications.</li>
+    <li>Partagée dans l’espace : les deux membres voient les garanties et les factures.</li>
+  </ul>
+</div>
+</div>

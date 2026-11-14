@@ -1,0 +1,60 @@
+/* Habillage commun des pages de maquettes d'écrans (cadres, légendes). Ce ne sont pas des composants du produit. */
+html, body{ height: 100%; }
+.in{ max-width: 1300px; margin: 0 auto; }
+.head{ display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.head img{ height: 26px; display: block; }
+.line{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.crumbs{ margin-top: 18px; font-size: var(--fd-caption); font-weight: 600; }
+.phones{ display: flex; gap: 36px 22px; flex-wrap: wrap; align-items: flex-start; padding-top: 28px; }
+.shot{ display: flex; flex-direction: column; gap: 12px; width: 300px; }
+.shot figcaption{ font-size: var(--fd-caption); color: var(--fd-ink-soft); }
+.shot figcaption b{ display: block; color: var(--fd-ink); font-size: var(--fd-body); }
+figure{ margin: 0; }
+/* Téléphone 390 x 844, montré à 77 % */
+.phone-w{ width: 300px; height: 650px; }
+.phone{ width: 390px; height: 844px; transform: scale(.770); transform-origin: 0 0; border-radius: 48px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: var(--fd-tint); color: var(--fd-ink); box-shadow: 0 0 0 9px var(--fd-ink); font-size: var(--fd-body); }
+[data-theme="dark"] .phone{ box-shadow: 0 0 0 9px #3A3D45; }
+.phone .fd-screen-top{ padding-top: 52px; }
+.phone .fd-sheet{ flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding-bottom: 96px; }
+.phone .fd-sheet > *{ flex: none; }
+.phone-foot{ position: absolute; left: 16px; right: 16px; bottom: 22px; }
+.notes{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; padding: 36px 0 20px; }
+.notes ul{ margin: 6px 0 0; padding-left: 18px; }
+.notes li{ margin-bottom: 3px; }
+/* Fiche plein écran : une grande photo en haut, la feuille monte dessus */
+.phone .hero-photo{ flex: none; height: 300px; position: relative; background: var(--fd-neutral); }
+.phone .hero-photo img{ display: block; width: 100%; height: 100%; object-fit: cover; }
+.phone .hero-photo .fd-round{ position: absolute; top: 52px; left: 16px; color: #1B1714; }
+.phone .hero-photo .fd-round::before{ background: rgba(255,255,255,.88); }
+.phone .hero-photo + .fd-sheet{ margin-top: -34px; position: relative; }
+.phone-foot.is-row{ display: flex; align-items: center; gap: 10px; }
+.phone-foot.is-row .fd-btn{ flex: 1; box-shadow: var(--fd-shadow-float); }
+.phone-foot.is-row .fd-stepper{ box-shadow: var(--fd-shadow-float); background: var(--fd-bg); padding: 4px; }
+.phone-foot.is-row .fd-stepper button{ background: var(--fd-card); width: 46px; height: 46px; }
+.phone-foot.is-row .fd-stepper output{ min-width: 30px; font-size: 17px; }
+/* Panneau qui monte du bas, montré figé dans une maquette (dans le produit, c'est l'élément <dialog>) */
+.voile{ position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-end; background: var(--fd-backdrop); }
+.voile .fd-dialog-body{ width: 100%; background: var(--fd-bg); border-radius: var(--fd-r-sheet) var(--fd-r-sheet) 0 0; padding-bottom: 34px; }
+.voile .fd-dialog-actions{ flex-direction: column; }
+/* Fiche repliable dans un cadre de téléphone : la photo part sous la fausse barre d'état */
+.phone .fd-fiche-back{ top: 50px; }
+.phone .fd-fiche{ --_bar: 104px; }
+.phone .fd-fiche-bar{ align-items: flex-end; padding-bottom: 10px; }
+.phone .fd-fiche-img{ top: calc(var(--p) * 50px); }
+.phone .fd-fiche .fd-sheet{ padding-bottom: 110px; }
+/* ---------- Grands écrans : PC, tablette, écran de cuisine ---------- */
+.larges{ display: flex; flex-direction: column; gap: 34px; padding-top: 28px; }
+.shot-l{ display: flex; flex-direction: column; gap: 10px; }
+.shot-l figcaption{ font-size: var(--fd-caption); color: var(--fd-ink-soft); }
+.shot-l figcaption b{ color: var(--fd-ink); font-size: var(--fd-body); margin-right: 6px; }
+.large{ position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 6px var(--fd-ink); margin: 6px; font-size: var(--fd-body); color: var(--fd-ink); background: var(--fd-bg); }
+[data-theme="dark"] .large{ box-shadow: 0 0 0 6px #3A3D45; }
+.large .fd-app{ min-height: 640px; }
+.large.is-tab{ width: 1024px; max-width: calc(100% - 12px); margin-inline: auto; }
+.large.is-tab .fd-app, .large.is-kds{ min-height: 720px; }
+.cols{ display: grid; gap: 28px; margin-top: 18px; align-items: start; }
+.col{ display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.scroll{ display: flex; gap: 8px; overflow-x: auto; }
+.voile-c{ position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--fd-backdrop); }
+.voile-c .fd-dialog-body{ width: min(440px, calc(100% - 40px)); background: var(--fd-bg); border-radius: var(--fd-r-sheet); box-shadow: var(--fd-shadow-float); }
+.toast-c{ position: absolute; left: 0; right: 0; bottom: 20px; z-index: 6; display: flex; justify-content: center; }

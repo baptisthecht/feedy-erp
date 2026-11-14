@@ -1,0 +1,146 @@
+<title>Demande par Wero</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Retour du 8 nov. : demander un remboursement par Wero (numéro de téléphone, ouvrir Wero), en plus du QR SEPA.
+   Style Saison, novembre, données inventées. Page claire volontaire. */
+:root{
+  --page:#EFEAE5; --page-ink:#1B1714; --page-soft:#6F6760;
+  --tint:#F2CDBE; --tint-ink:#3A1D13; --chip:rgba(255,255,255,.55);
+  --sheet:#FFFFFF; --card:#F5F2EE; --line:#ECE6DE; --neutral:#E4DDD5; --ink:#1B1714; --soft:#6F6760;
+  --pos:#13734A; --pos-bg:#DCEFE2; --wero:#FFE14D; --wero-ink:#1B1714; --imsg:#0A84FF;
+  --display:'Gabarito','Avenir Next',system-ui,sans-serif; --text:'Figtree',-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--page-ink);font-family:var(--text);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 48px}
+.wrap{max-width:1420px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font:800 34px/1.1 var(--display);margin:0 0 8px}
+header p{margin:0;max-width:82ch;color:var(--page-soft);font-size:15px;line-height:1.5}
+.row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.cap{font:600 13px var(--text);color:var(--page-soft);text-align:center;max-width:320px;line-height:1.4}
+.phone{width:320px;height:692px;border-radius:46px;overflow:hidden;position:relative;background:var(--tint);border:6px solid #1B1714;box-shadow:0 18px 44px rgba(0,0,0,.16);color:var(--ink)}
+.head{padding:44px 18px 0;color:var(--tint-ink)}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 15px var(--text)}
+.rb{min-width:32px;height:32px;border-radius:99px;background:var(--chip);display:grid;place-items:center;font:700 13px var(--text);padding:0 10px}
+.amount{font:800 44px var(--display);text-align:center;margin-top:10px}
+.sub{font:600 12.5px var(--text);text-align:center;opacity:.75}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border-radius:28px 28px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.k{font:700 11px var(--text);color:var(--soft)}
+.wrow{display:flex;align-items:center;gap:10px}
+.wlogo{width:36px;height:36px;border-radius:11px;background:var(--wero);color:var(--wero-ink);display:grid;place-items:center;font:800 13px var(--display);flex:none}
+.wrow b{font:800 15px var(--display)} .wrow small{display:block;font:500 11.5px var(--text);color:var(--soft)}
+.btn{background:var(--ink);color:#fff;border-radius:16px;text-align:center;font:700 14.5px var(--text);padding:12px}
+.btn.ghost{background:#fff;color:var(--ink);border:1.2px solid var(--ink)}
+.btn.wero{background:var(--wero);color:var(--wero-ink)}
+.qr{width:120px;height:120px;border-radius:12px;background:
+  repeating-linear-gradient(90deg,#1B1714 0 6px,#fff 6px 10px),#fff;opacity:.85;align-self:center;
+  -webkit-mask:repeating-linear-gradient(0deg,#000 0 7px,transparent 7px 11px);mask:repeating-linear-gradient(0deg,#000 0 7px,transparent 7px 11px)}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:#fff;border-radius:99px;padding:9px 14px;font:700 12.5px var(--text);white-space:nowrap}
+.field{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-top:1px solid var(--line)}
+.field:first-child{border-top:0}
+.field span{font:600 11.5px var(--text);color:var(--soft)}
+.field b{font:600 14.5px var(--text)}
+.note{font:500 12px var(--text);color:var(--soft);line-height:1.45}
+.seg{display:flex;background:var(--neutral);border-radius:10px;padding:2px}
+.seg span{flex:1;text-align:center;font:600 12.5px var(--text);padding:8px 0;border-radius:8px}
+.seg span.on{background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.msgs{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column}
+.msgs .bar{padding:48px 16px 10px;text-align:center;font:700 14px -apple-system,sans-serif;border-bottom:1px solid #eee}
+.bubble{align-self:flex-end;max-width:84%;background:var(--imsg);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 12px;margin:14px 12px 0;font:400 13.5px/1.4 -apple-system,sans-serif;white-space:pre-line}
+.legend{background:var(--sheet);border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.55;max-width:92ch;color:var(--ink)}
+.legend b{font-family:var(--display)}
+.legend ul{margin:6px 0 0;padding-left:18px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Demander par Wero</h1>
+  <p>Retour du 8 novembre. Wero ne permet pas à une autre app de créer ses QR codes : Moni propose donc Wero par le numéro de téléphone (marche partout, Belgique et France) et un bouton « Ouvrir Wero » pour faire la demande dans l’app de la banque. Le QR de virement reste là pour ceux qui le lisent. Léa doit 23 €, données inventées.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Fermer</span><span>Vos moyens de paiement</span><span class="rb" style="opacity:0">x</span></div></div>
+      <div class="sheet" style="top:100px">
+        <div class="note">Une seule fois. Gardés dans le trousseau de cet iPhone, jamais dans iCloud ni visibles par les autres membres.</div>
+        <div class="card">
+          <div class="wrow"><span class="wlogo">W</span><span><b>Wero</b><small>le numéro lié à votre Wero</small></span></div>
+          <div class="field"><span>Téléphone</span><b>06 12 34 56 78</b></div>
+        </div>
+        <div class="card">
+          <div class="wrow"><span class="wlogo" style="background:#E4DDD5">€</span><span><b>Virement</b><small>pour le QR code et le message</small></span></div>
+          <div class="field"><span>IBAN</span><b>FR76 3000 6000 0112 3456 7890 189</b></div>
+          <div class="field"><span>Titulaire</span><b>Camille Martin</b></div>
+        </div>
+        <div class="note">L’un ou l’autre suffit.</div>
+        <div class="btn" style="margin-top:auto">Enregistrer sur cet iPhone</div>
+      </div>
+    </div>
+    <div class="cap">1. Première demande : on note son numéro Wero, son IBAN, ou les deux. Rien d’obligatoire en plus.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Fermer</span><span>Demander à Léa</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="amount">23,00&nbsp;€</div><div class="sub">resto du 8 nov.</div></div>
+      <div class="sheet" style="top:186px">
+        <div class="seg"><span class="on">Wero</span><span>QR virement</span></div>
+        <div class="card">
+          <div class="wrow"><span class="wlogo">W</span><span style="flex:1"><b>Par Wero</b><small>Léa vous envoie 23 € au 06 12 34 56 78</small></span></div>
+          <div class="btn wero">Ouvrir Wero</div>
+          <div class="note">Pour créer la demande ou le QR Wero dans l’app de votre banque. Le montant est copié.</div>
+        </div>
+        <div class="btn" style="margin-top:auto">Envoyer la demande</div>
+        <div class="note" style="text-align:center">Par Messages, WhatsApp… avec Wero et l’IBAN.</div>
+      </div>
+      <div class="toast">23,00 copié</div>
+    </div>
+    <div class="cap">2. L’écran de demande s’ouvre sur Wero (ou sur ce qui a servi la dernière fois). « Ouvrir Wero » copie le montant et passe dans l’app de la banque ou dans Wero.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="head"><div class="top2"><span class="rb">Fermer</span><span>Demander à Léa</span><span class="rb" style="opacity:0">x</span></div>
+        <div class="amount">23,00&nbsp;€</div><div class="sub">resto du 8 nov.</div></div>
+      <div class="sheet" style="top:186px">
+        <div class="seg"><span>Wero</span><span class="on">QR virement</span></div>
+        <div class="card" style="align-items:center">
+          <div class="qr"></div>
+          <div class="note" style="text-align:center">Léa le scanne avec son app bancaire : le virement de 23 € est déjà rempli. Lu par la plupart des banques belges et allemandes, par certaines en France.</div>
+        </div>
+        <div class="btn" style="margin-top:auto">Envoyer la demande</div>
+      </div>
+    </div>
+    <div class="cap">3. Le QR de virement (SEPA) d’aujourd’hui, dans le second onglet.</div>
+  </div>
+
+  <div class="col">
+    <div class="phone">
+      <div class="msgs">
+        <div class="bar">Léa</div>
+        <div class="bubble">Coucou ! Pour le resto du 8 nov., tu me dois 23,00 €.
+Par Wero : 06 12 34 56 78
+Ou par virement : FR76 3000 6000 0112 3456 7890 189 (Camille Martin)
+Merci 🙏</div>
+      </div>
+    </div>
+    <div class="cap">4. « Envoyer la demande » : le message prêt, avec le numéro Wero en premier. « Demandé le … » s’affiche dans Moni une fois envoyé.</div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Les règles</b>
+  <ul>
+    <li>Moni ne fabrique pas de QR Wero : Wero ne l’ouvre pas aux autres apps. Si un jour c’est possible, il remplacera le bouton.</li>
+    <li>Numéro Wero et IBAN : facultatifs, l’un ou l’autre ; dans le trousseau de l’iPhone seulement.</li>
+    <li>« Ouvrir Wero » : ouvre l’app Wero si elle est installée, sinon propose l’App Store ; le montant est copié pour le coller.</li>
+    <li>L’onglet choisi est retenu (Wero d’office si un numéro est enregistré).</li>
+  </ul>
+</div>
+</div>

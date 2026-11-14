@@ -1,0 +1,108 @@
+/* Squelette de jetons web. LES VALEURS SONT NEUTRES ET PROVISOIRES : elles servent à montrer la structure, pas un
+   style. Les remplacer par celles de la direction choisie pour le projet (tirée de son sujet).
+
+   Trois états de thème : clair par défaut, sombre du système, choix explicite par data-theme.
+   Règle : aucun composant n'écrit une couleur, une taille, un espacement, un rayon ou une ombre littérale. */
+
+:root {
+  /* Couleurs, nommées par rôle */
+  --bg: #FFFFFF;
+  --surface: #F4F4F5;        /* bloc posé sur le fond (par la teinte) */
+  --surface-2: #E9E9EC;
+  --line: #E4E4E7;
+  --ink: #18181B;
+  --ink-soft: #52525B;       /* vérifier ≥ 4,5:1 sur bg et surface */
+  --ink-faint: #71717A;      /* désactivé : vérifier aussi */
+  --action: #18181B;         /* UNE couleur d'action (à choisir pour le projet) */
+  --on-action: #FFFFFF;
+  --focus: #2563EB;          /* anneau de focus, très visible */
+  --positive: #15803D;       /* statuts seulement */
+  --alert: #B91C1C;
+  --warning: #B45309;
+  --info: #1D4ED8;
+  --ambiance: #E4E4E7;       /* l'idée forte du sujet, à un seul endroit */
+  --ambiance-ink: #18181B;
+
+  /* Typographie : 1 ou 2 familles, échelle de 6 crans, relative */
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;  /* à remplacer si une police d'affichage est choisie */
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-1: 0.8125rem;  /* légende */
+  --fs-2: 0.9375rem;  /* secondaire */
+  --fs-3: 1rem;       /* texte */
+  --fs-4: 1.25rem;    /* sous-titre */
+  --fs-5: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);   /* titre */
+  --fs-6: clamp(2rem, 1.4rem + 2.6vw, 3rem);         /* affichage */
+  --lh-text: 1.5;
+  --lh-title: 1.2;
+  --measure: 65ch;
+
+  /* Espacements : grille de 4 */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+
+  /* Rayons : trois valeurs + cercle */
+  --r-1: 6px;   /* champs, puces */
+  --r-2: 10px;  /* blocs, boutons */
+  --r-3: 16px;  /* modales, feuilles */
+  --r-full: 999px;
+
+  /* Élévation : seulement ce qui flotte */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .06), 0 1px 1px rgb(0 0 0 / .04);
+  --shadow-2: 0 8px 24px rgb(0 0 0 / .12), 0 2px 6px rgb(0 0 0 / .06);
+
+  /* Couches */
+  --z-sticky: 10; --z-menu: 20; --z-modal: 30; --z-toast: 40;
+
+  /* Mouvement */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --dur-1: 120ms;  /* retour immédiat */
+  --dur-2: 220ms;  /* transition */
+  --dur-3: 350ms;  /* grand élément */
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111113; --surface: #1A1A1D; --surface-2: #232327; --line: #2E2E33;
+    --ink: #F4F4F5; --ink-soft: #A1A1AA; --ink-faint: #8B8B94;
+    --action: #F4F4F5; --on-action: #111113; --focus: #60A5FA;
+    --positive: #4ADE80; --alert: #F87171; --warning: #FBBF24; --info: #60A5FA;
+    --ambiance: #232327; --ambiance-ink: #F4F4F5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111113; --surface: #1A1A1D; --surface-2: #232327; --line: #2E2E33;
+  --ink: #F4F4F5; --ink-soft: #A1A1AA; --ink-faint: #8B8B94;
+  --action: #F4F4F5; --on-action: #111113; --focus: #60A5FA;
+  --positive: #4ADE80; --alert: #F87171; --warning: #FBBF24; --info: #60A5FA;
+  --ambiance: #232327; --ambiance-ink: #F4F4F5;
+  color-scheme: dark;
+}
+
+/* Exemples d'usage */
+body { background: var(--bg); color: var(--ink); font: 400 var(--fs-3)/var(--lh-text) var(--font-text); }
+h1, h2, h3 { line-height: var(--lh-title); text-wrap: balance; }
+p { max-width: var(--measure); text-wrap: pretty; }
+.number { font-variant-numeric: tabular-nums; }
+
+.button-primary {
+  background: var(--action); color: var(--on-action); border: 0; border-radius: var(--r-2);
+  min-height: 44px; padding: 0 var(--s-5); font: 600 var(--fs-3) var(--font-text); cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out);
+}
+.button-primary:active { transform: scale(.98); }
+.button-primary:disabled { opacity: .5; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.field { display: grid; gap: var(--s-1); }
+.field label { font-weight: 600; font-size: var(--fs-2); }
+.field input { min-height: 44px; padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-1); background: var(--bg); color: var(--ink); font: inherit; }
+.field .error { color: var(--alert); font-size: var(--fs-2); }
+
+.row { display: flex; align-items: center; gap: var(--s-3); padding-block: var(--s-3); border-bottom: 1px solid var(--line); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

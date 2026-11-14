@@ -1,0 +1,213 @@
+<title>Aide des enveloppes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@500;600;700&display=swap">
+<style>
+/* Maquette Moni « Saison » : la feuille d'aide qui monte sur l'accueil (novembre, brique douce). */
+:root {
+  --month: #F2CDBE; --month-ink: #3A1D13;
+  --sheet: #FFFFFF; --card: #F5F2EE; --neutral: #ECE6DE;
+  --ink: #1B1714; --ink-2: #6F6760; --tick: #6F6760;
+  --warn: #C2760C; --warn-bg: #FFF0D6;
+  --alert: #B42318; --alert-bg: #FDE3DF;
+  --ok: #13734A; --ok-bg: #DCEFE2;
+  --page: #E9E4DE; --scrim: rgba(27,23,20,.38);
+  --display: "Gabarito", "Avenir Next", system-ui, sans-serif;
+  --text: "Figtree", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --month: #3A2119; --month-ink: #F2CDBE; --sheet: #0E0F12; --card: #17191E; --neutral: #262930;
+  --ink: #F4F4F6; --ink-2: #9B9DA6; --tick: #9B9DA6; --warn: #FFB547; --warn-bg: #3A2E17;
+  --alert: #FF7A6B; --alert-bg: #3A1C19; --ok: #4BD48B; --ok-bg: #163024; --page: #050506; --scrim: rgba(0,0,0,.55);
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --month: #3A2119; --month-ink: #F2CDBE; --sheet: #0E0F12; --card: #17191E; --neutral: #262930;
+  --ink: #F4F4F6; --ink-2: #9B9DA6; --tick: #9B9DA6; --warn: #FFB547; --warn-bg: #3A2E17;
+  --alert: #FF7A6B; --alert-bg: #3A1C19; --ok: #4BD48B; --ok-bg: #163024; --page: #050506; --scrim: rgba(0,0,0,.55);
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--page); color: var(--ink); font-family: var(--text); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px }
+.wrap { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; align-items: flex-start }
+.note { max-width: 330px; display: grid; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--ink-2) }
+.note h1 { font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--ink); margin: 0; text-wrap: balance }
+.note b { color: var(--ink) }
+
+/* Téléphone 390 × 844 */
+.phone { width: 390px; max-width: 100%; height: 844px; border-radius: 48px; overflow: hidden; position: relative;
+  background: var(--month); box-shadow: 0 30px 60px rgba(0,0,0,.18), 0 0 0 10px #111 }
+.home { padding: 62px 20px 0; color: var(--month-ink) }
+.home .hello { font-family: var(--display); font-weight: 800; font-size: 18px }
+.home .month { font-family: var(--display); font-weight: 800; font-size: 44px; margin-top: 18px }
+.home .sheet { position: absolute; left: 0; right: 0; top: 250px; bottom: 0; background: var(--sheet); border-radius: 34px 34px 0 0; padding: 24px 20px }
+.sec { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 800; font-size: 21px; color: var(--ink) }
+.qbtn { width: 26px; height: 26px; border-radius: 50%; background: var(--card); display: grid; place-items: center; color: var(--ink-2); border: 0 }
+.qbtn svg { width: 15px; height: 15px }
+.envs { display: flex; gap: 10px; margin-top: 14px }
+.env { width: 116px; background: var(--card); border-radius: 18px; padding: 13px; color: var(--ink) }
+.env.over { background: var(--alert-bg) }
+.env .n { font-weight: 600; font-size: 14px; margin-top: 8px }
+.env .a { font-family: var(--display); font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums }
+.env .s { font-size: 12px; color: var(--ink-2) }
+.env.over .a, .env.over .s { color: var(--alert) }
+
+.scrim { position: absolute; inset: 0; background: var(--scrim) }
+.help { position: absolute; left: 0; right: 0; bottom: 0; background: var(--sheet); border-radius: 34px 34px 0 0; padding: 10px 20px 30px; display: grid; gap: 14px }
+.grab { width: 38px; height: 5px; border-radius: 3px; background: var(--neutral); margin: 0 auto 4px }
+.help h2 { font-family: var(--display); font-weight: 800; font-size: 24px; margin: 0; text-wrap: balance }
+.lede { font-size: 15px; line-height: 1.45; color: var(--ink-2); margin: -6px 0 0 }
+
+.figure { background: var(--card); border-radius: 18px; padding: 8px 6px 12px }
+svg.gauge { width: 100%; height: auto; display: block }
+.lbl { font-family: var(--text); font-size: 12px; font-weight: 700; fill: var(--ink-2) }
+.lbl.strong { fill: var(--ink) }
+.lead { stroke: var(--ink-2); stroke-width: 1; fill: none; stroke-dasharray: 2 3 }
+.center-amt { font-family: var(--display); font-weight: 800; font-size: 26px; fill: var(--ink); font-variant-numeric: tabular-nums }
+.center-sub { font-family: var(--text); font-weight: 600; font-size: 12px; fill: var(--ink-2) }
+
+.states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; padding: 0 6px }
+.state { border: 0; border-radius: 12px; padding: 8px 6px; font: 700 13px var(--text); color: var(--ink-2); background: transparent; cursor: pointer; display: grid; gap: 2px; text-align: center }
+.state i { font-style: normal; font-weight: 500; font-size: 11px }
+.state[aria-pressed="true"] { background: var(--sheet); color: var(--ink) }
+.state[aria-pressed="true"][data-k="fast"] { color: var(--warn) }
+.state[aria-pressed="true"][data-k="over"] { color: var(--alert) }
+.state:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+.caption { min-height: 44px; font-size: 14px; line-height: 1.45; padding: 8px 10px 0; color: var(--ink) }
+
+.ok { height: 54px; border: 0; border-radius: 18px; background: var(--ink); color: var(--sheet); font: 700 17px var(--text) }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+<div class="wrap">
+  <div class="phone" aria-label="Maquette iPhone : aide des enveloppes">
+    <div class="home" aria-hidden="true">
+      <div class="hello">Bonjour</div>
+      <div class="month">Novembre</div>
+      <div class="sheet">
+        <div class="sec">Enveloppes
+          <span class="qbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
+        </div>
+        <div class="envs">
+          <div class="env over"><svg width="48" height="48" viewBox="0 0 48 48" id="mini1"></svg><div class="n">Sorties</div><div class="a">−14 €</div><div class="s">dépassé</div></div>
+          <div class="env"><svg width="48" height="48" viewBox="0 0 48 48" id="mini2"></svg><div class="n">Essence</div><div class="a">21,50 €</div><div class="s">restant</div></div>
+          <div class="env"><svg width="48" height="48" viewBox="0 0 48 48" id="mini3"></svg><div class="n">Courses</div><div class="a">87,40 €</div><div class="s">restant</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="scrim"></div>
+
+    <section class="help" aria-labelledby="t">
+      <div class="grab"></div>
+      <h2 id="t">Lire une enveloppe</h2>
+      <p class="lede">L’arc se remplit avec vos dépenses. Le petit trait avance avec les jours du mois.</p>
+
+      <div class="figure">
+        <svg class="gauge" viewBox="0 0 340 236" role="img" aria-labelledby="cap">
+          <path id="track" fill="none" stroke-width="14" stroke-linecap="round"/>
+          <path id="fill" fill="none" stroke-width="14" stroke-linecap="round"/>
+          <path id="over" fill="none" stroke-width="14" stroke-linecap="round"/>
+          <path id="tick" fill="none" stroke-width="3" stroke-linecap="round"/>
+          <!-- Annotations -->
+          <path class="lead" id="lead-tick"/>
+          <text class="lbl strong" id="lbl-tick" text-anchor="start">Aujourd’hui</text>
+          <text class="lbl" id="lbl-tick2" text-anchor="start">jour 21 sur 30</text>
+          <path class="lead" id="lead-fill"/>
+          <text class="lbl strong" id="lbl-fill" text-anchor="end">Dépensé</text>
+          <path class="lead" id="lead-end"/>
+          <text class="lbl strong" id="lbl-end" text-anchor="start">Prévu du mois</text>
+          <text class="lbl" id="lbl-end2" text-anchor="start">150 €</text>
+          <text class="center-amt" x="170" y="132" text-anchor="middle" id="amt">75 €</text>
+          <text class="center-sub" x="170" y="152" text-anchor="middle" id="sub">restant</text>
+        </svg>
+        <div class="states" role="group" aria-label="Trois cas">
+          <button class="state" data-k="calm" aria-pressed="true">Dans le rythme<i>avant le trait</i></button>
+          <button class="state" data-k="fast" aria-pressed="false">Un peu vite<i>après le trait</i></button>
+          <button class="state" data-k="over" aria-pressed="false">Dépassé<i>au-delà du prévu</i></button>
+        </div>
+        <div class="caption" id="cap" aria-live="polite"></div>
+      </div>
+      <button class="ok">Compris</button>
+    </section>
+  </div>
+
+  <div class="note">
+    <h1>L’aide des arcs</h1>
+    <p>Un « ? » à côté de <b>Enveloppes</b> ouvre cette feuille. Elle s’ouvre aussi toute seule la première fois que des enveloppes apparaissent.</p>
+    <p>Un seul graphique : l’arc, le trait du jour et le prévu au bout. Les trois cas passent tour à tour dans le même dessin ; on peut aussi les toucher.</p>
+    <p><b>Une proposition en plus :</b> l’arc passe en orange quand on dépasse le trait du jour, comme les barres de Budget. Aujourd’hui il reste noir jusqu’au dépassement.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const START = 150, SPAN = 240, C = { x: 170, y: 120 }, R = 82, TICK = 0.7;
+  const pt = (t, r = R, c = C) => { const a = (START + SPAN * t) * Math.PI / 180; return [c.x + r * Math.cos(a), c.y + r * Math.sin(a)]; };
+  const arc = (a, b, r = R, c = C) => {
+    if (b <= a) return "";
+    const [x1, y1] = pt(a, r, c), [x2, y2] = pt(b, r, c), large = SPAN * (b - a) > 180 ? 1 : 0;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const $ = id => document.getElementById(id);
+
+  // Annotations fixes
+  const [tx, ty] = pt(TICK), [tox, toy] = pt(TICK, R + 9), [tlx, tly] = pt(TICK, R + 30);
+  $("tick").setAttribute("d", `M${pt(TICK, R - 12).join(" ")} L${pt(TICK, R + 12).join(" ")}`);
+  $("lead-tick").setAttribute("d", `M${tox} ${toy} L${tlx + 6} ${tly - 14} L${tlx + 18} ${tly - 14}`);
+  $("lbl-tick").setAttribute("x", tlx + 22); $("lbl-tick").setAttribute("y", tly - 16);
+  $("lbl-tick2").setAttribute("x", tlx + 22); $("lbl-tick2").setAttribute("y", tly - 1);
+  const [fx, fy] = pt(0.22, R + 9);
+  $("lead-fill").setAttribute("d", `M${fx} ${fy} L${fx - 18} ${fy - 18} L${fx - 30} ${fy - 18}`);
+  $("lbl-fill").setAttribute("x", fx - 34); $("lbl-fill").setAttribute("y", fy - 14);
+  const [ex, ey] = pt(1, R + 10);
+  $("lead-end").setAttribute("d", `M${ex} ${ey} L${ex + 16} ${ey + 22} L${ex + 26} ${ey + 22}`);
+  $("lbl-end").setAttribute("x", ex + 30); $("lbl-end").setAttribute("y", ey + 20);
+  $("lbl-end2").setAttribute("x", ex + 30); $("lbl-end2").setAttribute("y", ey + 35);
+
+  const STATES = {
+    calm: { p: 0.5, amt: "75 €", sub: "restant", text: "L’arc s’arrête <b>avant le trait</b> : vous dépensez moins vite que le mois n’avance. Rien à faire." },
+    fast: { p: 0.86, amt: "21 €", sub: "restant", text: "L’arc a <b>passé le trait</b> : vous dépensez plus vite que le mois n’avance. Il reste de quoi tenir, mais ralentissez." },
+    over: { p: 1.22, amt: "−33 €", sub: "dépassé", text: "L’arc <b>déborde en rouge</b> après le prévu : l’enveloppe est dépassée. Le montant passe en rouge." },
+  };
+  let cur = 0.5, key = "calm", raf = 0;
+  function colorFor(p) { return p > 1 ? css("--alert") : p > TICK ? css("--warn") : css("--ink"); }
+  function draw(p) {
+    $("track").setAttribute("d", arc(0, 1)); $("track").setAttribute("stroke", p > 1 ? css("--alert-bg") : css("--neutral"));
+    $("fill").setAttribute("d", arc(0, Math.min(1, p))); $("fill").setAttribute("stroke", colorFor(p));
+    $("over").setAttribute("d", p > 1 ? arc(0.985, 0.985 + Math.min(100 / SPAN, p - 1)) : ""); $("over").setAttribute("stroke", css("--alert"));
+    $("tick").setAttribute("stroke", css("--tick"));
+    const [mx, my] = pt(Math.min(1, p) / 2, R + 9);
+  }
+  function go(k, animate = true) {
+    key = k; const s = STATES[k];
+    document.querySelectorAll(".state").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k));
+    $("amt").textContent = s.amt; $("sub").textContent = s.sub;
+    $("amt").style.fill = k === "over" ? css("--alert") : ""; $("sub").style.fill = k === "over" ? css("--alert") : "";
+    $("cap").innerHTML = s.text;
+    cancelAnimationFrame(raf);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!animate || reduce) { cur = s.p; draw(cur); return; }
+    const from = cur, to = s.p, t0 = performance.now(), d = 900;
+    const step = now => { const t = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - t, 3);
+      cur = from + (to - from) * e; draw(cur); if (t < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  }
+  let auto = setInterval(() => go({ calm: "fast", fast: "over", over: "calm" }[key]), 3200);
+  document.querySelectorAll(".state").forEach(b => b.addEventListener("click", () => { clearInterval(auto); go(b.dataset.k); }));
+  go("calm", false);
+
+  // Mini-arcs des enveloppes de l'accueil
+  const mini = (id, p) => {
+    const c = { x: 24, y: 24 }, r = 19, el = $(id);
+    const mk = (d, col, w) => { const e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("d", d); e.setAttribute("fill", "none");
+      e.setAttribute("stroke", col); e.setAttribute("stroke-width", w); e.setAttribute("stroke-linecap", "round"); el.appendChild(e); };
+    mk(arc(0, 1, r, c), p > 1 ? css("--alert-bg") : css("--neutral"), 5);
+    mk(arc(0, Math.min(1, p), r, c), colorFor(p), 5);
+    if (p > 1) mk(arc(0.985, 0.985 + Math.min(100 / SPAN, p - 1), r, c), css("--alert"), 5);
+    mk(`M${pt(TICK, r - 5, c).join(" ")} L${pt(TICK, r + 5, c).join(" ")}`, css("--tick"), 2);
+  };
+  mini("mini1", 1.09); mini("mini2", 0.82); mini("mini3", 0.78);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => go(key, false));
+})();
+</script>
