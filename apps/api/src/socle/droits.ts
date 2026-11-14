@@ -3,7 +3,9 @@ import { randomBytes } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Base } from "./base/base.js";
 import { etablissements, membreEtablissements, membres, roleDroits, roles, utilisateurs } from "./base/schema.js";
-import { exiger } from "./auth.js";
+import { type Auth, exiger } from "./auth.js";
+import { comptes } from "./base/schema.js";
+import { MODELES, type Messagerie } from "./messagerie.js";
 import type { Contexte } from "./contexte.js";
 import { codePg, conflit, introuvable, invalide } from "./erreurs.js";
 import type { Evenements } from "./evenements.js";
@@ -12,7 +14,7 @@ import type { Registre } from "./registre.js";
 import { hacher } from "./securite.js";
 
 export class Droits {
-  constructor(private readonly base: Base, private readonly registre: Registre, private readonly evenements: Evenements) {}
+  constructor(private readonly base: Base, private readonly registre: Registre, private readonly evenements: Evenements, private readonly auth: Auth, private readonly messagerie: Messagerie) {}
 
   /** Les rôles du compte, avec leurs droits. Le gérant a tous les droits, toujours. */
   async roles(ctx: Contexte) {
@@ -58,8 +60,7 @@ export class Droits {
   }
 
   /**
-   * Ajoute une personne à l'équipe. Si elle a déjà un compte Feedy (elle travaille ailleurs), on la retrouve par son adresse.
-   * L'envoi de l'e-mail d'invitation viendra avec le moteur de notifications.
+   * Ajoute une personne à l'équipe et lui envoie une invitation. Si elle a déjà un compte Feedy (elle travaille ailleurs), on la retrouve par son adresse.
    */
   async ajouterMembre(ctx: Contexte, p: { nom: string; email: string; roleId: string; etablissements: string[] }): Promise<string> {
     exiger(ctx, "utilisateurs.gerer");
@@ -80,6 +81,9 @@ export class Droits {
         await tx.insert(membreEtablissements).values(etabs.map((e) => ({ compteId: ctx.compteId, membreId: m!.id, etablissementId: e.id })));
         await this.evenements.publier(tx, ctx.compteId, "utilisateurs", "utilisateurs.membre.ajoute", { donnees: { membreId: m!.id, role: role.nom } });
         await noter(tx, ctx, "membre.ajoute", { cible: email, donnees: { role: role.nom } });
+        const [c] = await tx.select({ nom: comptes.nom }).from(comptes).where(eq(comptes.id, ctx.compteId));
+        const texte = MODELES.invitation({ nom: p.nom.trim(), restaurant: c!.nom, role: role.nom, lien: await this.auth.lien(tx, u!.id, "invitation") });
+        await this.messagerie.ecrire(tx, { canal: "email", destinataire: email, expediteur: "Feedy", modele: "invitation", compteId: ctx.compteId, ...texte });
         return m!.id;
       });
     } catch (e) {

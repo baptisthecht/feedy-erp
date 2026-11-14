@@ -10,6 +10,9 @@ app.enableShutdownHooks();
 // Le distributeur d'événements : la base le réveille dès qu'un événement est écrit.
 const arreter = await socle.evenements.demarrer();
 process.on("SIGTERM", () => void arreter());
+// Les messages (invitations, mots de passe) : envoyés toutes les deux secondes. En développement, ils s'affichent dans la console.
+const courrier = setInterval(() => socle.messagerie.envoyer().catch((e) => console.error(e)), 2000);
+process.on("SIGTERM", () => clearInterval(courrier));
 const port = Number(process.env.PORT ?? 3000);
 await app.listen(port);
 console.log(`Feedy écoute sur le port ${port}.`);

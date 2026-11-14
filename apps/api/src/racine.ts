@@ -11,10 +11,11 @@ import { SalleModule } from "./apps/salle/salle.http.js";
 import { Service } from "./apps/salle/service.js";
 import { SocleModule } from "./http/socle.module.js";
 import { Flux } from "./socle/flux.js";
+import type { Transport } from "./socle/messagerie.js";
 import { creerSocle } from "./socle/index.js";
 
-export function creerFeedy(urlBase: string, o: { prestataire?: Prestataire } = {}) {
-  const socle = creerSocle(urlBase);
+export function creerFeedy(urlBase: string, o: { prestataire?: Prestataire; transport?: Transport; urlEquipe?: string } = {}) {
+  const socle = creerSocle(urlBase, o);
   const { base, evenements } = socle;
   const flux = new Flux(evenements);
   const carte = new Carte(base, evenements);

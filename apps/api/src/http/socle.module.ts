@@ -69,6 +69,13 @@ class Entree {
     return { jeton: session.jeton, nom: session.nom, comptes: await this.s.auth.comptesDe(session.utilisateurId) };
   }
 
+  /** Répond toujours la même chose : on ne dit pas si l'adresse a un compte. */
+  @Post("mot-de-passe/oublie") @HttpCode(204)
+  async oublie(@Body() corps: unknown) { await this.s.auth.demanderMotDePasse(lire(z.object({ email: z.string() }), corps).email); }
+
+  @Post("mot-de-passe/choisir") @HttpCode(200)
+  choisir(@Body() corps: unknown) { const c = lire(z.object({ jeton: z.string(), motDePasse: z.string() }), corps); return this.s.auth.choisirMotDePasse(c.jeton, c.motDePasse); }
+
   @Post("deconnexion") @HttpCode(204)
   async deconnexion(@Headers("authorization") a?: string) { await this.s.auth.deconnecter(jetonDe(a)); }
 

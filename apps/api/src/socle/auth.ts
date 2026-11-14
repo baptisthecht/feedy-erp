@@ -2,24 +2,34 @@
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { Base } from "./base/base.js";
 import { membreEtablissements, membres, roleDroits, roles, sessions, utilisateurs } from "./base/schema.js";
+import { MODELES, type Messagerie } from "./messagerie.js";
 import type { Contexte } from "./contexte.js";
-import { interdit, invalide, nonConnecte } from "./erreurs.js";
+import { interdit, invalide, nonConnecte, Refus } from "./erreurs.js";
 import { noter } from "./journal.js";
 import type { Registre } from "./registre.js";
 import { empreinte, hacher, nouveauJeton, verifier } from "./securite.js";
 
 const DUREE_SESSION_MS = 30 * 24 * 3600 * 1000;
+const ESSAIS_MAX = 5;
 // Un hachage pour rien, vérifié quand l'adresse est inconnue : la réponse prend le même temps, qu'un compte existe ou non.
 const LEURRE = hacher("leurre");
 
 export class Auth {
-  constructor(private readonly base: Base, private readonly registre: Registre) {}
+  constructor(private readonly base: Base, private readonly registre: Registre, private readonly messagerie: Messagerie, private readonly urlEquipe: string) {}
 
   /** Vérifie l'adresse et le mot de passe, ouvre une session. Le message est le même que l'adresse existe ou non. */
   async connecter(email: string, motDePasse: string): Promise<{ jeton: string; utilisateurId: string; nom: string }> {
     const refus = () => nonConnecte("L'adresse e-mail ou le mot de passe ne correspond pas. Vérifiez-les, ou demandez un nouveau mot de passe.");
-    const [u] = await this.base.horsCompte((tx) => tx.select().from(utilisateurs).where(eq(utilisateurs.email, email.trim().toLowerCase())));
-    if (!(await verifier(motDePasse, u?.motDePasse ?? (await LEURRE))) || !u) throw refus();
+    const adresse = email.trim().toLowerCase();
+    // cinq essais ratés en un quart d'heure : on fait attendre, que l'adresse existe ou non
+    const [rates] = (await this.base.horsCompte((tx) => tx.execute(sql`SELECT count(*)::int AS n FROM connexions_ratees WHERE email = ${adresse} AND le > now() - interval '15 minutes'`))).rows as { n: number }[];
+    if ((rates?.n ?? 0) >= ESSAIS_MAX) throw new Refus(401, "trop-d-essais", "Trop d'essais. Attendez un quart d'heure, ou demandez un nouveau mot de passe.");
+    const [u] = await this.base.horsCompte((tx) => tx.select().from(utilisateurs).where(eq(utilisateurs.email, adresse)));
+    if (!(await verifier(motDePasse, u?.motDePasse ?? (await LEURRE))) || !u) {
+      await this.base.horsCompte((tx) => tx.execute(sql`INSERT INTO connexions_ratees (email) VALUES (${adresse})`));
+      throw refus();
+    }
+    await this.base.horsCompte((tx) => tx.execute(sql`DELETE FROM connexions_ratees WHERE email = ${adresse}`));
     const { jeton, empreinte: e } = nouveauJeton();
     await this.base.horsCompte((tx) => tx.insert(sessions).values({ utilisateurId: u.id, jetonHash: e, expireLe: new Date(Date.now() + DUREE_SESSION_MS) }));
     return { jeton, utilisateurId: u.id, nom: u.nom };
@@ -35,6 +45,37 @@ export class Auth {
       .innerJoin(utilisateurs, eq(utilisateurs.id, sessions.utilisateurId)).where(and(eq(sessions.jetonHash, empreinte(jeton)), gt(sessions.expireLe, new Date()))));
     if (!s) throw nonConnecte("Votre session a expiré. Connectez-vous à nouveau.");
     return s;
+  }
+
+  /** Crée un lien à usage unique et rend son adresse. Seule l'empreinte du jeton est gardée. */
+  async lien(tx: import("./base/base.js").Tx, utilisateurId: string, sorte: "invitation" | "mot-de-passe"): Promise<string> {
+    const { jeton, empreinte: e } = nouveauJeton();
+    await tx.execute(sql`INSERT INTO liens (utilisateur_id, sorte, empreinte, expire_le) VALUES (${utilisateurId}::uuid, ${sorte}, ${e}, now() + ${sorte === "invitation" ? "7 days" : "1 hour"}::interval)`);
+    return `${this.urlEquipe}/mot-de-passe/${jeton}`;
+  }
+  /** Mot de passe oublié. La réponse est la même que l'adresse existe ou non : on ne dit pas qui a un compte. */
+  async demanderMotDePasse(email: string): Promise<void> {
+    const adresse = email.trim().toLowerCase();
+    await this.base.horsCompte(async (tx) => {
+      const [u] = await tx.select({ id: utilisateurs.id, nom: utilisateurs.nom }).from(utilisateurs).where(eq(utilisateurs.email, adresse));
+      if (!u) return;
+      const m = MODELES.motDePasse({ nom: u.nom, lien: await this.lien(tx, u.id, "mot-de-passe") });
+      await this.messagerie.ecrire(tx, { canal: "email", destinataire: adresse, expediteur: "Feedy", modele: "mot-de-passe", ...m });
+    });
+  }
+  /** Choisit un mot de passe avec un lien reçu par e-mail (invitation ou oubli). Le lien ne sert qu'une fois, et les anciennes sessions sont fermées. */
+  async choisirMotDePasse(jeton: string, motDePasse: string): Promise<{ email: string }> {
+    if (motDePasse.length < 10) throw invalide("mot-de-passe-court", "Choisissez un mot de passe d'au moins 10 caractères.");
+    const h = await hacher(motDePasse);
+    return this.base.horsCompte(async (tx) => {
+      const r = await tx.execute(sql`UPDATE liens SET utilise_le = now() WHERE empreinte = ${empreinte(jeton)} AND utilise_le IS NULL AND expire_le > now() RETURNING utilisateur_id`);
+      const l = r.rows[0] as { utilisateur_id: string } | undefined;
+      if (!l) throw invalide("lien-invalide", "Ce lien n'est plus valable. Demandez-en un nouveau depuis la page de connexion.");
+      const [u] = await tx.update(utilisateurs).set({ motDePasse: h }).where(eq(utilisateurs.id, l.utilisateur_id)).returning({ email: utilisateurs.email });
+      await tx.delete(sessions).where(eq(sessions.utilisateurId, l.utilisateur_id));
+      await tx.execute(sql`DELETE FROM connexions_ratees WHERE email = ${u!.email}`);
+      return { email: u!.email };
+    });
   }
 
   /** Les comptes dans lesquels une personne travaille. */
