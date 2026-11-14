@@ -13,9 +13,10 @@ TypeScript partout, un seul dépôt. Serveur NestJS (une app = un module avec so
 
 - `packages/core` : ce qui est partagé entre le serveur et les appareils. `argent.ts` (montants en centimes entiers, partage en parts égales), `manifeste.ts` (ce que chaque app déclare).
 - `apps/api` : le serveur. `src/socle/` (base, comptes, connexion, droits, registre des apps, événements, journal), `src/apps/manifestes.ts` (les 14 apps de la phase 1), `src/http/` (façade HTTP, sans règle), `migrations/*.sql` (la vérité du schéma), `test/`.
+- `apps/api/src/apps/carte/` : la première app, la Carte (A24). `vue.ts` calcule sans base de données ce qui est en vente, pourquoi, et avec quels allergènes (à réutiliser hors connexion) ; `carte.ts` est le service ; `carte.http.ts` la façade ; `manifeste.ts` ce qu'elle déclare. **C'est le modèle à suivre pour chaque nouvelle app**, à brancher dans `src/racine.ts`.
 - **Règles du code** : toute table d'un restaurant porte `compte_id` avec la séparation forcée (RLS) ; on y accède par `base.pourCompte()`, jamais autrement. Une app déclare ses droits et ses événements dans son manifeste, et le registre refuse de démarrer sinon. Un événement se publie dans la même transaction que le changement. Les actions sensibles passent par `noter()` (journal, jamais modifié). Les messages d'erreur disent quoi faire (`erreurs.ts`). Noms du métier en français, sans accents dans le code.
 - **Commandes** (à la racine) : `pnpm db:demarrer` (PostgreSQL dans Docker, port 5433), `pnpm db:migrer`, `pnpm test`, `pnpm verifier` (types), `pnpm dev`.
-- **Écarts avec la stack décidée, à connaître** : le bus d'événements est une table (`evenements`) lue par un distributeur maison, pas encore pg-boss ; pas encore de WebSocket, ni d'écran (React, Next.js).
+- **Écarts avec la stack décidée, à connaître** : le bus d'événements est une table (`evenements`) lue par un distributeur maison, pas encore pg-boss ; pas encore de WebSocket, ni d'écran (React, Next.js). Dans la Carte, il manque : menus et formules, plusieurs cartes et horaires, traductions, envoi de photos, ordre à glisser, modification en lot.
 
 ## Design : le système « Saison » repris de Moni (décidé par Baptist le 14 nov. 2026, ne pas réinventer)
 

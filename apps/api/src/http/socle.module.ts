@@ -12,7 +12,7 @@ import type { Socle } from "../socle/index.js";
 export const SOCLE = Symbol("SOCLE");
 
 /** Vérifie la forme de ce que le client envoie, et dit ce qui ne va pas. */
-function lire<T>(schema: z.ZodType<T>, corps: unknown): T {
+export function lire<T>(schema: z.ZodType<T>, corps: unknown): T {
   const r = schema.safeParse(corps);
   if (!r.success) throw invalide("requete-invalide", "La demande est incomplète ou mal formée.", { champs: r.error.issues.map((i) => i.path.join(".")) });
   return r.data;
@@ -37,7 +37,7 @@ class FiltreErreurs implements ExceptionFilter {
 
 /** Exige une session et un compte (en-tête X-Feedy-Compte), et pose le contexte sur la requête. */
 @Injectable()
-class GardeCompte implements CanActivate {
+export class GardeCompte implements CanActivate {
   constructor(@Inject(SOCLE) private readonly s: Socle) {}
   async canActivate(c: ExecutionContext): Promise<boolean> {
     const req = c.switchToHttp().getRequest();
@@ -48,7 +48,7 @@ class GardeCompte implements CanActivate {
     return true;
   }
 }
-const Ctx = createParamDecorator((_d: unknown, c: ExecutionContext): Contexte => c.switchToHttp().getRequest().contexte);
+export const Ctx = createParamDecorator((_d: unknown, c: ExecutionContext): Contexte => c.switchToHttp().getRequest().contexte);
 
 @Controller()
 class Entree {
@@ -135,6 +135,6 @@ class Compte {
 @Module({})
 export class SocleModule {
   static avec(socle: Socle) {
-    return { module: SocleModule, controllers: [Entree, Compte], providers: [{ provide: SOCLE, useValue: socle }, GardeCompte, { provide: APP_FILTER, useClass: FiltreErreurs }] };
+    return { module: SocleModule, global: true, controllers: [Entree, Compte], providers: [{ provide: SOCLE, useValue: socle }, GardeCompte, { provide: APP_FILTER, useClass: FiltreErreurs }], exports: [SOCLE, GardeCompte] };
   }
 }

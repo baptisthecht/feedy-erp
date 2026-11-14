@@ -3,6 +3,7 @@
  * Quand une app sera construite, son manifeste ira dans son propre dossier : src/apps/<cle>/manifeste.ts.
  */
 import type { Manifeste } from "@feedy/core";
+import { CARTE } from "./carte/manifeste.js";
 
 const m = (x: Omit<Manifeste, "phase" | "droits" | "publie" | "ecoute" | "besoinDe"> & Partial<Manifeste>): Manifeste =>
   ({ phase: 1, besoinDe: [], droits: [], publie: [], ecoute: [], ...x });
@@ -17,10 +18,7 @@ export const MANIFESTES: Manifeste[] = [
   m({ cle: "packs-pays", nom: "Packs pays", numero: "A53", toujoursActive: true }),
   m({ cle: "materiel", nom: "Matériel", numero: "A51",
       droits: [{ cle: "materiel.gerer", libelle: "Ajouter et régler les appareils" }] }),
-  m({ cle: "carte", nom: "Carte", numero: "A24",
-      droits: [{ cle: "carte.modifier", libelle: "Modifier la carte et les prix" },
-               { cle: "carte.epuiser", libelle: "Marquer un plat épuisé ou un ingrédient en rupture" }],
-      publie: ["carte.plat.modifie", "carte.plat.epuise", "carte.ingredient.rupture", "carte.ingredient.retour", "carte.plat.reactive"] }),
+  CARTE,
   m({ cle: "import", nom: "Import", numero: "A55", besoinDe: ["carte"],
       droits: [{ cle: "import.lancer", libelle: "Importer une carte" }] }),
   m({ cle: "plan-de-salle", nom: "Plan de salle", numero: "A02",

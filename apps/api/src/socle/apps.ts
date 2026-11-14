@@ -70,3 +70,9 @@ export class Apps {
     if (!ctx.etablissements.has(etablissementId)) throw introuvable("Cet établissement");
   }
 }
+
+/** Refuse d'aller plus loin si l'app n'est pas active dans l'établissement. À appeler au début de chaque action d'une app. */
+export async function exigerAppActive(tx: import("./base/base.js").Tx, etablissementId: string, cle: string, nom: string): Promise<void> {
+  const [a] = await tx.select({ app: appsActives.app }).from(appsActives).where(and(eq(appsActives.etablissementId, etablissementId), eq(appsActives.app, cle)));
+  if (!a) throw conflit("app-coupee", `${nom} n'est pas activée dans cet établissement. Activez-la dans les réglages.`, { app: cle });
+}
