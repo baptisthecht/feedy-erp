@@ -7,9 +7,9 @@ if (!url) throw new Error("DATABASE_URL manque. Copiez .env.example en .env à l
 const { socle, module } = creerFeedy(url);
 const app = await NestFactory.create(module);
 app.enableShutdownHooks();
-// Le distributeur d'événements : il regarde toutes les 200 ms s'il y a du travail. À remplacer par une écoute de la base quand il faudra tenir la demi-seconde partout.
-const minuteur = setInterval(() => socle.evenements.traiter().catch((e) => console.error(e)), 200);
-process.on("SIGTERM", () => clearInterval(minuteur));
+// Le distributeur d'événements : la base le réveille dès qu'un événement est écrit.
+const arreter = await socle.evenements.demarrer();
+process.on("SIGTERM", () => void arreter());
 const port = Number(process.env.PORT ?? 3000);
 await app.listen(port);
 console.log(`Feedy écoute sur le port ${port}.`);

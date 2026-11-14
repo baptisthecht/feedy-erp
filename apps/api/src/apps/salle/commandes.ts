@@ -1,0 +1,191 @@
+/** La Prise de commande (A03) et l'Écran cuisine (A19), sur le moteur de commande commun (M2). */
+import { type FamilleTva, tauxTva } from "@feedy/core";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { exiger } from "../../socle/auth.js";
+import type { Base, Tx } from "../../socle/base/base.js";
+import type { Contexte } from "../../socle/contexte.js";
+import { conflit, introuvable, invalide } from "../../socle/erreurs.js";
+import type { Evenements } from "../../socle/evenements.js";
+import { noter } from "../../socle/journal.js";
+import type { Carte } from "../carte/carte.js";
+import { categories } from "../carte/schema.js";
+import { additionDe, APPS, commandeOuverte, dans, etablissement } from "./outils.js";
+import { commandes, type EtatLigne, lignes, type OptionChoisie, tables } from "./schema.js";
+
+export interface LigneSaisie {
+  platId: string;
+  quantite?: number;
+  /** Les options choisies, par leur identifiant. */
+  options?: string[];
+  note?: string;
+  couvert?: number;
+  /** Identifiant donné par l'appareil : la même saisie envoyée deux fois (réseau coupé) n'est enregistrée qu'une fois. */
+  cle?: string;
+}
+
+export class Commandes {
+  constructor(private readonly base: Base, private readonly evenements: Evenements, private readonly carte: Carte) {}
+
+  /**
+   * Ajoute un plat à une commande. C'est le seul endroit où une ligne naît, que la saisie vienne d'un serveur ou d'un client :
+   * le plat doit être en vente, les choix obligatoires faits, et le prix et la TVA sont recopiés à cet instant.
+   */
+  async ajouterDans(tx: Tx, c: { id: string; compteId: string; etablissementId: string }, l: LigneSaisie, qui: { origine: "serveur" | "client"; auteurId?: string; convive?: string }): Promise<string> {
+    const quantite = l.quantite ?? 1;
+    if (!Number.isInteger(quantite) || quantite < 1 || quantite > 99) throw invalide("quantite-invalide", "Indiquez une quantité entre 1 et 99.");
+    if (l.cle) {
+      const [deja] = await tx.select({ id: lignes.id }).from(lignes).where(and(eq(lignes.commandeId, c.id), eq(lignes.cle, l.cle)));
+      if (deja) return deja.id;
+    }
+    const plat = (await this.carte.calculer(tx, c.etablissementId)).find((p) => p.id === l.platId);
+    if (!plat || plat.etat === "masque") throw introuvable("Ce plat");
+    if (!plat.commandable)
+      throw conflit("plat-indisponible", plat.etat === "epuise" ? `${plat.nom} est épuisé aujourd'hui.` : `${plat.nom} n'est pas disponible : ${plat.ruptures.map((r) => r.nom.toLowerCase()).join(", ")} en rupture.`, { platId: plat.id, etat: plat.etat });
+    const choisies: OptionChoisie[] = [], voulues = new Set(l.options ?? []);
+    for (const g of plat.groupes) {
+      const prises = g.options.filter((o) => voulues.has(o.id));
+      const indispo = prises.find((o) => !o.disponible);
+      if (indispo) throw conflit("option-indisponible", `« ${indispo.nom} » n'est pas disponible aujourd'hui.`);
+      if (prises.length < g.choixMin) throw invalide("choix-manquant", `Choisissez ${g.choixMin === 1 ? "une option" : `${g.choixMin} options`} pour « ${g.nom} ».`, { groupe: g.nom });
+      if (prises.length > g.choixMax) throw invalide("choix-en-trop", `« ${g.nom} » accepte ${g.choixMax} choix au plus.`, { groupe: g.nom });
+      for (const o of prises) { choisies.push({ groupe: g.nom, nom: o.nom, supplement: o.supplement }); voulues.delete(o.id); }
+    }
+    if (voulues.size) throw invalide("option-inconnue", "Une des options ne fait pas partie de ce plat.");
+    const e = await etablissement(tx, c.etablissementId);
+    const [cat] = plat.categorieId ? await tx.select({ nom: categories.nom }).from(categories).where(eq(categories.id, plat.categorieId)) : [];
+    const [x] = await tx.insert(lignes).values({
+      compteId: c.compteId, commandeId: c.id, platId: plat.id, nom: plat.nom, prixUnitaire: plat.prix.surPlace + choisies.reduce((a, o) => a + o.supplement, 0), options: choisies,
+      familleTva: plat.familleTva, tauxTva: tauxTva(e.pays, plat.familleTva as FamilleTva, "sur-place"), poste: plat.poste, categorie: cat?.nom ?? null, quantite, note: l.note?.trim() || null,
+      couvert: l.couvert ?? null, convive: qui.convive?.trim() || null, origine: qui.origine, auteurId: qui.auteurId ?? null, cle: l.cle ?? null,
+    }).returning({ id: lignes.id });
+    return x!.id;
+  }
+
+  /** Envoie des lignes en cuisine : elles forment un bon, avec le numéro de l'envoi. */
+  async envoyerDans(tx: Tx, c: { id: string; compteId: string; etablissementId: string }, ids: string[], par: string | null): Promise<number> {
+    const [n] = await tx.select({ n: sql<number>`coalesce(max(${lignes.envoi}), 0)::int` }).from(lignes).where(eq(lignes.commandeId, c.id));
+    const envoi = (n?.n ?? 0) + 1;
+    const envoyees = await tx.update(lignes).set({ etat: "envoyee", envoi, envoyeeLe: new Date() }).where(and(eq(lignes.commandeId, c.id), inArray(lignes.id, ids), inArray(lignes.etat, ["a-envoyer", "a-valider"])))
+      .returning({ id: lignes.id, nom: lignes.nom, quantite: lignes.quantite });
+    if (!envoyees.length) throw conflit("rien-a-envoyer", "Il n'y a rien à envoyer en cuisine.");
+    const [t] = await tx.select({ nom: tables.nom }).from(commandes).leftJoin(tables, eq(tables.id, commandes.tableId)).where(eq(commandes.id, c.id));
+    await this.evenements.publier(tx, c.compteId, "prise-de-commande", "prise-de-commande.commande.envoyee", { etablissementId: c.etablissementId, donnees: { commandeId: c.id, envoi, table: t?.nom ?? null, plats: envoyees.map((l) => `${l.quantite} ${l.nom}`), par } });
+    return envoi;
+  }
+
+  // ---------- Côté serveur
+  /** Le détail d'une commande : ses lignes et son addition. */
+  async commande(ctx: Contexte, e: string, commandeId: string) {
+    return dans(this.base, ctx, e, APPS.commande, null, async (tx) => {
+      const c = await commandeOuverte(tx, e, commandeId, { fermeeAcceptee: true });
+      const [t] = c.tableId ? await tx.select({ nom: tables.nom }).from(tables).where(eq(tables.id, c.tableId)) : [];
+      const a = await additionDe(tx, commandeId);
+      return { ...c, table: t?.nom ?? null, lignes: a.lignes, remises: a.remises, paiements: a.paiements, addition: a.addition };
+    });
+  }
+  async ajouter(ctx: Contexte, e: string, commandeId: string, l: LigneSaisie): Promise<string> {
+    return dans(this.base, ctx, e, APPS.commande, "prise-de-commande.prendre", async (tx) => {
+      const c = await commandeOuverte(tx, e, commandeId);
+      const id = await this.ajouterDans(tx, c, l, { origine: "serveur", auteurId: ctx.membreId });
+      await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.commande.modifiee", { etablissementId: e, donnees: { commandeId } });
+      return id;
+    });
+  }
+  /** Une ligne non envoyée se modifie librement (règle A03-R1). */
+  async modifier(ctx: Contexte, e: string, commandeId: string, ligneId: string, m: { quantite?: number; note?: string | null; couvert?: number | null }): Promise<void> {
+    if (m.quantite !== undefined && (!Number.isInteger(m.quantite) || m.quantite < 1 || m.quantite > 99)) throw invalide("quantite-invalide", "Indiquez une quantité entre 1 et 99.");
+    await dans(this.base, ctx, e, APPS.commande, "prise-de-commande.prendre", async (tx) => {
+      await commandeOuverte(tx, e, commandeId);
+      const champs = { ...(m.quantite !== undefined && { quantite: m.quantite }), ...(m.note !== undefined && { note: m.note?.trim() || null }), ...(m.couvert !== undefined && { couvert: m.couvert }) };
+      const r = Object.keys(champs).length ? await tx.update(lignes).set(champs).where(and(eq(lignes.id, ligneId), eq(lignes.commandeId, commandeId), inArray(lignes.etat, ["a-envoyer", "a-valider"]))).returning({ id: lignes.id }) : [{ id: ligneId }];
+      if (!r.length) throw conflit("ligne-envoyee", "Ce plat est déjà parti en cuisine. Pour le retirer, annulez-le avec une raison.");
+    });
+  }
+  /** Retire une ligne. Non envoyée : elle disparaît. Envoyée : il faut une raison et le droit, et la cuisine est prévenue. */
+  async retirer(ctx: Contexte, e: string, commandeId: string, ligneId: string, raison?: string): Promise<void> {
+    await dans(this.base, ctx, e, APPS.commande, "prise-de-commande.prendre", async (tx) => {
+      const c = await commandeOuverte(tx, e, commandeId);
+      const [l] = await tx.select().from(lignes).where(and(eq(lignes.id, ligneId), eq(lignes.commandeId, commandeId)));
+      if (!l || l.etat === "annulee") throw introuvable("Cette ligne");
+      if (l.etat === "a-envoyer" || l.etat === "a-valider") { await tx.delete(lignes).where(eq(lignes.id, ligneId)); return; }
+      exiger(ctx, "prise-de-commande.annuler-envoye");
+      if (!raison?.trim()) throw invalide("raison-manquante", "Indiquez pourquoi ce plat est annulé : la cuisine et le gérant le verront.");
+      if (c.regleeLe) throw conflit("addition-reglee", "L'addition est déjà réglée. Rouvrez-la avant d'annuler un plat.");
+      await tx.update(lignes).set({ etat: "annulee", raison: raison.trim() }).where(eq(lignes.id, ligneId));
+      await noter(tx, ctx, "commande.ligne.annulee", { etablissementId: e, cible: l.nom, donnees: { commandeId, raison: raison.trim(), montant: l.prixUnitaire * l.quantite } });
+      await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.ligne.annulee", { etablissementId: e, donnees: { commandeId, ligneId, plat: l.nom, raison: raison.trim() } });
+    });
+  }
+  /** Envoie en cuisine ce qui attend : tout, ou seulement les lignes données (envoi service par service). Valide aussi ce qu'un client a commandé. */
+  async envoyer(ctx: Contexte, e: string, commandeId: string, ids?: string[]): Promise<{ envoi: number }> {
+    return dans(this.base, ctx, e, APPS.commande, "prise-de-commande.prendre", async (tx) => {
+      const c = await commandeOuverte(tx, e, commandeId);
+      const attente = await tx.select({ id: lignes.id }).from(lignes).where(and(eq(lignes.commandeId, commandeId), sql`(${lignes.etat} = 'a-valider' OR (${lignes.etat} = 'a-envoyer' AND ${lignes.origine} = 'serveur'))`));
+      const choisies = ids ? attente.filter((l) => ids.includes(l.id)) : attente;
+      return { envoi: await this.envoyerDans(tx, c, choisies.map((l) => l.id), ctx.membreId) };
+    });
+  }
+  async reglerCommande(ctx: Contexte, e: string, commandeId: string, m: { couverts?: number; allergies?: string | null }): Promise<void> {
+    await dans(this.base, ctx, e, APPS.commande, "prise-de-commande.prendre", async (tx) => {
+      await commandeOuverte(tx, e, commandeId);
+      const champs = { ...(m.couverts !== undefined && { couverts: m.couverts }), ...(m.allergies !== undefined && { allergies: m.allergies?.trim() || null }) };
+      if (Object.keys(champs).length) await tx.update(commandes).set(champs).where(eq(commandes.id, commandeId));
+    });
+  }
+  /** Le serveur a posé le plat sur la table. */
+  async servir(ctx: Contexte, e: string, commandeId: string, ids: string[]): Promise<void> {
+    await dans(this.base, ctx, e, APPS.commande, "prise-de-commande.prendre", async (tx) => {
+      await commandeOuverte(tx, e, commandeId);
+      const r = await tx.update(lignes).set({ etat: "servie", servieLe: new Date() }).where(and(eq(lignes.commandeId, commandeId), inArray(lignes.id, ids), inArray(lignes.etat, ["envoyee", "en-preparation", "prete"]))).returning({ id: lignes.id });
+      if (r.length) await this.evenements.publier(tx, ctx.compteId, "prise-de-commande", "prise-de-commande.ligne.servie", { etablissementId: e, donnees: { commandeId, lignes: r.map((x) => x.id) } });
+    });
+  }
+
+  // ---------- Écran cuisine
+  /**
+   * Les bons à l'écran : un bon réunit les plats d'un même envoi d'une table, pour un poste.
+   * Ordre d'arrivée, temps écoulé, retard au-delà du temps visé (réglage « tempsViseCuisine », 15 minutes par défaut), allergie en toutes lettres.
+   */
+  async bons(ctx: Contexte, e: string, o: { poste?: string } = {}) {
+    return dans(this.base, ctx, e, APPS.cuisine, "ecran-cuisine.bons", async (tx) => {
+      const etab = await etablissement(tx, e);
+      const vise = typeof etab.reglages.tempsViseCuisine === "number" ? etab.reglages.tempsViseCuisine : 15;
+      const ls = await tx.select({ l: lignes, numero: commandes.numero, allergies: commandes.allergies, table: tables.nom, canal: commandes.canal }).from(lignes)
+        .innerJoin(commandes, eq(commandes.id, lignes.commandeId)).leftJoin(tables, eq(tables.id, commandes.tableId))
+        .where(and(eq(commandes.etablissementId, e), isNull(commandes.fermeeLe), inArray(lignes.etat, ["envoyee", "en-preparation", "prete"]), ...(o.poste ? [eq(lignes.poste, o.poste)] : [])))
+        .orderBy(lignes.envoyeeLe, lignes.creeLe);
+      const bons = new Map<string, { commandeId: string; envoi: number; numero: number; table: string | null; canal: string; allergies: string | null; envoyeLe: Date; minutes: number; enRetard: boolean; pret: boolean;
+        lignes: { id: string; nom: string; quantite: number; options: string[]; note: string | null; couvert: number | null; poste: string | null; etat: EtatLigne }[] }>();
+      const maintenant = Date.now();
+      for (const { l, numero, allergies, table, canal } of ls) {
+        const cle = `${l.commandeId}:${l.envoi}`, minutes = Math.floor((maintenant - (l.envoyeeLe?.getTime() ?? maintenant)) / 60000);
+        const b = bons.get(cle) ?? { commandeId: l.commandeId, envoi: l.envoi!, numero, table, canal, allergies, envoyeLe: l.envoyeeLe!, minutes, enRetard: false, pret: true, lignes: [] };
+        b.lignes.push({ id: l.id, nom: l.nom, quantite: l.quantite, options: l.options.map((x) => x.nom), note: l.note, couvert: l.couvert, poste: l.poste, etat: l.etat });
+        if (l.etat !== "prete") b.pret = false;
+        bons.set(cle, b);
+      }
+      return [...bons.values()].map((b) => ({ ...b, enRetard: !b.pret && b.minutes >= vise }));
+    });
+  }
+  /** La cuisine fait avancer un plat : en préparation, puis prêt. Chaque changement est daté : il sert au suivi du client et aux alertes de la salle. */
+  async avancer(ctx: Contexte, e: string, ids: string[], etat: "en-preparation" | "prete" | "envoyee"): Promise<void> {
+    await dans(this.base, ctx, e, APPS.cuisine, "ecran-cuisine.bons", async (tx) => {
+      const depuis: EtatLigne[] = etat === "en-preparation" ? ["envoyee"] : etat === "prete" ? ["envoyee", "en-preparation"] : ["en-preparation", "prete"]; // « envoyee » : rappeler un bon parti par erreur
+      const r = await tx.update(lignes).set({ etat, preteLe: etat === "prete" ? new Date() : null })
+        .where(and(inArray(lignes.id, ids), inArray(lignes.etat, depuis), sql`${lignes.commandeId} IN (SELECT id FROM commandes WHERE etablissement_id = ${e}::uuid AND fermee_le IS NULL)`))
+        .returning({ id: lignes.id, commandeId: lignes.commandeId, envoi: lignes.envoi, nom: lignes.nom });
+      if (!r.length || etat !== "prete") return;
+      for (const commandeId of new Set(r.map((x) => x.commandeId))) {
+        const miennes = r.filter((x) => x.commandeId === commandeId);
+        await this.evenements.publier(tx, ctx.compteId, "ecran-cuisine", "ecran-cuisine.plat.pret", { etablissementId: e, donnees: { commandeId, plats: miennes.map((x) => x.nom), lignes: miennes.map((x) => x.id) } });
+        for (const envoi of new Set(miennes.map((x) => x.envoi))) {
+          const [reste] = await tx.select({ n: sql<number>`count(*)::int` }).from(lignes).where(and(eq(lignes.commandeId, commandeId), eq(lignes.envoi, envoi!), inArray(lignes.etat, ["envoyee", "en-preparation"])));
+          if ((reste?.n ?? 0) === 0) {
+            const [t] = await tx.select({ nom: tables.nom }).from(commandes).leftJoin(tables, eq(tables.id, commandes.tableId)).where(eq(commandes.id, commandeId));
+            await this.evenements.publier(tx, ctx.compteId, "ecran-cuisine", "ecran-cuisine.bon.pret", { etablissementId: e, donnees: { commandeId, envoi, table: t?.nom ?? null } });
+          }
+        }
+      }
+    });
+  }
+}

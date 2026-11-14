@@ -314,7 +314,8 @@ export class Carte {
     const r = await tx.execute(sql`SELECT (now() AT TIME ZONE fuseau)::date::text AS jour FROM etablissements WHERE id = ${etablissementId}::uuid`);
     return (r.rows[0] as { jour: string }).jour;
   }
-  private async calculer(tx: Tx, etablissementId: string): Promise<PlatVu[]> {
+  /** La carte calculée, dans une transaction déjà ouverte. Sert aux autres apps (prise de commande, côté clients). */
+  async calculer(tx: Tx, etablissementId: string): Promise<PlatVu[]> {
     const ps = await tx.select().from(plats).where(and(eq(plats.etablissementId, etablissementId), isNull(plats.supprimeLe)));
     const ids = ps.map((p) => p.id);
     const gs = ids.length ? await tx.select().from(groupes).where(inArray(groupes.platId, ids)) : [];

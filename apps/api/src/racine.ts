@@ -2,14 +2,28 @@
 import { Module } from "@nestjs/common";
 import { Carte } from "./apps/carte/carte.js";
 import { CarteModule } from "./apps/carte/carte.http.js";
+import { Addition } from "./apps/salle/addition.js";
+import { Clients } from "./apps/salle/clients.js";
+import { Commandes } from "./apps/salle/commandes.js";
+import { Plan } from "./apps/salle/plan.js";
+import { type Prestataire, PrestataireSimule } from "./apps/salle/prestataire.js";
+import { SalleModule } from "./apps/salle/salle.http.js";
+import { Service } from "./apps/salle/service.js";
 import { SocleModule } from "./http/socle.module.js";
+import { Flux } from "./socle/flux.js";
 import { creerSocle } from "./socle/index.js";
 
-export function creerFeedy(urlBase: string) {
+export function creerFeedy(urlBase: string, o: { prestataire?: Prestataire } = {}) {
   const socle = creerSocle(urlBase);
-  const carte = new Carte(socle.base, socle.evenements);
-  @Module({ imports: [SocleModule.avec(socle), CarteModule.avec(carte)] })
+  const { base, evenements } = socle;
+  const flux = new Flux(evenements);
+  const carte = new Carte(base, evenements);
+  const plan = new Plan(base, evenements), commandes = new Commandes(base, evenements, carte), addition = new Addition(base, evenements);
+  const prestataire = o.prestataire ?? new PrestataireSimule();
+  const clients = new Clients(base, evenements, carte, commandes, addition, prestataire), service = new Service(base, plan);
+  const salle = { plan, commandes, addition, clients, service, flux };
+  @Module({ imports: [SocleModule.avec(socle), CarteModule.avec(carte), SalleModule.avec(salle)] })
   class Feedy {}
-  return { socle, carte, module: Feedy };
+  return { socle, carte, ...salle, prestataire, module: Feedy };
 }
 export type Feedy = ReturnType<typeof creerFeedy>;

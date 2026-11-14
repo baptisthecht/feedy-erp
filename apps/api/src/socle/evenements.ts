@@ -19,6 +19,9 @@ export type Ecouteur = (tx: Tx, e: Evenement) => Promise<void>;
 
 export class Evenements {
   private readonly ecouteurs = new Map<string, { app: string; fn: Ecouteur }[]>();
+  private readonly observateurs: ((e: Evenement) => void)[] = [];
+  private enCours: Promise<unknown> | null = null;
+  private encore = false;
 
   constructor(private readonly base: Base, private readonly registre: Registre) {}
 
@@ -32,6 +35,26 @@ export class Evenements {
   ecouter(app: string, type: string, fn: Ecouteur): void {
     if (!this.registre.ecoute(app, type)) throw new Error(`L'app « ${app} » n'a pas déclaré qu'elle écoute « ${type} » dans son manifeste.`);
     this.ecouteurs.set(type, [...(this.ecouteurs.get(type) ?? []), { app, fn }]);
+  }
+
+  /** Reçoit chaque événement une fois qu'il est traité. Sert à pousser les changements vers les écrans ; ne fait partie d'aucune app. */
+  observer(fn: (e: Evenement) => void): void { this.observateurs.push(fn); }
+
+  /**
+   * Met le distributeur en marche. La base le réveille dès qu'un événement est écrit (NOTIFY), pour tenir la demi-seconde ;
+   * un tour de garde toutes les deux secondes rattrape ce qui aurait été manqué. Rend de quoi l'arrêter.
+   */
+  async demarrer(): Promise<() => Promise<void>> {
+    const tour = () => {
+      if (this.enCours) { this.encore = true; return; }
+      this.enCours = this.traiter().catch((e) => console.error(e)).finally(() => { this.enCours = null; if (this.encore) { this.encore = false; tour(); } });
+    };
+    const client = await this.base.pool.connect();
+    client.on("notification", tour);
+    await client.query("LISTEN feedy_evenements");
+    const garde = setInterval(tour, 2000);
+    tour();
+    return async () => { clearInterval(garde); client.removeListener("notification", tour); await client.query("UNLISTEN feedy_evenements").catch(() => {}); client.release(); await this.enCours; };
   }
 
   /**
@@ -48,7 +71,7 @@ export class Evenements {
       try {
         const fait = await this.base.pourCompte(a.compte_id, async (tx) => {
           const [e] = await tx.select().from(evenements).where(and(eq(evenements.id, id), isNull(evenements.traiteLe))).for("update", { skipLocked: true });
-          if (!e) return false; // pris par un autre distributeur
+          if (!e) return null; // pris par un autre distributeur
           const actives = e.etablissementId
             ? new Set((await tx.select({ app: appsActives.app }).from(appsActives).where(eq(appsActives.etablissementId, e.etablissementId))).map((x) => x.app))
             : null;
@@ -57,9 +80,13 @@ export class Evenements {
             await fn(tx, e);
           }
           await tx.update(evenements).set({ traiteLe: new Date(), erreur: null }).where(eq(evenements.id, id));
-          return true;
+          return e;
         });
-        if (fait) traites++;
+        if (fait) {
+          traites++;
+          // une fois l'événement bien enregistré comme traité, on prévient les écrans (temps réel)
+          for (const o of this.observateurs) try { o(fait); } catch (err) { console.error(err); }
+        }
       } catch (err) {
         echecs++;
         await this.base.pourCompte(a.compte_id, (tx) =>
