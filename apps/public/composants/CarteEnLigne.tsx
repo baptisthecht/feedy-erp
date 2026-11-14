@@ -7,17 +7,19 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { lireLocal } from "@/lib/client";
 import { adressePhoto, adresseDe, compter, heureFr, jourFr, majuscule, NB } from "@/lib/texte";
+import { formuleConvient } from "@/lib/formules";
 import type { Mode, PlatVu } from "@/lib/types";
 import { type CommandeGardee, cleCommande, useBoutique } from "./Boutique";
 import { Fenetre, Pied, Propulse } from "./briques";
 import { Coupure, HautResto, useDire } from "./communs";
+import { SectionMenus } from "./Formule";
 
 const CLE_ALLERGIES = "feedy.allergies";
 const TOUS = Object.keys(ALLERGENES) as Allergene[];
 const sans = (a: Allergene) => `Sans ${ALLERGENES[a].toLowerCase()}`;
 
 export function CarteEnLigne() {
-  const { boutique, base, lien, prix, prixDe, ajouter, panier, articles, total, enLigne, recharger, pret } = useBoutique();
+  const { boutique, base, lien, prix, prixDe, prixFormule, ajouter, panier, articles, total, enLigne, recharger, pret } = useBoutique();
   const routeur = useRouter(), dire = useDire();
   const [allergies, setAllergies] = useState<Allergene[]>([]);
   const [panneau, setPanneau] = useState(false);
@@ -38,6 +40,7 @@ export function CarteEnLigne() {
   const convient = (p: PlatVu, a: Allergene[]) => !p.allergenes.some((x) => a.includes(x));
   const visibles = useMemo(() => boutique.plats.filter((p) => convient(p, allergies)), [boutique.plats, allergies]);
   const masques = boutique.plats.length - visibles.length;
+  const menus = useMemo(() => (boutique.formules ?? []).filter((f) => formuleConvient(f, allergies)), [boutique.formules, allergies]);
   const sections = useMemo(() => {
     const s = boutique.categories.map((c) => ({ id: c.id, nom: c.nom, plats: visibles.filter((p) => p.categorieId === c.id) }));
     const connues = new Set(boutique.categories.map((c) => c.id));
@@ -131,13 +134,15 @@ export function CarteEnLigne() {
           </div>
         )}
 
+        <SectionMenus formules={menus} base={base} prix={(f) => prix(prixFormule(f))} peut={ouverte} />
+
         {sections.map((s) => (
           <section key={s.id} id={`cat-${s.id}`} className="pc-section" aria-labelledby={`cat-t-${s.id}`}>
             <h2 className="fd-section-title" id={`cat-t-${s.id}`}>{s.nom}</h2>
             {s.plats.map(plat)}
           </section>
         ))}
-        {!boutique.plats.length && <div className="fd-empty pc-vide-haut"><b className="pc-vide-titre">La carte est vide pour l’instant</b><p>Le restaurant n’a pas encore mis de plat en vente en ligne.</p></div>}
+        {!boutique.plats.length && !boutique.formules?.length && <div className="fd-empty pc-vide-haut"><b className="pc-vide-titre">La carte est vide pour l’instant</b><p>Le restaurant n’a pas encore mis de plat en vente en ligne.</p></div>}
         <Propulse />
       </main>
 

@@ -181,3 +181,11 @@ a.fd-cartbar, a.fd-add, a.fd-btn{ text-decoration: none; }
 /* Squelettes des pages hors table */
 .pc-sq-ligne{ height: var(--fd-input-h); border-radius: var(--fd-r-row); }
 .pc-sq-bloc{ height: 96px; border-radius: var(--fd-r-card); }
+
+/* ==== Les formules et les avis. Ajout web : pas de maquette, les dispositions viennent des fiches de plat et des formulaires ci-dessus. ==== */
+/* Une note en étoiles, à côté de son mot : décoratif, le mot et « n sur 5 » sont dits par le choix lui-même */
+.pc-etoiles{ display: flex; flex: none; gap: 2px; color: var(--fd-ink-soft); }
+.pc-etoiles .fd-icon{ width: 16px; height: 16px; }
+.pc-etoiles .fd-icon.is-on{ fill: currentColor; color: var(--fd-ink); }
+.pc-note-merci{ display: flex; align-items: center; gap: 10px; }
+.pc-note-merci .pc-etoiles .fd-icon{ width: 20px; height: 20px; }

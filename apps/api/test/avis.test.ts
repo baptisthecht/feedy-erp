@@ -145,7 +145,7 @@ describe("la réponse du client", () => {
     const r = await restaurant(), fiche = await r.client({ accord: true }), c = await r.visite({ fiche }), { email } = await adresseDe(r, fiche);
     await f.avis.regler(r.ctx, r.e, { lienGoogle: "https://g.page/r/la-table-de-leo/review" });
     const jeton = (await lien(r, email))!;
-    expect(await f.avis.page(jeton)).toMatchObject({ restaurant: "La Table de Léo", dejaRepondu: false });
+    expect(await f.avis.page(jeton)).toMatchObject({ restaurant: { nom: "La Table de Léo", teinte: "sapin" }, dejaRepondu: false });
     expect((await refus(f.avis.recevoir(jeton, { note: 6 }))).code).toBe("note-invalide");
     expect((await refus(f.avis.recevoir(jeton, { note: "5" }))).code).toBe("note-invalide");
     expect(await f.avis.recevoir(jeton, { note: 5, commentaire: "  Blanquette parfaite, service charmant.  " })).toEqual({ merci: true, note: 5, publier: { propose: true, lien: "https://g.page/r/la-table-de-leo/review" } });

@@ -19,7 +19,7 @@ type Champ = "nom" | "telephone" | "email" | "rue" | "codePostal" | "ville";
 const CHAMP_DU_CODE: Record<string, Champ> = { "nom-manquant": "nom", "telephone-invalide": "telephone", "email-invalide": "email", "adresse-manquante": "rue", "hors-zone": "codePostal" };
 
 export function CommandeEnLigne() {
-  const { boutique, base, api, lien, lignes, panier, articles, total, retirer, mode, pour, premier, prix, enLigne, recharger, pret, ecrireCreneau } = useBoutique();
+  const { boutique, base, api, lien, lignes, panier, formulesPanier, formulesResolues, articles, total, retirer, retirerFormule, mode, pour, premier, prix, enLigne, recharger, pret, ecrireCreneau } = useBoutique();
   const routeur = useRouter(), dire = useDire();
   const [nom, setNom] = useState(""), [telephone, setTelephone] = useState(""), [email, setEmail] = useState("");
   const [rue, setRue] = useState(""), [codePostal, setCodePostal] = useState(""), [ville, setVille] = useState(""), [allergies, setAllergies] = useState("");
@@ -31,7 +31,7 @@ export function CommandeEnLigne() {
   const zone = livraison ? c.zones.find((z) => z.codesPostaux.some((x) => propre(x) === propre(codePostal))) : undefined;
   const horsZone = livraison && propre(codePostal).length >= 4 && !zone;
   const frais = zone?.frais ?? 0, minimum = livraison ? zone?.minimum ?? c.minimum : c.minimum, manque = Math.max(0, minimum - total);
-  const indisponibles = lignes.filter((l) => !l.dispo), creneau = pour ?? premier;
+  const indisponibles = [...lignes.filter((l) => !l.dispo), ...formulesResolues.filter((f) => !f.dispo)], creneau = pour ?? premier;
   const effacer = (champ: Champ) => setErreurs((e) => ({ ...e, [champ]: undefined }));
 
   const envoyer = async () => {
@@ -51,6 +51,7 @@ export function CommandeEnLigne() {
     try {
       const r = await appelApi<CommandePassee>("POST", `${api}/commandes`, {
         mode, lignes: panier.map((l) => ({ platId: l.platId, quantite: l.quantite, options: l.options, ...(l.note && { note: l.note }) })),
+        ...(formulesPanier.length && { formules: formulesPanier.map((f) => ({ formuleId: f.formuleId, quantite: f.quantite, choix: f.choix.map((c) => ({ etapeId: c.etapeId, platId: c.platId, ...(c.options.length && { options: c.options }) })) })) }),
         client: { nom: nom.trim(), telephone: telephone.trim(), email: email.trim() }, pour: pour ? { date: pour.date, heure: pour.heure } : null,
         ...(livraison && { adresse: { rue: rue.trim(), codePostal: codePostal.trim(), ...(ville.trim() && { ville: ville.trim() }) } }), ...(allergies.trim() && { allergies: allergies.trim() }),
       });
@@ -69,7 +70,7 @@ export function CommandeEnLigne() {
     setEnvoi(false);
   };
 
-  if (pret && !panier.length) return (
+  if (pret && !panier.length && !formulesPanier.length) return (
     <>
       <HautResto nom={boutique.restaurant.nom} retour={base} retourNom="Revenir à la carte" titre="Ma commande" />
       <main className="fd-sheet">
@@ -87,11 +88,12 @@ export function CommandeEnLigne() {
       {erreurs[id] ? <span className="fd-error" id={`pc-o-${id}-a`} role="alert"><TriangleAlert className="fd-icon" aria-hidden="true" />{erreurs[id]}</span> : o.aide ? <small id={`pc-o-${id}-a`}>{o.aide}</small> : null}
     </div>
   );
+  const mot = formulesPanier.length ? "article" : "plat";
   const bloque = !c.ouverte || indisponibles.length > 0 || manque > 0 || !creneau;
 
   return (
     <>
-      <HautResto nom={boutique.restaurant.nom} retour={base} retourNom="Revenir à la carte" titre="Ma commande" mention={`${compter(articles, "plat")}, ${livraison ? "en livraison" : "à retirer sur place"}`} />
+      <HautResto nom={boutique.restaurant.nom} retour={base} retourNom="Revenir à la carte" titre="Ma commande" mention={`${compter(articles, mot)}, ${livraison ? "en livraison" : "à retirer sur place"}`} />
       <main className="fd-sheet" aria-busy={!pret}>
         <Coupure enLigne={enLigne} reessayer={() => void recharger()} />
         {refus && <Alerte titre="La commande n’est pas partie.">{refus}</Alerte>}
@@ -109,6 +111,18 @@ export function CommandeEnLigne() {
                 <div className="pc-line pc-tags"><button className="fd-btn fd-btn--small" type="button" onClick={() => { retirer(l.cle); dire(`${l.nom} est retiré de la commande.`); }}><Trash2 className="fd-icon" aria-hidden="true" />Retirer<span className="fd-sr"> {l.nom}</span></button></div>
               </div>
               <div className="fd-cart-side"><span className="fd-cart-price">{l.dispo ? prix(l.prix) : ""}</span></div>
+            </div>
+          ))}
+          {formulesResolues.map((f) => (
+            <div className={`fd-cart-line${f.dispo ? "" : " is-out"}`} key={f.cle}>
+              <span className="fd-cart-name pc-qte">{f.quantite}</span>
+              <div className="fd-cart-main">
+                <div className="fd-cart-name">{f.nom}</div>
+                {f.plats.map((x, i) => <div className="fd-cart-opt" key={i}>{x.etape ? `${x.etape}${NB}: ` : ""}{x.nom}{x.options.length ? ` (${x.options.map((o) => o.nom).join(", ")})` : ""}</div>)}
+                {!f.dispo && <div className="fd-cart-alert"><TriangleAlert className="fd-icon" aria-hidden="true" />Indisponible depuis votre ajout</div>}
+                <div className="pc-line pc-tags"><button className="fd-btn fd-btn--small" type="button" onClick={() => { retirerFormule(f.cle); dire(`${f.nom} est retiré de la commande.`); }}><Trash2 className="fd-icon" aria-hidden="true" />Retirer<span className="fd-sr"> {f.nom}</span></button></div>
+              </div>
+              <div className="fd-cart-side"><span className="fd-cart-price">{f.dispo ? prix(f.prix) : ""}</span></div>
             </div>
           ))}
           <Link className="fd-btn fd-btn--small pc-gauche pc-tags" href={base}><Plus className="fd-icon" aria-hidden="true" />Ajouter des plats</Link>
@@ -140,7 +154,7 @@ export function CommandeEnLigne() {
 
         <div>
           <h2 className="fd-section-title">Récapitulatif</h2>
-          <div className="fd-sum"><span>{compter(articles, "plat")}</span><span>{prix(total)}</span></div>
+          <div className="fd-sum"><span>{compter(articles, mot)}</span><span>{prix(total)}</span></div>
           {livraison && <div className="fd-sum"><span>Frais de livraison</span><span>{zone ? prix(frais) : "Selon votre code postal"}</span></div>}
           <div className="fd-sum"><span>{livraison ? "Livraison" : "Retrait sur place"}</span><span>{creneau ? (pour ? ecrireCreneau(pour) : `Dès que possible, ${ecrireCreneau(creneau)}`) : "Aucun créneau libre"}</span></div>
           <div className="fd-sum fd-sum--total"><span>À payer</span><b>{prix(total + frais)}</b></div>

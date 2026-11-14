@@ -124,7 +124,7 @@ export class Clients {
         ouverte: true as const, numero: c.numero,
         panier: a.lignes.filter((l) => l.etat === "a-envoyer" && l.origine === "client").map(vue),
         // le suivi plat par plat est un réglage du restaurant ; sans lui, le client ne voit que l'étape la moins avancée
-        commande: a.lignes.filter((l) => l.etat in ETAPE).map((l) => ({ ...vue(l), etape: e.reglages.suiviParPlat === false ? undefined : ETAPE[l.etat], offert: l.offert })),
+        commande: a.lignes.filter((l) => l.etat in ETAPE).map((l) => ({ ...vue(l), etapeDuMenu: l.formuleEtape ?? undefined, etape: e.reglages.suiviParPlat === false ? undefined : ETAPE[l.etat], offert: l.offert })),
         etape: (["en-attente", "recue", "en-preparation", "prete", "servie"] as const).find((x) => a.lignes.some((l) => ETAPE[l.etat] === x)) ?? null,
         addition: { total: a.addition.total, remise: a.addition.remise, paye: a.addition.paye, reste: a.addition.reste, disponible: a.addition.disponible, reglee: a.addition.reglee, parConvive: a.addition.parConvive,
           paiements: a.paiements.filter((p) => p.statut === "reussi").map((p) => ({ montant: p.montant, pourboire: p.pourboire, convive: p.convive, origine: p.origine, le: p.creeLe })) },

@@ -12,6 +12,13 @@ export interface PlatVu {
   allergenes: Allergene[]; allergenesRenseignes: boolean; allergenesIncertains: boolean;
   groupes: GroupeVu[];
 }
+/** Un plat proposé dans une étape de formule : le supplément s'ajoute au prix de la formule. */
+export interface PlatDeFormuleVu { platId: string; nom: string; description: string; supplement: number; prix: PlatVu["prix"]; allergenes: Allergene[]; allergenesRenseignes: boolean; groupes: GroupeVu[] }
+export interface EtapeFormuleVue { id: string; nom: string; /** Combien de plats différents le client choisit à cette étape. */ choix: number; plats: PlatDeFormuleVu[] }
+/** Un menu ou une formule à prix fixe, composé d'un plat choisi à chaque étape (apps/api/src/apps/carte/formules.calcul.ts, formulesPourClients). */
+export interface FormuleVue { id: string; nom: string; description: string; prix: PlatVu["prix"]; etapes: EtapeFormuleVue[] }
+/** Ce que le client a choisi à une étape, tel que l'API l'attend. */
+export interface ChoixEnvoye { etapeId: string; platId: string; options?: string[] }
 export interface CarteVue {
   restaurant: { nom: string; teinte: string; langue: string; monnaie: string };
   table: string;
@@ -21,10 +28,18 @@ export interface CarteVue {
   langues?: string[];
   categories: { id: string; nom: string }[];
   plats: PlatVu[];
+  /** Seulement les formules qu'on peut commander maintenant. */
+  formules?: FormuleVue[];
 }
 
 export type Etape = "en-attente" | "recue" | "en-preparation" | "prete" | "servie";
-export interface LigneVue { id: string; nom: string; quantite: number; prix: number; options: string[]; note: string | null; convive: string | null }
+export interface LigneVue {
+  id: string; nom: string; quantite: number; prix: number; options: string[]; note: string | null; convive: string | null;
+  /** Les lignes d'une formule portent son nom et l'identifiant de cette commande de formule ; retirer l'une retire toutes les autres. */
+  formule?: string; formuleCommandee?: string;
+  /** Dans le panier : le nom de l'étape de la formule (« Entrée »). Une fois la commande envoyée, le serveur y met l'avancement en cuisine. */
+  etape?: string;
+}
 export interface LigneEnvoyee extends LigneVue { etape?: Etape; offert: boolean }
 export interface AdditionVue {
   total: number; remise: number; paye: number; reste: number; disponible: number; reglee: boolean;
@@ -92,7 +107,10 @@ export interface BoutiqueVue {
   categories: { id: string; nom: string }[];
   langues?: string[];
   plats: PlatVu[];
+  formules?: FormuleVue[];
 }
+/** Une formule du panier gardé sur le téléphone : un plat par étape, avec ses options. */
+export interface FormulePanier { cle: string; formuleId: string; /** Le nom au moment de l'ajout, pour le dire si la formule quitte la carte. */ nom: string; quantite: number; choix: { etapeId: string; platId: string; options: string[] }[] }
 /** Une ligne du panier gardé sur le téléphone : il n'y a pas de panier côté serveur. */
 export interface LignePanier { cle: string; platId: string; /** Le nom au moment de l'ajout, pour le dire si le plat quitte la carte. */ nom: string; quantite: number; options: string[]; note: string }
 export interface PaiementDemande { paiementId: string; secret: string; prestataire: string }
@@ -104,3 +122,9 @@ export interface SuiviVu {
   lignes: { nom: string; quantite: number; prix: number; options: string[]; note: string | null }[];
   total: number; frais: number; aPayer: number; paiement: "rembourse" | "paye" | "a-payer";
 }
+
+// ---------- Donner son avis (apps/api/src/apps/avis/avis.ts)
+
+/** Le serveur donne le nom du restaurant ; la teinte est lue si elle est un jour fournie. */
+export interface AvisPage { restaurant: string | { nom: string; teinte?: string }; /** « 2026-11-14 » */ visite: string; dejaRepondu: boolean }
+export interface AvisRecu { merci: true; note: number; publier: { propose: boolean; lien: string | null } }

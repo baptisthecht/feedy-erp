@@ -4,8 +4,9 @@ import { Check, Clock, Plus, Trash2, TriangleAlert, Utensils } from "lucide-reac
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { type Element, grouper, libelleDeFormule } from "@/lib/formules";
 import { compter, enumerer, NB, pastelDe } from "@/lib/texte";
-import { type Etape, type LigneVue, Refus } from "@/lib/types";
+import { type Etape, type LigneEnvoyee, type LigneVue, Refus } from "@/lib/types";
 import { Avatar, BandeauConnexion, Fenetre, Haut, Pied } from "./briques";
 import { useTable } from "./Table";
 
@@ -19,6 +20,14 @@ export const MOT_ETAPE: Record<Etape, { mot: string; sorte: "" | "positive" | "w
 /** Les choix et la remarque d'une ligne, en une phrase. */
 export const detail = (l: LigneVue) => [l.options.join(", "), l.note].filter(Boolean).join(". ");
 
+type Menu<L extends LigneVue> = Extract<Element<L>, { sorte: "formule" }>;
+
+/** Où en est un plat envoyé, en une pastille. */
+function etiquette(l: LigneEnvoyee) {
+  const e = l.etape ? MOT_ETAPE[l.etape] : null;
+  return e ? <span className={`fd-tag${e.sorte ? ` fd-tag--${e.sorte}` : ""}`}>{e.icone === "check" ? <Check className="fd-icon" aria-hidden="true" /> : <Clock className="fd-icon" aria-hidden="true" />}{e.mot}</span> : null;
+}
+
 export function Commande() {
   const { carte, etat, base, prix, prenom, changerPrenom, appel, rechargerEtat, recharger, dire } = useTable();
   const routeur = useRouter();
@@ -26,6 +35,8 @@ export function Commande() {
   const [confirmer, setConfirmer] = useState(false);
   const [encours, setEncours] = useState(false);
   const [retrait, setRetrait] = useState<string | null>(null);
+  /** Le menu dont le client demande le retrait : on lui dit avant que tout part avec. */
+  const [aRetirer, setARetirer] = useState<Menu<LigneVue> | null>(null);
   const [refus, setRefus] = useState<{ message: string; lignes: string[] } | null>(null);
   useEffect(() => setSaisie(prenom), [prenom]);
 
@@ -37,12 +48,13 @@ export function Commande() {
   // chacun retire ses plats, et voit ceux des autres
   const aMoi = (l: LigneVue) => !l.convive || l.convive === prenom;
 
-  const retirer = async (l: LigneVue) => {
-    setRetrait(l.id);
+  // retirer un plat d'un menu retire tout le menu : l'API le fait, on l'a dit avant
+  const retirer = async (l: LigneVue, ids = [l.id], nom = l.nom, cle = l.id) => {
+    setRetrait(cle);
     try {
       await appel("DELETE", `/panier/${l.id}`);
-      setRefus((r) => (r ? (r.lignes.filter((x) => x !== l.id).length ? { ...r, lignes: r.lignes.filter((x) => x !== l.id) } : null) : null));
-      dire(`${l.nom} est retiré de la commande.`);
+      setRefus((r) => (r ? (r.lignes.filter((x) => !ids.includes(x)).length ? { ...r, lignes: r.lignes.filter((x) => !ids.includes(x)) } : null) : null));
+      dire(`${nom} est retiré de la commande.`);
     } catch (e) { dire(e instanceof Error ? e.message : ""); }
     await rechargerEtat();
     setRetrait(null);
@@ -86,8 +98,27 @@ export function Commande() {
             {panier.length > 0 && (
               <div>
                 <div className="fd-section-header"><h2>À envoyer</h2><span className="fd-caption">{compter(articles, "plat")}</span></div>
-                {panier.map((l) => {
-                  const perdu = refus?.lignes.includes(l.id);
+                {grouper(panier).map((el) => {
+                  if (el.sorte === "formule") {
+                    const perdu = el.lignes.some((x) => refus?.lignes.includes(x.id)), premier = el.lignes[0]!;
+                    return (
+                      <div className={`fd-cart-line${perdu ? " is-out" : ""}`} key={el.id}>
+                        <Avatar nom={el.convive} moi={!!el.convive && el.convive === prenom} />
+                        <div className="fd-cart-main">
+                          <div className="fd-cart-name">{el.nom}</div>
+                          {el.lignes.map((x) => <div className="fd-cart-opt" key={x.id}>{libelleDeFormule(x, true)}</div>)}
+                          {premier.note && <div className="fd-cart-opt">{premier.note}</div>}
+                          {el.convive && el.convive !== prenom && <div className="fd-cart-opt">Ajouté par {el.convive}</div>}
+                          {perdu && <div className="fd-cart-alert"><TriangleAlert className="fd-icon" aria-hidden="true" />Indisponible depuis votre ajout</div>}
+                          {(aMoi(premier) || perdu) && (
+                            <div className="pc-line pc-tags"><span className="fd-cart-opt">Un menu se retire en entier.</span><button className="fd-btn fd-btn--small" type="button" disabled={retrait === el.id} aria-busy={retrait === el.id} onClick={() => setARetirer(el)}><Trash2 className="fd-icon" aria-hidden="true" />Retirer le menu<span className="fd-sr"> {el.nom}</span></button></div>
+                          )}
+                        </div>
+                        <div className="fd-cart-side"><span className="fd-cart-price">{prix(el.prix)}</span></div>
+                      </div>
+                    );
+                  }
+                  const l = el.ligne, perdu = refus?.lignes.includes(l.id);
                   return (
                     <div className={`fd-cart-line${perdu ? " is-out" : ""}`} key={l.id}>
                       <Avatar nom={l.convive} moi={!!l.convive && l.convive === prenom} />
@@ -119,7 +150,19 @@ export function Commande() {
             {envoyes.length > 0 && (
               <div>
                 <div className="fd-section-header"><h2>Déjà en cuisine</h2><Link href={`${base}/suivi`}>Suivre la commande</Link></div>
-                {envoyes.map((l) => {
+                {grouper(envoyes).map((el) => {
+                  if (el.sorte === "formule") return (
+                    <div className="fd-cart-line" key={el.id}>
+                      <span className="fd-cart-name pc-qte">1</span>
+                      <div className="fd-cart-main"><div className="fd-cart-name">{el.nom}</div>
+                        {el.lignes.map((x) => (
+                          <div className="pc-line pc-tags" key={x.id}><span className="fd-cart-opt">{libelleDeFormule(x, false)}</span>{etiquette(x)}{x.offert && <span className="fd-tag fd-tag--positive">Offert</span>}</div>
+                        ))}
+                      </div>
+                      <div className="fd-cart-side"><span className="fd-cart-price">{prix(el.prix)}</span></div>
+                    </div>
+                  );
+                  const l = el.ligne;
                   const e = l.etape ? MOT_ETAPE[l.etape] : null;
                   return (
                     <div className="fd-cart-line" key={l.id}>
@@ -151,6 +194,14 @@ export function Commande() {
       ) : envoyes.length > 0 ? (
         <Pied><Link className="fd-btn" href={`${base}/suivi`}>Suivre la commande</Link></Pied>
       ) : null}
+
+      <Fenetre ouverte={aRetirer !== null} fermer={() => setARetirer(null)} titre={`Retirer ${aRetirer?.nom ?? "le menu"}${NB}?`}>
+        <p>Retirer un plat d’un menu retire tout le menu. {aRetirer ? `Les ${aRetirer.lignes.length}${NB}plats seront enlevés de la commande${NB}: ${enumerer(aRetirer.lignes.map((l) => l.nom))}.` : ""}</p>
+        <div className="fd-dialog-actions">
+          <button className="fd-btn" type="button" onClick={() => { const m = aRetirer; setARetirer(null); if (m) void retirer(m.lignes[0]!, m.lignes.map((l) => l.id), m.nom, m.id); }}>Retirer le menu</button>
+          <button className="fd-btn fd-btn--secondary" type="button" onClick={() => setARetirer(null)}>Garder le menu</button>
+        </div>
+      </Fenetre>
 
       <Fenetre ouverte={confirmer} fermer={() => setConfirmer(false)} titre={articles > 1 ? `Envoyer ${articles} plats en cuisine${NB}?` : `Envoyer 1 plat en cuisine${NB}?`}>
         <p>Une fois envoyés, vous ne pourrez plus les modifier d’ici. Pour un changement, votre serveur s’en occupe.</p>

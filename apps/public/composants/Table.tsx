@@ -6,13 +6,14 @@
 import { CircleCheck } from "lucide-react";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { montant as ecrire, NB, TEMOIN_LANGUE } from "@/lib/texte";
-import { type CarteVue, type ChoixPaiement, type EtatTable, type Recu, Refus } from "@/lib/types";
+import { type CarteVue, type ChoixEnvoye, type ChoixPaiement, type EtatTable, type Recu, Refus } from "@/lib/types";
 import { Fenetre } from "./briques";
 
 const CLE_PRENOM = "feedy.prenom", CLE_DEMANDE = "feedy.prenom.demande";
 const COUPEE = `La connexion est coupée. Vérifiez votre réseau, puis réessayez.`;
 
 interface Saisie { platId: string; quantite?: number; options?: string[]; note?: string }
+interface SaisieFormule { formuleId: string; quantite?: number; choix: ChoixEnvoye[]; note?: string }
 interface Valeur {
   jeton: string;
   /** Le début des adresses de cette table : « /t/<jeton> ». */
@@ -28,6 +29,8 @@ interface Valeur {
   appel: <T = void>(methode: "GET" | "POST" | "DELETE", chemin: string, corps?: unknown) => Promise<T>;
   /** Ajoute un plat au panier de la table. Demande le prénom la première fois. Renvoie faux si c'est refusé. */
   ajouter: (s: Saisie) => Promise<boolean>;
+  /** Ajoute une formule (un plat par étape) au panier de la table. Même prénom demandé, même refus. */
+  ajouterFormule: (s: SaisieFormule) => Promise<boolean>;
   /** La langue choisie pour la carte ; vide tant que le client garde celle du restaurant. */
   langue: string;
   changerLangue: (l: string) => Promise<void>;
@@ -156,7 +159,7 @@ export function Table({ jeton, langueInitiale, carteInitiale, etatInitial, child
     return () => clearTimeout(t);
   }, [message]);
 
-  const ajouter = useCallback(async (s: Saisie) => {
+  const poster = useCallback(async (chemin: string, s: object) => {
     let qui = lireLocal(CLE_PRENOM);
     if (!qui && !lireLocal(CLE_DEMANDE)) {
       // la première fois, on propose de dire son prénom : il sert à savoir qui a commandé quoi, et à payer ses plats
@@ -165,7 +168,7 @@ export function Table({ jeton, langueInitiale, carteInitiale, etatInitial, child
       changerPrenom(qui);
     }
     try {
-      await appel("POST", "/panier", { ...s, ...(qui && { convive: qui }) });
+      await appel("POST", chemin, { ...s, ...(qui && { convive: qui }) });
       await rechargerEtat();
       return true;
     } catch (e) {
@@ -174,11 +177,13 @@ export function Table({ jeton, langueInitiale, carteInitiale, etatInitial, child
       return false;
     }
   }, [appel, changerPrenom, dire, recharger, rechargerEtat]);
+  const ajouter = useCallback((s: Saisie) => poster("/panier", s), [poster]);
+  const ajouterFormule = useCallback((s: SaisieFormule) => poster("/panier/formules", s), [poster]);
   const repondre = (p: string) => { setDemande(false); reponse.current?.(p.trim().slice(0, 40)); reponse.current = null; };
 
   const prix = useCallback((c: number) => ecrire(c, carte.restaurant.monnaie), [carte.restaurant.monnaie]);
-  const valeur = useMemo<Valeur>(() => ({ jeton, base: `/t/${encodeURIComponent(jeton)}`, carte, etat, enLigne, carteLe, recharger, rechargerEtat, appel, ajouter, langue, changerLangue, prenom, changerPrenom, dire, prix, choix, choisir, recu, garderRecu }),
-    [jeton, carte, etat, enLigne, carteLe, recharger, rechargerEtat, appel, ajouter, langue, changerLangue, prenom, changerPrenom, dire, prix, choix, recu]);
+  const valeur = useMemo<Valeur>(() => ({ jeton, base: `/t/${encodeURIComponent(jeton)}`, carte, etat, enLigne, carteLe, recharger, rechargerEtat, appel, ajouter, ajouterFormule, langue, changerLangue, prenom, changerPrenom, dire, prix, choix, choisir, recu, garderRecu }),
+    [jeton, carte, etat, enLigne, carteLe, recharger, rechargerEtat, appel, ajouter, ajouterFormule, langue, changerLangue, prenom, changerPrenom, dire, prix, choix, recu]);
 
   return (
     <Contexte.Provider value={valeur}>

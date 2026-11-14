@@ -15,7 +15,7 @@ const Dire = createContext<(message: string) => void>(() => {});
 /** Affiche un court message en bas de l'écran. */
 export const useDire = () => useContext(Dire);
 
-export function Ecran({ teinte, children }: { teinte: string; children: ReactNode }) {
+export function Ecran({ teinte, children }: { teinte?: string; children: ReactNode }) {
   const [message, setMessage] = useState<{ texte: string; n: number } | null>(null);
   const dire = useCallback((texte: string) => setMessage((m) => ({ texte, n: (m?.n ?? 0) + 1 })), []);
   useEffect(() => {

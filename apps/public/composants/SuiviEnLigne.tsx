@@ -65,7 +65,7 @@ export function SuiviEnLigne({ jeton, initial }: { jeton: string; initial: Suivi
   // Une fois la commande payée, son panier est vidé ; une fois terminée, la carte ne la propose plus à suivre
   useEffect(() => {
     if (!lienResto) return;
-    if (s.paiement !== "a-payer") { const g = lireLocal<{ lignes?: unknown[] }>(clePanier(lienResto)); if (g?.lignes?.length) ecrireLocal(clePanier(lienResto), { ...g, lignes: [] }); }
+    if (s.paiement !== "a-payer") { const g = lireLocal<{ lignes?: unknown[]; formules?: unknown[] }>(clePanier(lienResto)); if (g?.lignes?.length || g?.formules?.length) ecrireLocal(clePanier(lienResto), { ...g, lignes: [], formules: [] }); }
     if (FINIES.includes(s.etape) && lireLocal<CommandeGardee>(cleCommande(lienResto))?.suivi === jeton) ecrireLocal(cleCommande(lienResto), null);
   }, [lienResto, s.paiement, s.etape, jeton]);
 

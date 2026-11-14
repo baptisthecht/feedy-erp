@@ -6,8 +6,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { adressePhoto, compter, NB, nomLangue, simplifier } from "@/lib/texte";
+import { formuleConvient } from "@/lib/formules";
 import type { PlatVu } from "@/lib/types";
 import { BandeauConnexion, Enseigne, Fenetre, Pied, Propulse } from "./briques";
+import { SectionMenus } from "./Formule";
 import { useTable } from "./Table";
 
 const CLE_ALLERGIES = "feedy.allergies";
@@ -38,6 +40,8 @@ export function Carte() {
   const convient = (p: PlatVu, a: Allergene[]) => !p.allergenes.some((x) => a.includes(x));
   const q = simplifier(recherche?.trim() ?? "");
   const visibles = useMemo(() => carte.plats.filter((p) => convient(p, allergies) && (!q || simplifier(`${p.nom} ${p.description}`).includes(q))), [carte.plats, allergies, q]);
+  // les menus : filtrés par la recherche et par les allergies, comme les plats
+  const menus = useMemo(() => (carte.formules ?? []).filter((f) => formuleConvient(f, allergies) && (!q || simplifier(`${f.nom} ${f.description}`).includes(q))), [carte.formules, allergies, q]);
   const masques = carte.plats.length - carte.plats.filter((p) => convient(p, allergies)).length;
   const sections = useMemo(() => {
     const s = carte.categories.map((c) => ({ id: c.id, nom: c.nom, plats: visibles.filter((p) => p.categorieId === c.id) }));
@@ -65,7 +69,7 @@ export function Carte() {
   useEffect(() => { if (recherche !== null) champ.current?.focus(); }, [recherche !== null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Combien de fois un plat est déjà dans le panier de la table
-  const dansPanier = useMemo(() => { const m = new Map<string, number>(); for (const l of etat.panier) m.set(l.nom, (m.get(l.nom) ?? 0) + l.quantite); return m; }, [etat.panier]);
+  const dansPanier = useMemo(() => { const m = new Map<string, number>(); for (const l of etat.panier) if (!l.formule) m.set(l.nom, (m.get(l.nom) ?? 0) + l.quantite); return m; }, [etat.panier]);
   const articles = etat.panier.reduce((a, l) => a + l.quantite, 0), totalPanier = etat.panier.reduce((a, l) => a + l.prix, 0);
 
   const toucherAjout = async (p: PlatVu) => {
@@ -129,7 +133,7 @@ export function Carte() {
       <main className="fd-sheet" ref={feuille} onScroll={suivre}>
         <BandeauConnexion />
         {q ? (
-          visibles.length > 0 && <span className="fd-caption" role="status">{compter(visibles.length, "plat")} pour «{NB}{recherche?.trim()}{NB}»</span>
+          (visibles.length > 0 || menus.length > 0) && <span className="fd-caption" role="status">{menus.length ? compter(visibles.length + menus.length, "résultat") : compter(visibles.length, "plat")} pour «{NB}{recherche?.trim()}{NB}»</span>
         ) : allergies.length ? (
           <>
             <div className="fd-pills">
@@ -149,6 +153,8 @@ export function Carte() {
 
         {!carte.peut.commander && !q && <p className="fd-caption pc-m0">Pour commander, faites signe à votre serveur.</p>}
 
+        <SectionMenus formules={menus} base={base} prix={(f) => prix(f.prix.surPlace)} peut={carte.peut.commander} />
+
         {sections.map((s) => (
           <section key={s.id} id={`cat-${s.id}`} className="pc-section" aria-labelledby={`cat-t-${s.id}`}>
             <h2 className="fd-section-title" id={`cat-t-${s.id}`}>{s.nom}</h2>
@@ -156,14 +162,14 @@ export function Carte() {
           </section>
         ))}
 
-        {!visibles.length && (q ? (
+        {!visibles.length && !menus.length && (q ? (
           <div className="fd-empty pc-vide-haut">
             <span className="fd-badge" data-pastel="5" aria-hidden="true"><Search className="fd-icon" /></span>
             <b className="pc-vide-titre">Aucun plat pour «{NB}{recherche?.trim()}{NB}»</b>
             <p>Vérifiez l’orthographe, ou parcourez la carte par catégorie.</p>
             <button className="fd-btn fd-btn--inline fd-btn--secondary" type="button" onClick={() => setRecherche(null)}>Voir toute la carte</button>
           </div>
-        ) : !carte.plats.length ? (
+        ) : !carte.plats.length && !carte.formules?.length ? (
           <div className="fd-empty pc-vide-haut">
             <b className="pc-vide-titre">La carte est vide pour l’instant</b>
             <p>Demandez la carte à votre serveur.</p>

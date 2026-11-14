@@ -129,7 +129,7 @@ export class Avis {
   async page(jeton: string) {
     return this.parLien(jeton, async (tx, o) => {
       const [d] = await tx.select().from(demandes).where(eq(demandes.id, o.demandeId)), [c] = await tx.select().from(commandes).where(eq(commandes.id, d!.commandeId)), etab = await etablissement(tx, o.etablissementId);
-      return { restaurant: etab.nom, visite: dateDe(c!.fermeeLe ?? c!.ouverteLe, etab.fuseau), dejaRepondu: d!.etat !== "envoyee" };
+      return { restaurant: { nom: etab.nom, teinte: etab.teinteClients }, visite: dateDe(c!.fermeeLe ?? c!.ouverteLe, etab.fuseau), dejaRepondu: d!.etat !== "envoyee" };
     });
   }
   /**
