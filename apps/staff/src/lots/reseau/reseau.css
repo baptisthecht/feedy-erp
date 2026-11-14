@@ -1,0 +1,39 @@
+/* Feedy, app de l'équipe : les écrans de ce lot (Paie, Groupe, Connexions, Plateformes de livraison, Marques virtuelles).
+   Tout ce qui suit est un « Ajout web » : de la mise en page et quelques briques construites sur les jetons --fd-*. Le système (design/system/) n'est pas modifié. Préfixe « rs- ». */
+
+/* ---- Ajout web : utilitaires ---- */
+.rs-attente{ gap: .5em; display: flex; flex-direction: column; }
+.rs-w40{ width: 40%; } .rs-w60{ width: 60%; }
+.rs-row{ padding-block: calc(var(--fd-row-pad) + 4px); }
+.rs-row + .rs-row, [role="listitem"] + [role="listitem"] > .rs-row{ border-top: 1px solid var(--fd-separator); }
+.rs-row .fd-row-main > .fd-tag{ align-self: flex-start; margin-top: 4px; }
+.rs-actions{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rs-bandeau{ margin-top: var(--fd-block-spacing); }
+.rs-fiche{ border: 0; margin: 0; padding: 0; min-width: 0; }
+.rs-fiche > legend{ padding: 0 0 4px; font-size: var(--fd-label); font-weight: 600; }
+.rs-secret{ display: block; padding: 10px 12px; border-radius: var(--fd-r-row); background: var(--fd-neutral); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fd-label); overflow-wrap: anywhere; user-select: all; }
+.rs-code{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.rs-chiffres{ display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--fd-block-spacing) calc(var(--fd-block-spacing) * 2); margin-top: var(--fd-block-spacing); }
+.rs-chiffre{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rs-chiffre > span{ color: var(--fd-ink-soft); font-weight: 600; }
+.rs-mois{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: var(--fd-block-spacing); }
+.rs-mois-nom{ margin: 0; min-width: 9em; text-align: center; }
+.rs-champs{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--fd-block-spacing); }
+.rs-cases{ border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 2px 12px; }
+.rs-case{ display: flex; align-items: center; gap: 8px; min-height: var(--fd-min-touch); cursor: pointer; overflow-wrap: anywhere; }
+.rs-case .fd-tick{ margin: 0; }
+.rs-liste-types{ max-height: 260px; overflow: auto; padding: 4px 0; }
+.rs-etroit{ max-width: var(--fd-readable-width); }
+.rs-ligne-plat{ display: grid; grid-template-columns: minmax(0, 1fr) 8em 8em auto; gap: 8px; align-items: end; }
+@media (max-width: 700px){ .rs-ligne-plat{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rs-ligne-plat > :first-child{ grid-column: 1 / -1; } }
+
+/* ---- Ajout web : une commande de plateforme, un bon d'enseigne ---- */
+.rs-grille{ display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--fd-block-spacing); align-items: start; }
+.rs-commande{ display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rs-commande-tete{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rs-plats{ list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--fd-separator); }
+.rs-plats li{ display: flex; gap: 8px; padding: 3px 0; font-weight: 600; }
+.rs-plats li > b{ flex: none; min-width: 18px; }
+.rs-plats small{ display: block; font-size: var(--fd-caption); font-weight: 500; color: var(--fd-ink-soft); }
+.rs-commande .fd-btn--secondary:hover{ background: var(--fd-bg); }
+.rs-attente-carte{ height: 220px; border-radius: var(--fd-r-card); }

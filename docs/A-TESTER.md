@@ -14,7 +14,7 @@
 5. `node apps/api/scripts/demo.mjs` : crée un restaurant de démonstration, affiche l'e-mail, le mot de passe et les adresses des tables.
 6. `node apps/public/scripts/demo-phase2.mjs` : ajoute réservation, file d'attente et commande en ligne, affiche leurs adresses.
 
-Les apps de la phase 2 ne sont pas activées d'office : Réglages, onglet « Apps et session ».
+Les apps de la phase 2, la caisse et celles de la phase 3 ne sont pas activées d'office : Réglages, onglet « Apps et session ».
 En développement, les e-mails s'affichent dans la console du serveur, et le paiement est simulé (boutons « Mode démonstration »).
 
 ## Ce qui est sûr
@@ -24,7 +24,7 @@ En développement, les e-mails s'affichent dans la console du serveur, et le pai
 
 ## Ce qui n'a jamais été vu à l'écran
 
-Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert dans un navigateur. Ils ont été écrits sans maquette, d'après le système de design et les écrans de la phase 1.
+Tous les écrans de la phase 2, de la caisse et de la phase 3 compilent, mais presque aucun n'a été ouvert dans un navigateur. Ils ont été écrits sans maquette, d'après le système de design et les écrans de la phase 1.
 
 ### Équipe (apps/staff)
 
@@ -54,6 +54,30 @@ Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert da
 | Comptabilité | `/comptabilite` | Le journal d'un mois ; un export ; clôturer un mois puis « Comparer avec aujourd'hui » ; un compte de comptable |
 | Avis | `/avis` | Répondre à un avis avec un modèle ; les réglages |
 | Abonnement | `/abonnement` | Passer d'un forfait aux apps à la carte ; résilier ; récupérer ses données |
+| Caisse | `/caisse` | Ouvrir une session avec 100 €, la fermer en comptant 98 € : « 2,00 € manquants » |
+| Vente au comptoir | `/caisse/vente` | Vendre un plat, payer en espèces avec 20 €, vérifier la monnaie rendue ; le panier part en cuisine avant le paiement |
+| Tickets de caisse | `/caisse/tickets` | Annuler un ticket, ouvrir le ticket d'annulation ; un remboursement partiel |
+| Clôtures | `/caisse/clotures` | Clôturer avec une session ouverte (refus), puis la fermer et clôturer ; l'export |
+| Réglages de la caisse | `/caisse/reglages` | Retirer « Espèces » : l'écran de paiement ne la propose plus |
+| Addition, gestes ajoutés | `/commandes/<id>/addition` | « Encaisser à la caisse » (visible si une caisse est ouverte) ; « Porter sur une chambre » (visible si l'app Hôtels est activée) |
+| Fidélité | `/fidelite` | Régler en tampons, ajouter une récompense, chercher un client et voir sa carte |
+| Campagnes | `/campagnes`, `/campagnes/nouvelle` | Un modèle en SMS et son coût estimé ; « Les anniversaires du jour » envoyée toute seule ; les résultats |
+| Soirées | `/soirees`, `/soirees/entree` | Créer une soirée à deux options, publier, annuler ; valider deux fois le même code à l'entrée |
+| Événements privés | `/evenements` | Une demande de traiteur, un devis, l'envoi, l'acompte, la confirmation |
+| Mise en place | `/mise-en-place`, `/mise-en-place/reglages` | Cocher la liste du jour au doigt ; noter un reste ; une étiquette |
+| Hygiène | `/hygiene` | Relever un frigo hors norme (commentaire exigé) ; un refroidissement ; un produit reçu ; l'export |
+| Anti-gaspillage | `/anti-gaspillage` | Noter une perte, lire son coût par raison |
+| Dépenses | `/depenses` | Une charge, une charge qui revient, le résultat du mois, le seuil, la trésorerie (saisir le solde) |
+| Prévisions | `/previsions` | Les sept jours ; prévu et réel ; un événement local |
+| Paie | `/paie` | Le mois précédent, les anomalies, l'export ; clôturer puis rouvrir avec un motif |
+| Groupe | `/groupe` | Les chiffres consolidés sur 7 jours ; copier une carte, pousser un prix |
+| Plateformes de livraison | `/plateformes` | Relier la plateforme simulée, envoyer une commande d'essai, l'accepter |
+| Marques virtuelles | `/marques` | Créer une enseigne, deux plats, les bons de cuisine |
+| Connexions | `/connexions` | Créer une clé d'accès : montrée une seule fois |
+| Livraison | `/livraison`, `/livraison/mes-courses` | Un livreur au planning, une commande prête, « Confier » ; côté livreur sur téléphone : partir, remettre |
+| Bornes | `/bornes` | Ajouter une borne, copier son adresse, la mettre hors service |
+| Hôtel | `/hotel` | Ajouter la chambre 12, ouvrir un séjour, lire la note |
+| Site du restaurant | `/site` | Choisir une adresse, écrire une présentation, publier |
 
 ### Clients (apps/public)
 
@@ -65,6 +89,14 @@ Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert da
 | Suivre sa commande | `/suivi/<jeton>` | Les étapes sans recharger ; une commande refusée |
 | Menus | `/t/<jeton>/formule/<id>`, `/c/<lien>/formule/<id>` | Composer un menu, le retirer ; en ligne, passer de retrait à livraison |
 | Donner son avis | `/avis/<jeton>` | Un lien neuf, puis le même lien déjà utilisé |
+| Soirée et billet | `/soirees/<jeton>`, `/billets/<lien>` | Réserver une soirée payante, « Paiement accepté » en mode démonstration, le code du billet ; annuler |
+| Désinscription | `/desinscription/<jeton>` | Ouvrir le lien deux fois |
+| Carte de fidélité | `/fidelite/<lien>` | Le solde, les récompenses, l'historique |
+| Devis | `/devis/<lien>` | Accepter un devis, rouvrir son lien |
+| Borne | `/borne/<jeton>` | Commander, payer en simulé, laisser l'écran inactif : retour à l'accueil |
+| Commande depuis une chambre | `/hotel/<jeton>` | « Porter sur ma chambre » avec un mauvais nom, puis le bon |
+| Site du restaurant | `/site/<slug>` | Un site publié : horaires, annonces, boutons Réserver et Commander |
+| Suivi de livraison | `/livraison/<jeton>` | Après le départ du livreur : étapes, code de remise, heure estimée |
 
 ### Partout
 
@@ -81,7 +113,11 @@ Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert da
 - **Acompte de réservation** : affiché, jamais prélevé.
 - **Facture électronique** : le fichier est produit, pas validé officiellement, et rien ne part par Peppol.
 - **Remboursement** d'une commande en ligne refusée : le paiement est seulement marqué remboursé.
-- **Taux de TVA, règles du travail, mentions légales** : écrits de bonne foi, à faire valider par un comptable et un juriste belges.
+- **Caisse** : elle marche et dit « non certifié » partout ; l'export est celui de Feedy, pas un format légal.
+- **Plateformes de livraison, logiciels d'hôtel, formats de paie** : simulés derrière une interface. L'export de paie est un CSV générique.
+- **Remboursement d'un billet de soirée** : noté, rien n'est commandé chez le prestataire.
+- **Nom de domaine du site** : enregistré, rien ne le fait pointer vers Feedy.
+- **Taux de TVA, seuils d'hygiène, règles du travail, mentions légales** : écrits de bonne foi, à faire valider par un comptable et un juriste belges.
 
 ## Ce qui n'existe pas encore
 
@@ -90,3 +126,16 @@ Tous les écrans de la phase 2 compilent, mais presque aucun n'a été ouvert da
 - Les vraies plateformes de livraison, les vrais logiciels d'hôtel et de paie : simulés côté serveur.
 - Les sous-recettes, les dates limites et les lots.
 - Le code promo, la précommande d'un groupe, la lecture d'un PDF ou d'une photo à l'import.
+- Les menus et formules à la borne et depuis une chambre ; le sélecteur de langue de la page de chambre.
+- Payer avec une carte cadeau et rattacher un client fidèle depuis l'écran d'addition (le serveur le sait, aucun écran ne le propose).
+- Les zones de livraison ; le code QR du billet (le code s'affiche en lettres) ; la lecture d'un billet par caméra ; la météo des prévisions.
+- Modifier une campagne en brouillon ; une page « Retrouver ma carte de fidélité ».
+
+## Petites choses relevées en écrivant les écrans
+
+- Les dates saisies (soirées, campagnes, refroidissement) sont lues à l'heure de l'appareil ; les pages des clients de la phase 3 écrivent à l'heure de Paris et en euros, faute de fuseau et de monnaie dans les réponses.
+- Les pages du billet et de la désinscription n'ont pas la teinte du restaurant.
+- La session de caisse en cours demande le droit d'encaisser : qui a seulement le droit de voir ne la voit pas.
+- Un ticket de caisse ne dit pas s'il a déjà été annulé ou remboursé : c'est le refus du serveur qui l'explique.
+- « Mes courses » s'affiche dans le menu de tout le monde.
+- La trésorerie utilise le tableau (`fd-table`), qui n'est pas encore validé.

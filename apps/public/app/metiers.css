@@ -1,0 +1,101 @@
+/* Feedy, côté clients : la borne de commande, la commande depuis une chambre d'hôtel, le site du restaurant, le suivi d'une livraison.
+   Tout ce qui est ici est un « Ajout web » : pas de maquette pour ces pages, elles reprennent les dispositions de la carte à table (public.css).
+   Les couleurs, tailles et rayons viennent des jetons de design/system/tokens.css. */
+
+/* ---- Ajout web : la photo d'un plat, et son remplaçant quand le restaurant n'en a pas mis ---- */
+.mt-sans-photo{ display: grid; place-items: center; background: var(--fd-neutral); color: var(--fd-ink-soft); }
+.mt-sans-photo .fd-icon{ width: 32%; height: 32%; }
+.mt-lien-plat{ border: 0; background: none; padding: 0; font: inherit; text-align: left; cursor: pointer; }
+.mt-lien-pilule{ display: inline-flex; align-items: center; text-decoration: none; }
+.fd-pill--tint[aria-current="true"]{ background: var(--fd-tint-ink); color: var(--fd-tint); font-weight: 700; }
+.mt-categories{ margin-top: 0; }
+.mt-categories .fd-pill{ background: var(--fd-card); }
+
+/* ---- Ajout web : la fiche d'un plat dans sa fenêtre ---- */
+.mt-fiche{ display: flex; flex-direction: column; gap: 12px; }
+.mt-fiche-photo{ display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--fd-r-card); background: var(--fd-neutral); }
+.mt-fiche-bas{ display: flex; align-items: center; gap: 10px; }
+.mt-fiche-bas .fd-btn{ flex: 1; }
+.mt-stepper{ flex: none; }
+.mt-stepper button{ width: var(--fd-min-touch); height: var(--fd-min-touch); }
+.mt-stepper output{ min-width: var(--fd-min-touch); font-size: var(--fd-body); }
+.mt-ligne{ align-items: center; }
+
+/* ---- Ajout web : la borne, un grand écran tactile. Même assemblage qu'un écran de téléphone (la teinte, la feuille), sur toute la largeur. ---- */
+.mt-app{ position: relative; display: flex; flex-direction: column; height: 100dvh; overflow: hidden; background: var(--fd-tint); color: var(--fd-ink); font-size: var(--fd-body); }
+.mt-app > .fd-screen-top{ flex: none; }
+.mt-app > .fd-sheet{ flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 18px; padding-bottom: max(var(--fd-screen-padding), env(safe-area-inset-bottom, 0px)); }
+.mt-app > .fd-sheet > *{ flex: none; }
+.mt-borne{ font-size: calc(var(--fd-body) * 1.2); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.mt-borne > .fd-screen-top, .mt-borne > .fd-sheet, .mt-borne > .mt-bas{ padding-inline: max(var(--fd-screen-padding), calc((100% - 72rem) / 2)); }
+.mt-borne .fd-btn, .mt-borne .fd-cartbar{ min-height: calc(var(--fd-btn-h) * 1.25); }
+.mt-borne .fd-pill{ min-height: calc(var(--fd-min-touch) * 1.2); padding-inline: 22px; }
+.mt-haut{ padding-bottom: var(--fd-screen-padding); }
+.mt-enseigne{ width: calc(var(--fd-min-touch) * 1.2); height: calc(var(--fd-min-touch) * 1.2); }
+.mt-resto-nom{ font-size: var(--fd-section-title); }
+.mt-langues{ gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.mt-accueil, .mt-centre{ align-items: center; justify-content: center; text-align: center; }
+.mt-accueil-titre{ margin: 0; }
+.mt-grand-badge{ width: calc(var(--fd-badge) * 2); height: calc(var(--fd-badge) * 2); }
+.mt-etroit{ max-width: 34rem; width: 100%; text-align: left; }
+.mt-accueil .mt-etroit, .mt-centre .mt-etroit{ margin-inline: auto; }
+.mt-gros-bouton{ width: auto; min-width: min(100%, 26rem); padding-inline: 40px; font-size: var(--fd-section-title); }
+.mt-numero{ margin: 0; font-size: calc(var(--fd-hero) * 2); }
+.mt-retour{ width: auto; align-self: center; }
+.mt-deux{ display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 16px; width: 100%; }
+.mt-gros-choix{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 16rem; padding: 24px; border: 0; border-radius: var(--fd-r-card); background: var(--fd-card); color: var(--fd-ink); font: inherit; cursor: pointer; }
+.mt-gros-choix .fd-icon{ width: 56px; height: 56px; }
+.mt-gros-choix b{ font: 800 var(--fd-section-title)/1.2 var(--fd-font-title); }
+.mt-gros-choix span{ color: var(--fd-ink-soft); }
+.mt-gros-choix:active{ background: var(--fd-neutral); }
+.mt-bas{ flex: none; display: flex; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); background: var(--fd-bg); border-top: 1px solid var(--fd-separator); }
+.mt-bas-petit{ flex: none; width: auto; padding-inline: 28px; }
+.mt-bas-grand{ flex: 1; }
+.mt-bas-grand:disabled{ opacity: .35; cursor: not-allowed; }
+
+/* La carte de la borne : de grandes tuiles avec leur photo */
+.mt-tuiles{ display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 16px; }
+.mt-tuile{ position: relative; display: flex; flex-direction: column; gap: 6px; padding: 0 0 14px; border: 0; border-radius: var(--fd-r-card); background: var(--fd-card); color: var(--fd-ink); font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+.mt-tuile:active{ background: var(--fd-neutral); }
+.mt-tuile-photo{ display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--fd-neutral); }
+.mt-tuile > :not(.mt-tuile-photo){ margin-inline: 14px; }
+.mt-tuile-n{ position: absolute; top: 10px; right: 10px; margin: 0; background: var(--fd-action); color: var(--fd-on-action); }
+.mt-tuile-nom{ font-weight: 700; }
+.mt-tuile-desc{ font-size: var(--fd-caption); color: var(--fd-ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mt-tuile-bas{ margin-top: auto; padding-top: 4px; }
+.mt-tuile.is-out .mt-tuile-photo{ filter: grayscale(1); opacity: .55; }
+.mt-tuile.is-out .mt-tuile-nom, .mt-tuile.is-out .mt-tuile-desc{ color: var(--fd-ink-soft); }
+.mt-suggestions{ display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 12px; margin-top: 8px; }
+.mt-suggestion{ display: flex; flex-direction: column; gap: 4px; padding: 0 0 12px; border: 0; border-radius: var(--fd-r-card); background: var(--fd-card); color: var(--fd-ink); font: inherit; text-align: left; cursor: pointer; overflow: hidden; }
+.mt-suggestion > :not(.mt-suggestion-photo){ margin-inline: 12px; }
+.mt-suggestion-photo{ display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--fd-neutral); }
+
+/* ---- Ajout web : le suivi d'une livraison, le code de remise ---- */
+.mt-code{ text-align: center; }
+.mt-code-chiffres{ margin: 6px 0; font-size: var(--fd-amount); letter-spacing: .12em; overflow-wrap: anywhere; }
+
+/* ---- Ajout web : le site du restaurant. Une page qui défile (le corps de la page est figé par public.css), sobre sur grand écran. ---- */
+.mt-site{ height: 100dvh; overflow-y: auto; background: var(--fd-tint); color: var(--fd-ink); font-size: var(--fd-body); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce){ .mt-site{ scroll-behavior: auto; } }
+.mt-site-haut{ padding-top: max(var(--fd-screen-padding), env(safe-area-inset-top, 0px)); }
+.mt-site-feuille{ min-height: 60dvh; }
+.mt-contenu{ max-width: 46rem; margin-inline: auto; width: 100%; }
+.mt-colonne{ display: flex; flex-direction: column; gap: 28px; }
+.mt-hero{ display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 28px 0 8px; }
+.mt-hero-titre{ margin: 0; }
+.mt-hero-texte{ margin: 0; max-width: 36rem; font-size: calc(var(--fd-body) * 1.1); }
+.mt-actions{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.mt-sur-teinte{ color: var(--fd-tint-ink); box-shadow: inset 0 0 0 1.5px var(--fd-tint-ink); }
+.mt-site-nav{ margin-top: 16px; }
+.mt-logo{ object-fit: cover; }
+.mt-bloc-site{ display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 12px; }
+.mt-categorie{ margin: 8px 0 0; font: 800 var(--fd-card-title)/1.2 var(--fd-font-title); color: var(--fd-ink-soft); }
+.mt-formules{ display: flex; flex-direction: column; gap: 10px; }
+.mt-texte{ margin: 0; max-width: 40rem; line-height: 1.55; }
+.mt-equipe{ display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 16px; }
+.mt-membre{ display: flex; flex-direction: column; gap: 2px; font-size: var(--fd-caption); }
+.mt-membre b{ font-size: var(--fd-body); }
+.mt-membre-photo{ width: 100%; aspect-ratio: 1; margin-bottom: 6px; border-radius: var(--fd-r-card); object-fit: cover; background: var(--fd-neutral); font-size: var(--fd-section-title); }
+.mt-photos{ display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 12px; }
+.mt-photo{ margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--fd-caption); color: var(--fd-ink-soft); }
+.mt-photo img{ display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--fd-r-card); background: var(--fd-neutral); }

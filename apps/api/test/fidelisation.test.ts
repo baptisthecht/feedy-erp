@@ -541,7 +541,7 @@ describe("soirées à thème (A18)", () => {
     expect(x.code).toBeUndefined();
     expect(await f.soirees.confirmer(x.jeton)).toEqual({ statut: "en-cours" });
     expect((await f.soirees.billet(x.jeton)).code).toBeNull();
-    prestataire.decider(x.secret!.replace("secret_", ""), "reussi");
+    await f.soirees.simuler(x.jeton, "reussi"); // le bouton « Mode démonstration » de la page du billet
     const ok = await f.soirees.confirmer(x.jeton);
     expect(ok).toMatchObject({ statut: "reussi", nom: "Ève Dupont", places: 2, montant: 20000, etat: "paye" });
     expect(ok).toHaveProperty("code", expect.stringMatching(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/));

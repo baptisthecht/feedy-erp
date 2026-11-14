@@ -1,0 +1,48 @@
+/* Feedy, app de l'équipe : les écrans de la Caisse. Tout ce qui suit est un « Ajout web » : de la mise en page et quelques briques
+   construites sur les jetons --fd-*. Le système (design/system/) n'est pas modifié. Préfixe « cs- ». */
+
+/* ---- Ajout web : petits utilitaires ---- */
+.cs-attente{ display: block; height: calc(var(--fd-row-h) * 3); border-radius: var(--fd-r-card); }
+.cs-bandeau{ margin-top: var(--fd-block-spacing); align-items: center; }
+.cs-page > .cs-bandeau{ margin-top: 0; }
+.cs-ligne{ padding-block: calc(var(--fd-row-pad) + 4px); text-decoration: none; color: inherit; }
+.cs-ligne + .cs-ligne{ border-top: 1px solid var(--fd-separator); }
+.cs-ligne > .fd-btn{ flex: none; }
+.cs-chiffres{ display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--fd-block-spacing) calc(var(--fd-block-spacing) * 2); }
+.cs-chiffre{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cs-chiffre > span{ color: var(--fd-ink-soft); font-weight: 600; }
+.cs-moyens{ font-size: var(--fd-card-title); }
+.cs-actions .fd-btn{ margin-top: 0; }
+.cs-session{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); }
+
+/* ---- Ajout web : le ticket et les rapports, à chasse fixe comme sur l'imprimante (.st-ticket vient des écrans de la salle) ---- */
+.cs-ticket{ max-width: 100%; }
+.fd-dialog .cs-ticket{ max-height: 60vh; }
+
+/* ---- Ajout web : vente au comptoir ---- */
+.cs-plats{ display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.cs-plat{ position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; width: 100%; min-height: calc(var(--fd-min-touch) * 2); padding: 12px 14px; border: 0; text-align: left; color: var(--fd-ink); font: inherit; cursor: pointer; }
+.cs-plat:disabled{ opacity: .55; cursor: not-allowed; }
+.cs-plat:active:not(:disabled){ opacity: .6; }
+.cs-plat:focus-visible{ outline: 2px solid var(--fd-ink); outline-offset: 2px; }
+.cs-plat.is-on{ box-shadow: inset 0 0 0 1.5px var(--fd-ink); }
+.cs-plat-nom{ font-weight: 700; white-space: normal; }
+.cs-plat-prix{ color: var(--fd-ink-soft); font-weight: 600; }
+.cs-plat-plus{ align-self: flex-end; display: grid; place-items: center; width: var(--fd-min-touch); height: var(--fd-min-touch); margin: -6px -8px -8px 0; color: var(--fd-ink-soft); }
+.cs-panier{ gap: 8px; }
+.cs-ligne-panier{ align-items: flex-start; min-height: var(--fd-min-touch); }
+.cs-panier-actions{ margin-top: 6px; }
+.cs-reste{ font-size: var(--fd-hero); }
+.cs-especes{ gap: 8px; }
+.cs-pave{ max-width: 320px; }
+[data-density="comfort"] .cs-pave button{ min-height: var(--fd-min-touch); }
+.cs-fin{ align-items: center; }
+.cs-rendu b{ font-size: var(--fd-hero); }
+.cs-rendu{ align-items: center; margin-top: 8px; }
+.fd-dialog .fd-kpi + .fd-pills, .fd-dialog .cs-chiffre{ margin-bottom: 0; }
+
+/* ---- Ajout web : réglages ---- */
+.cs-form{ max-width: 720px; }
+.cs-fiche{ border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--fd-block-spacing); }
+.cs-champs{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 600px){ .cs-champs{ grid-template-columns: minmax(0, 1fr); } }

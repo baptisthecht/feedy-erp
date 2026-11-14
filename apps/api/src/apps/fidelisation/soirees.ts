@@ -292,6 +292,16 @@ export class Soirees {
       `Bonjour ${b.nom.split(/\s+/)[0]},\n\nVotre place est confirmée : ${b.places} place${b.places > 1 ? "s" : ""} pour « ${s.titre} », le ${this.quand(s.debut, etab.fuseau)}.\n\nVotre code : ${b.code}\nMontrez-le à votre arrivée. Il ne sert qu'une fois.\n\nVotre billet : ${this.urlPublic}/billets/${jetonBillet}\n\n${this.regleDite(s, etab.fuseau)}\n\n${etab.nom}`);
     await this.evenements.publier(tx, o.compteId, "soirees", "soirees.place.vendue", { etablissementId: o.etablissementId, donnees: { soireeId: s.id, billetId: b.id, places: b.places, montant: b.montant } });
   }
+  /** En développement seulement : fait réussir ou échouer le paiement simulé d'un billet, comme le ferait le client chez le prestataire. */
+  async simuler(jetonBillet: string, resultat: "reussi" | "echoue"): Promise<void> {
+    const simule = this.prestataire as Prestataire & { decider?: (reference: string, resultat: "reussi" | "echoue") => void };
+    if (this.prestataire.nom !== "simule" || !simule.decider) throw introuvable("Cette page");
+    await this.parBillet(jetonBillet, async (tx, o) => {
+      const [b] = await tx.select({ reference: billets.referencePaiement, etat: billets.etat }).from(billets).where(eq(billets.id, o.billetId));
+      if (!b?.reference || (b.etat !== "a-payer" && b.etat !== "expire")) throw introuvable("Ce paiement");
+      simule.decider!(b.reference, resultat);
+    });
+  }
   /**
    * Le client revient du prestataire : on lui demande si le paiement a réussi. Si le délai de retenue était dépassé mais que le paiement a réussi,
    * on reprend les places s'il en reste ; sinon le billet est annulé et marqué à rembourser.

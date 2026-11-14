@@ -107,6 +107,7 @@ class FidelisationPublicHttp {
   @Post("soirees-public/:jeton/billets") reserver(@Param("jeton") j: string, @Body() b: unknown) { return this.f.soirees.reserver(j, lire(reservation, b)); }
   @Get("billets-soiree/:lien") billet(@Param("lien") l: string) { return this.f.soirees.billet(l); }
   @Post("billets-soiree/:lien/confirmer") @HttpCode(200) confirmerBillet(@Param("lien") l: string) { return this.f.soirees.confirmer(l); }
+  @Post("billets-soiree/:lien/simuler") @HttpCode(204) async simulerBillet(@Param("lien") l: string, @Body() b: unknown) { await this.f.soirees.simuler(l, lire(z.object({ resultat: z.enum(["reussi", "echoue"]) }), b).resultat); }
   @Post("billets-soiree/:lien/annuler") @HttpCode(200) annulerBillet(@Param("lien") l: string) { return this.f.soirees.annulerBillet(l); }
   // Événements : le formulaire de demande (jeton public de l'établissement), puis le devis par son lien
   @Post("evenements-demande/:jeton") @HttpCode(200) demander(@Param("jeton") j: string, @Body() b: unknown) { return this.f.evenementsPrives.demander(j, lire(demande, b)); }

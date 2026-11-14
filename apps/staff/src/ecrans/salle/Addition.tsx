@@ -1,10 +1,11 @@
 /** Écran 11 : l'addition côté salle (app Addition). Le grand chiffre est ce qu'il reste à payer.
     En phase 1, l'encaissement se fait sur la caisse du restaurant : le serveur le reporte ici (« Marquer payé à la caisse »). */
 import { ecrireMontant, ecrireTaux, lireMontant, partagerEnPartsEgales, pourcentage, repartir } from "@feedy/core";
-import { Check, ChevronLeft, ChevronRight, type LucideIcon, Percent, Printer, Smartphone, Split, TriangleAlert } from "lucide-react";
+import { BedDouble, Check, ChevronLeft, ChevronRight, type LucideIcon, Percent, Printer, Smartphone, Split, TriangleAlert, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, ErreurApi, messageDe } from "../../api";
+import { Paiement as PaiementCaisse } from "../../lots/caisse/Vente";
 import { Bouton, Champ, enumerer, Fenetre, Ic, minuscule, useDire, useMedia } from "../../outils";
 import { Compteur, EchecSalle, HorsConnexion, Squelette, TempsReel, useBientot, useVivant } from "../../salle/commun";
 import { useFlux } from "../../salle/flux";
@@ -13,7 +14,7 @@ import { useEtablissement } from "../../session";
 import { Vide } from "../Tete";
 
 type Mode = "egales" | "personne" | "plat";
-type Ouverte = { sorte: "remise" } | { sorte: "montant" } | { sorte: "ticket"; contenu: string; imprimantes: number } | { sorte: "liberer"; plats: string[] };
+type Ouverte = { sorte: "remise" } | { sorte: "montant" } | { sorte: "caisse" } | { sorte: "chambre" } | { sorte: "ticket"; contenu: string; imprimantes: number } | { sorte: "liberer"; plats: string[] };
 const MOYENS: Record<string, string> = { caisse: "caisse du restaurant", carte: "carte bancaire", especes: "espèces" };
 const RAISONS = ["Geste commercial", "Attente trop longue", "Plat renvoyé", "Habitué"];
 
@@ -37,6 +38,17 @@ export function Addition() {
   const [coches, setCoches] = useState<Set<string>>(new Set());
   const [fenetre, setFenetre] = useState<Ouverte | null>(null);
   const [occupe, setOccupe] = useState<string | null>(null);
+  /** La caisse et l'hôtel sont des apps à part : leurs gestes ne s'affichent que si elles répondent (app activée, droit donné, caisse ouverte). */
+  const [caisse, setCaisse] = useState<{ moyens: string[] } | null>(null);
+  const [hotel, setHotel] = useState(false);
+  useEffect(() => {
+    let vivant = true;
+    if (peut("caisse.encaisser")) api<{ id: string }>("GET", `${base}/caisse/sessions/en-cours`)
+      .then(async () => { const r = await api<{ moyens?: string[] }>("GET", `${base}/caisse/reglages`).catch(() => null); if (vivant) setCaisse({ moyens: r?.moyens ?? ["carte", "especes"] }); })
+      .catch(() => undefined);
+    if (peut("hotels.porter")) api("GET", `${base}/hotels/chambres`).then(() => { if (vivant) setHotel(true); }).catch(() => undefined);
+    return () => { vivant = false; };
+  }, [base]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retour = <Link className="fd-round" to={`/commandes/${commandeId}`} aria-label="Revenir à la commande"><Ic i={ChevronLeft} /></Link>;
   if (etat.phase === "erreur") return <main className="fd-sheet st-plein-feuille"><div className="st-line"><Link className="fd-btn fd-btn--small" to="/service"><Ic i={ChevronLeft} />Revenir au service</Link></div><EchecSalle erreur={etat.erreur} recharger={recharger} /></main>;
@@ -137,6 +149,8 @@ export function Addition() {
       {!deux && <h2 className="fd-section-title">Actions</h2>}
       {action(Split, 5, "Diviser l’addition", "En parts égales, par personne ou par plat", () => setDiviser(true), a.reste === 0)}
       {action(Percent, 3, "Remise ou offert", "Sur un plat ou sur toute l’addition", () => setFenetre({ sorte: "remise" }), !peutRemise || dues.length === 0)}
+      {caisse && action(Wallet, 1, "Encaisser à la caisse", "Plusieurs moyens, monnaie à rendre, ticket de caisse", () => setFenetre({ sorte: "caisse" }), a.disponible === 0)}
+      {hotel && action(BedDouble, 6, "Porter sur une chambre", "L’addition rejoint la note du séjour", () => setFenetre({ sorte: "chambre" }), a.disponible === 0)}
       {!deux && action(Printer, 7, "Imprimer", "Le ticket de la table", () => void imprimer(), occupe === "ticket")}
     </div>
   );
@@ -217,6 +231,8 @@ export function Addition() {
   </>;
   const fenetres = fenetre && (
     fenetre.sorte === "remise" ? <FenetreRemise commande={c} dues={dues} chemin={`${base}/commandes/${commandeId}`} onFermer={() => setFenetre(null)} onFaite={(message) => { setFenetre(null); void recharger(); dire(message); }} />
+    : fenetre.sorte === "caisse" ? <PaiementCaisse base={base} commandeId={commandeId!} du={a.disponible} moyens={caisse?.moyens ?? []} numero={0} titre={`Encaisser la ${laTable}`} onFermer={() => setFenetre(null)} onFait={() => { setFenetre(null); void recharger(); dire("Paiement enregistré à la caisse."); }} />
+    : fenetre.sorte === "chambre" ? <FenetreChambre chemin={`${base}/commandes/${commandeId}/porter-chambre`} onFermer={() => setFenetre(null)} onFaite={(m) => { setFenetre(null); void recharger(); dire(m); }} />
     : fenetre.sorte === "montant" ? <FenetreMontant disponible={a.disponible} onFermer={() => setFenetre(null)} onValider={(m) => { setFenetre(null); void encaisser(m, "tout"); }} />
     : fenetre.sorte === "ticket" ? (
       <Fenetre titre={`Ticket de la ${laTable}`} onFermer={() => setFenetre(null)} onValider={() => setFenetre(null)} actions={<button type="submit" className="fd-btn">Fermer</button>}>
@@ -265,6 +281,29 @@ export function Addition() {
 }
 
 // ---------- Fenêtres
+
+function FenetreChambre({ chemin, onFermer, onFaite }: { chemin: string; onFermer: () => void; onFaite: (message: string) => void }) {
+  const [chambre, setChambre] = useState("");
+  const [nom, setNom] = useState("");
+  const [occupe, setOccupe] = useState(false);
+  const [refus, setRefus] = useState<string>();
+  const valider = async () => {
+    if (!chambre.trim() || !nom.trim()) { setRefus("Indiquez le numéro de la chambre et le nom du client."); return; }
+    setOccupe(true); setRefus(undefined);
+    try {
+      const r = await api<{ verification?: boolean }>("POST", chemin, { chambre: chambre.trim(), nom: nom.trim() });
+      if (r?.verification === false) { setRefus("Le numéro de chambre et le nom ne correspondent à aucun séjour en cours. Vérifiez-les avec le client."); setOccupe(false); return; }
+      onFaite(`Addition portée sur la chambre ${chambre.trim()}.`);
+    } catch (e) { setRefus(messageDe(e)); setOccupe(false); }
+  };
+  return (
+    <Fenetre titre="Porter sur une chambre" onFermer={onFermer} onValider={() => void valider()}
+      actions={<><button type="button" className="fd-btn fd-btn--secondary" onClick={onFermer}>Annuler</button><Bouton type="submit" occupe={occupe}>Porter sur la chambre</Bouton></>}>
+      <Champ id="chambre-numero" libelle="Numéro de la chambre" valeur={chambre} onChange={setChambre} autoComplete="off" />
+      <Champ id="chambre-nom" libelle="Nom du client" valeur={nom} onChange={setNom} erreur={refus} aide="Le nom donné à la réception." autoComplete="off" />
+    </Fenetre>
+  );
+}
 
 function FenetreMontant({ disponible, onFermer, onValider }: { disponible: number; onFermer: () => void; onValider: (montant: number) => void }) {
   const [texte, setTexte] = useState("");

@@ -1,0 +1,16 @@
+/* Ajout web : les pages de fidélisation côté clients (soirées, billets, carte de fidélité, devis, désinscription). Jetons --fd-* seulement. */
+.pc-code{ display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 12px; border-radius: var(--fd-r-card); background: var(--fd-card); text-align: center; }
+.pc-code b{ font-family: var(--fd-font-display, inherit); font-size: var(--fd-hero); font-weight: 800; letter-spacing: .08em; font-variant-numeric: tabular-nums; word-break: break-all; }
+.pc-code.is-off b{ text-decoration: line-through; color: var(--fd-ink-soft); }
+.pc-texte{ white-space: pre-line; margin: 0; }
+.pc-liste-opt{ display: flex; flex-direction: column; gap: 10px; }
+.pc-opt{ display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pc-opt > div{ min-width: 0; }
+.pc-opt small{ display: block; color: var(--fd-ink-soft); font-size: var(--fd-caption); font-weight: 500; }
+.pc-solde{ display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 16px 0 4px; text-align: center; }
+.pc-tampons{ display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 0; }
+.pc-tampon{ display: grid; place-items: center; width: var(--fd-min-touch); height: var(--fd-min-touch); border-radius: 50%; border: 2px solid var(--fd-ink); }
+.pc-tampon.is-on{ background: var(--fd-ink); color: var(--fd-bg); }
+.pc-tampon .fd-icon{ width: 20px; height: 20px; }
+.pc-ttc{ display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.pc-fidelite-actions{ display: flex; flex-direction: column; gap: 10px; }

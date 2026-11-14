@@ -1,0 +1,53 @@
+/* Feedy, app de l'équipe : les écrans de ce lot (Fidélité, Campagnes, Soirées, Événements).
+   Tout ce qui suit est un « Ajout web » : de la mise en page construite sur les jetons --fd-*. Le système (design/system/) n'est pas modifié. Préfixe « fi- ». */
+
+/* ---- Ajout web : petits utilitaires ---- */
+.fi-attente{ gap: .5em; }
+.fi-w40{ width: 40%; } .fi-w60{ width: 60%; } .fi-w10{ width: 10%; }
+.fi-bandeau{ margin-top: var(--fd-block-spacing); }
+.fi-row{ padding-block: calc(var(--fd-row-pad) + 4px); }
+.fi-row + .fi-row, [role="listitem"] + [role="listitem"] > .fi-row{ border-top: 1px solid var(--fd-separator); }
+a.fi-row{ color: inherit; text-decoration: none; }
+.fi-row .fd-row-main > .fd-tag, .fi-row .fd-row-main > .fd-status{ align-self: flex-start; margin-top: 4px; }
+.fi-fiche{ border: 0; margin: 0; padding: 0; min-width: 0; }
+.fi-grand{ min-height: calc(var(--fd-input-h) * 3.5); }
+.fi-chiffres{ display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--fd-block-spacing) calc(var(--fd-block-spacing) * 2); margin-top: calc(var(--fd-block-spacing) * 1.25); }
+.fi-chiffre{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fi-chiffre > span{ color: var(--fd-ink-soft); font-weight: 600; }
+.fi-chiffre small{ font-size: var(--fd-caption); font-weight: 500; color: var(--fd-ink-soft); }
+.fi-section{ margin-top: calc(var(--fd-block-spacing) * 1.5); }
+.fi-actions{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: var(--fd-block-spacing); }
+.fi-pills{ margin-top: var(--fd-block-spacing); }
+.fi-champs{ grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.fi-large{ grid-column: 1 / -1; }
+.fi-liste-options{ display: flex; flex-direction: column; gap: 8px; }
+.fi-option-ligne{ display: grid; grid-template-columns: minmax(0, 1fr) 8em auto; gap: 8px; align-items: end; }
+.fi-choix{ border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fi-choix label{ display: flex; align-items: center; gap: 10px; min-height: var(--fd-min-touch); cursor: pointer; }
+.fi-interrupteur{ display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--fd-min-touch); }
+.fi-code{ font-variant-numeric: tabular-nums; letter-spacing: .06em; font-weight: 700; }
+.fi-compteur{ text-align: right; }
+.fi-texte{ white-space: pre-wrap; margin: 0; }
+.fi-apercu{ background: var(--fd-card); border-radius: var(--fd-r-card); padding: var(--fd-card-padding); display: flex; flex-direction: column; gap: 6px; }
+.fi-sous{ margin: 4px 0 0; }
+@media (max-width: 600px){ .fi-option-ligne{ grid-template-columns: minmax(0, 1fr) 7em auto; } }
+
+/* ---- Ajout web : devis, lignes ---- */
+.fi-lignes{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); margin: 0; padding: 0; list-style: none; }
+.fi-ligne{ display: grid; grid-template-columns: minmax(0, 2fr) 5em 8em 6em auto; gap: 8px; align-items: end; }
+.fi-ligne-nom{ min-width: 0; }
+@media (max-width: 760px){ .fi-ligne{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .fi-ligne-nom{ grid-column: 1 / -1; } }
+.fi-totaux{ display: flex; flex-direction: column; gap: 4px; max-width: 360px; margin-left: auto; font-variant-numeric: tabular-nums; }
+.fi-total-ligne{ display: flex; justify-content: space-between; gap: 12px; }
+.fi-total-ligne--fort{ font-weight: 800; }
+
+/* ---- Ajout web : pointage à l'entrée ---- */
+.fi-pointage{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); max-width: var(--fd-readable-width); margin-top: var(--fd-block-spacing); }
+.fi-saisie-code{ font-size: var(--fd-hero);letter-spacing: .1em; text-transform: uppercase; text-align: center; }
+
+/* ---- Ajout web : lignes cliquables, champs courts ---- */
+.fi-ligne-bouton{ width: 100%; text-align: left; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; }
+.fi-ligne-bouton:focus-visible{ outline: 2px solid var(--fd-ink); outline-offset: -2px; }
+.fi-recherche{ flex: 1; min-width: 14em; }
+.fi-court{ width: 6em; }
+.fi-fin{ align-items: flex-end; gap: 2px; }

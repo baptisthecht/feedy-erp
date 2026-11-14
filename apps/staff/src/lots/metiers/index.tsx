@@ -1,3 +1,28 @@
+import { BedDouble, Bike, Globe, TabletSmartphone, Truck } from "lucide-react";
 import type { Lot } from "../types";
+import { Bornes } from "./Bornes";
+import { DansPlein } from "./commun";
+import { Hotels } from "./Hotels";
+import { Livraison } from "./Livraison";
+import { LivreurVue } from "./LivreurVue";
+import "./metiers.css";
+import { Site } from "./Site";
 
-export const lot: Lot = { menu: [], routes: [] };
+/** Les écrans de ce lot : livraison, bornes de commande, hôtel, site du restaurant. Son menu et ses routes ; rien d'autre à brancher ailleurs. */
+export const lot: Lot = {
+  menu: [
+    { vers: "/livraison", nom: "Livraison", icone: Truck, section: "Salle" },
+    { vers: "/livraison/mes-courses", nom: "Mes courses", icone: Bike, section: "Salle" },
+    { vers: "/bornes", nom: "Bornes de commande", court: "Bornes", icone: TabletSmartphone, section: "Salle" },
+    { vers: "/hotel", nom: "Hôtel", icone: BedDouble, section: "Salle" },
+    { vers: "/site", nom: "Site du restaurant", court: "Site", icone: Globe, section: "Clients" },
+  ],
+  routes: [
+    { chemin: "/livraison", element: <Livraison /> },
+    { chemin: "/bornes", element: <Bornes /> },
+    { chemin: "/hotel", element: <Hotels /> },
+    { chemin: "/site", element: <Site /> },
+  ],
+  // La vue du livreur est faite pour le téléphone : tout l'écran, sans menu.
+  plein: [{ chemin: "/livraison/mes-courses/*", element: <DansPlein><LivreurVue /></DansPlein> }],
+};

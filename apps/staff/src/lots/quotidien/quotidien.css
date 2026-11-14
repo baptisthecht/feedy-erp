@@ -1,0 +1,81 @@
+/* Ajout web : écrans du quotidien (mise en place, hygiène, anti-gaspillage, dépenses, prévisions). Uniquement des jetons --fd-*. */
+
+/* ---- États de page */
+.qt-attente{ display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.qt-w10{ width: 4em; } .qt-w40{ width: 40%; } .qt-w60{ width: 60%; }
+.qt-avert{ margin-top: var(--fd-block-spacing); }
+.qt-grow{ flex: 1; min-width: 12em; margin: 0; }
+.qt-entete{ justify-content: space-between; align-items: center; margin-top: var(--fd-block-spacing); }
+
+/* ---- Champs et petits éléments */
+.qt-zone{ min-height: calc(var(--fd-btn-h) * 1.4); padding-top: 10px; resize: vertical; font-family: inherit; }
+.qt-retirer{ display: inline-grid; place-items: center; margin-left: 4px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.qt-heure{ width: auto; min-width: 8em; }
+.qt-photo{ display: block; width: calc(var(--fd-btn-h) * 1.6); height: calc(var(--fd-btn-h) * 1.6); object-fit: cover; border-radius: var(--fd-r-row); }
+.qt-fichier{ cursor: pointer; }
+.qt-form{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); margin-top: var(--fd-block-spacing); min-width: 0; }
+.qt-deux{ display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--fd-block-spacing); align-items: start; }
+@media (min-width: 700px){ .qt-deux{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.qt-deux--haut{ margin-top: var(--fd-block-spacing); }
+.qt-periode, .qt-recherche{ display: flex; flex-wrap: wrap; align-items: end; gap: var(--fd-block-spacing); margin-top: var(--fd-block-spacing); }
+.qt-periode .fd-field, .qt-recherche .fd-field{ flex: 1; min-width: 9em; }
+.qt-chercher{ margin-bottom: 2px; }
+.qt-semaines{ display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: var(--fd-label); }
+.qt-hors-norme{ margin-top: var(--fd-block-spacing); }
+
+/* ---- Barres : dessinées en SVG, la valeur est toujours écrite à côté */
+.qt-trait{ display: block; width: 100%; max-width: 15em; height: 6px; margin: 5px 0 4px; border-radius: 999px; overflow: hidden; }
+.qt-trait-fond{ fill: var(--fd-neutral); }
+.qt-trait-barre{ fill: var(--fd-ink); }
+
+/* ---- Chiffres */
+.qt-chiffres{ display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: var(--fd-block-spacing) calc(var(--fd-block-spacing) * 2); margin-top: var(--fd-block-spacing); }
+.qt-chiffres .fd-kpi span{ color: var(--fd-ink-soft); font-weight: 600; }
+.qt-mois{ display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: var(--fd-block-spacing); }
+.qt-mois-nom{ margin: 0; min-width: 9em; text-align: center; }
+.qt-total .fd-row-title, .qt-total .fd-row-end{ font-weight: 800; }
+.qt-sous-actions{ margin-top: var(--fd-block-spacing); }
+.qt-details{ margin-top: 8px; }
+.qt-details summary{ cursor: pointer; font-weight: 600; font-size: var(--fd-label); min-height: var(--fd-nav-h); display: flex; align-items: center; }
+.qt-details summary:focus-visible{ outline: 2px solid var(--fd-ink); outline-offset: 2px; }
+.qt-phrase{ margin: 0; line-height: 1.5; }
+.qt-negatif{ margin-left: 6px; }
+.qt-pistes{ margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.qt-prev-jour .qt-fin{ align-items: flex-end; }
+
+/* ---- Le doigt : cuisine, tablette (la densité « confort » est posée sur l'écran) */
+.qt-doigt .qt-liste, .qt-doigt .qt-jour-hyg, .qt-doigt .qt-autres, .qt-doigt .qt-recus, .qt-doigt .qt-gaspi{ margin-top: var(--fd-block-spacing); }
+.qt-jour{ display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: var(--fd-block-spacing); }
+.qt-avance{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.qt-avance .qt-trait{ flex-basis: 100%; max-width: none; height: 8px; }
+.qt-ligne{ align-items: center; gap: 12px; }
+.qt-ligne.est-fait .fd-row-title{ text-decoration: line-through; color: var(--fd-ink-soft); }
+.qt-case{ flex: none; display: grid; place-items: center; width: var(--fd-btn-h); height: var(--fd-btn-h); padding: 0; border: 2px solid var(--fd-ink); border-radius: var(--fd-r-row); background: transparent; color: var(--fd-on-action); cursor: pointer; }
+.qt-case[aria-checked="true"]{ background: var(--fd-action); }
+.qt-case:disabled{ opacity: .5; cursor: not-allowed; }
+.qt-case:focus-visible{ outline: 2px solid var(--fd-ink); outline-offset: 2px; }
+.qt-actions{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.qt-qui{ align-self: flex-start; margin-top: 4px; }
+.qt-etat{ align-self: flex-start; margin-top: 4px; }
+.qt-gros{ min-height: var(--fd-btn-h); }
+.qt-pill-gros{ min-height: var(--fd-btn-h); padding-inline: calc(var(--fd-pill-pad) * 1.6); font-size: var(--fd-body); }
+.qt-saisie{ display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.qt-saisie .fd-field{ flex: 1; min-width: 9em; }
+.qt-champ-gros .fd-input{ min-height: calc(var(--fd-btn-h) * 1.25); font-size: var(--fd-card-title); font-weight: 700; font-variant-numeric: tabular-nums; }
+.qt-champ-heure .fd-input{ font-variant-numeric: tabular-nums; }
+.qt-signe{ margin-bottom: 2px; }
+.qt-etiquette{ margin: 0; padding: var(--fd-card-padding); border-radius: var(--fd-r-row); background: var(--fd-card); font: 600 var(--fd-body)/1.6 var(--fd-font); white-space: pre-wrap; }
+.qt-retour{ display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
+.qt-retour:hover{ text-decoration: underline; }
+.qt-reglages{ margin-top: var(--fd-block-spacing); }
+
+/* ---- Historique d'hygiène */
+.qt-historique{ margin-top: 0; }
+.qt-hist{ align-items: flex-start; }
+.qt-hist .fd-row-sub{ white-space: normal; }
+.qt-hn{ color: var(--fd-ink); }
+.qt-correction{ border-left: 2px solid var(--fd-separator); padding-left: 8px; margin-top: 4px; color: var(--fd-ink); }
+.qt-fin{ display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+
+/* ---- Écrans de gestion : un peu d'air au-dessus des blocs */
+.qt-resultat, .qt-seuil, .qt-treso, .qt-factures, .qt-couts, .qt-proches, .qt-charges, .qt-recurrentes, .qt-prev{ margin-top: var(--fd-block-spacing); }

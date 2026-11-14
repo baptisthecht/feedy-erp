@@ -1,0 +1,40 @@
+/* Feedy, app de l'équipe : les écrans de ce lot (Livraison, Bornes, Hôtels, Site du restaurant).
+   Tout ce qui suit est un « Ajout web » : de la mise en page sur les jetons --fd-*. Le système (design/system/) n'est pas modifié. Préfixe « mt- ». */
+
+/* ---- Ajout web : utilitaires ---- */
+.mt-attente{ gap: .5em; }
+.mt-w40{ width: 40%; } .mt-w60{ width: 60%; } .mt-w10{ width: 10%; }
+.mt-row{ padding-block: calc(var(--fd-row-pad) + 4px); }
+.mt-row + .mt-row{ border-top: 1px solid var(--fd-separator); }
+.mt-fiche{ border: 0; margin: 0; padding: 0; min-width: 0; }
+.mt-grand{ min-height: calc(var(--fd-input-h) * 3.5); }
+.mt-actions{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.mt-adresse{ font-family: var(--fd-font); word-break: break-all; }
+.mt-chiffres{ display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--fd-block-spacing); margin-top: var(--fd-block-spacing); }
+.mt-liste-simple{ list-style: none; margin: 0; padding: 0; }
+.mt-ligne-fin{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.mt-select{ max-width: 100%; }
+.mt-champ-court{ max-width: 220px; }
+
+/* ---- Ajout web : Livraison, la vue du livreur sur téléphone ---- */
+.mt-livreur{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); }
+.mt-course{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); }
+.mt-course-tete{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mt-course-adresse{ font: 800 var(--fd-card-title)/1.25 var(--fd-font-title); overflow-wrap: anywhere; }
+.mt-course-liens{ display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.mt-course-liens .fd-btn{ width: 100%; }
+.mt-course-lignes{ margin: 0; padding-left: 1.1em; }
+.mt-course-gestes{ display: grid; grid-template-columns: 1fr; gap: 8px; }
+.mt-course-gestes .fd-btn{ width: 100%; }
+
+/* ---- Ajout web : Site, listes éditables ---- */
+.mt-edit-ligne{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.mt-edit-ligne--photo{ grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; }
+.mt-edit-liste{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); margin-top: 8px; }
+.mt-cases{ display: flex; flex-wrap: wrap; gap: 8px; }
+.mt-case{ display: inline-flex; align-items: center; gap: 8px; min-height: var(--fd-btn-h); padding: 0 12px; border-radius: var(--fd-radius-row); background: var(--fd-card); font-weight: 600; cursor: pointer; }
+.mt-case input{ accent-color: var(--fd-action); }
+.mt-apercu{ display: flex; flex-direction: column; gap: var(--fd-block-spacing); }
+.mt-apercu h3{ margin: 0; font: 800 var(--fd-card-title)/1.2 var(--fd-font-title); }
+.mt-apercu p{ margin: 0; white-space: pre-line; }
+@media (max-width: 600px){ .mt-edit-ligne, .mt-edit-ligne--photo{ grid-template-columns: minmax(0, 1fr); } }
