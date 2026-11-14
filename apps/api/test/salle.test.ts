@@ -6,10 +6,12 @@ import { creerFeedy, type Feedy } from "../src/racine.js";
 import type { Contexte } from "../src/socle/contexte.js";
 import { Refus } from "../src/socle/erreurs.js";
 import type { Message } from "../src/socle/flux.js";
+import { TransportMemoire } from "../src/socle/messagerie.js";
 import { URL_APP } from "./preparer.js";
 
 let f: Feedy;
 const banque = new PrestataireSimule();
+const courrier = new TransportMemoire();
 let n = 0;
 const refus = async (p: Promise<unknown>): Promise<Refus> => {
   try { await p; } catch (e) { if (e instanceof Refus) return e; throw e; }
@@ -55,7 +57,7 @@ async function table12(r: R, ctx = r.ctx) {
 }
 const tableDuPlan = async (r: R, nom: string) => (await f.plan.plan(r.ctx, r.e)).tables.find((t) => t.nom === nom)!;
 
-beforeAll(() => { f = creerFeedy(URL_APP, { prestataire: banque }); });
+beforeAll(() => { f = creerFeedy(URL_APP, { prestataire: banque, transport: courrier }); });
 afterAll(() => f.socle.base.fermer());
 
 describe("le parcours d'une table, côté salle", () => {
@@ -304,6 +306,34 @@ describe("paiement à table", () => {
     expect(vu.addition).toMatchObject({ paye: 2950, reste: 5900 });
     expect(vu.paiements[0]).toMatchObject({ origine: "client", moyen: "en-ligne", convive: "Camille", statut: "reussi" });
     expect(await f.addition.encaisser(r.ctx, r.e, c, { montant: 5900 })).toEqual({ reste: 0, reglee: true });
+  });
+});
+
+describe("reçu et ouverture de la table", () => {
+  it("le client reçoit son reçu par e-mail, au nom du restaurant, avec le pourboire à part", async () => {
+    const r = await restaurant();
+    await table12(r);
+    const p = await f.clients.commencerPaiement(r.t12.jeton, { montant: 2950, pourboire: 295 });
+    expect((await refus(f.clients.envoyerRecu(r.t12.jeton, p.paiementId, "camille@exemple.be"))).statut).toBe(404); // pas encore payé
+    banque.decider(p.secret.replace("secret_", ""), "reussi");
+    await f.clients.confirmerPaiement(r.t12.jeton, p.paiementId);
+    expect((await refus(f.clients.envoyerRecu(r.t12.jeton, p.paiementId, "pas-une-adresse"))).code).toBe("email-invalide");
+    await f.clients.envoyerRecu(r.t12.jeton, p.paiementId, "Camille@exemple.be");
+    await f.socle.messagerie.envoyer(1000);
+    const m = courrier.dernier("camille@exemple.be")!;
+    expect(m).toMatchObject({ expediteur: "Le Comptoir des Halles", sujet: "Votre reçu, Le Comptoir des Halles" });
+    expect(m.corps).toContain("Votre part : 29,50\u00a0€");
+    expect(m.corps).toContain("Pourboire pour l'équipe : 2,95\u00a0€");
+    expect(m.corps).toContain("Total payé : 32,45\u00a0€");
+    expect(m.corps).not.toContain("Feedy");
+  });
+  it("selon le réglage du restaurant, le client ne peut pas ouvrir lui-même sa table", async () => {
+    const r = await restaurant();
+    await f.socle.comptes.regler(r.ctx, r.e, { reglages: { clientOuvreLaTable: false } });
+    expect(await refus(f.clients.ajouter(r.t12.jeton, { platId: r.p.eau }))).toMatchObject({ code: "table-fermee", message: "Votre table n'est pas encore ouverte. Un serveur va venir vous voir." });
+    await f.plan.ouvrir(r.ctx, r.e, r.t12.id, 2);
+    await f.clients.ajouter(r.t12.jeton, { platId: r.p.eau });
+    expect((await f.clients.etat(r.t12.jeton)).panier).toHaveLength(1);
   });
 });
 

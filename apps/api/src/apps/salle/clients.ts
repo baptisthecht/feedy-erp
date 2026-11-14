@@ -8,6 +8,8 @@ import type { Base, Tx } from "../../socle/base/base.js";
 import { appsActives } from "../../socle/base/schema.js";
 import { conflit, introuvable, invalide } from "../../socle/erreurs.js";
 import type { Evenements } from "../../socle/evenements.js";
+import type { Messagerie } from "../../socle/messagerie.js";
+import { ecrireMontant } from "@feedy/core";
 import type { Carte } from "../carte/carte.js";
 import { pourClients } from "../carte/vue.js";
 import type { Addition } from "./addition.js";
@@ -23,7 +25,7 @@ const ETAPE: Record<string, string> = { "a-valider": "en-attente", envoyee: "rec
 interface Table { compteId: string; etablissementId: string; tableId: string; table: string }
 
 export class Clients {
-  constructor(private readonly base: Base, private readonly evenements: Evenements, private readonly carte: Carte, private readonly moteur: Commandes, private readonly addition: Addition, private readonly prestataire: Prestataire) {}
+  constructor(private readonly base: Base, private readonly evenements: Evenements, private readonly carte: Carte, private readonly moteur: Commandes, private readonly addition: Addition, private readonly prestataire: Prestataire, private readonly messagerie: Messagerie) {}
 
   /** La table que désigne un jeton. Un jeton inconnu ne dit rien de plus. */
   private async table(jeton: string): Promise<Table> {
@@ -40,9 +42,31 @@ export class Clients {
   private async ouverte(tx: Tx, t: Table, o: { creer?: boolean } = {}) {
     const [c] = await tx.select().from(commandes).where(and(eq(commandes.tableId, t.tableId), isNull(commandes.fermeeLe))).for("update");
     if (c || !o.creer) return c;
+    // Réglage du restaurant : le client peut-il ouvrir lui-même sa table, ou faut-il qu'un serveur l'ait ouverte ? (règle A09-R4 : commander suppose d'être sur place)
+    const e = await etablissement(tx, t.etablissementId);
+    if (e.reglages.clientOuvreLaTable === false) throw conflit("table-fermee", "Votre table n'est pas encore ouverte. Un serveur va venir vous voir.");
     const [n] = await tx.insert(commandes).values({ compteId: t.compteId, etablissementId: t.etablissementId, tableId: t.tableId, numero: await prochainNumero(tx, t.etablissementId) }).returning();
     await this.evenements.publier(tx, t.compteId, "plan-de-salle", "plan-de-salle.table.ouverte", { etablissementId: t.etablissementId, donnees: { tableId: t.tableId, table: t.table, commandeId: n!.id, parLeClient: true } });
     return n!;
+  }
+
+  /**
+   * Envoie au client le reçu de son paiement, par e-mail. L'expéditeur affiché est le restaurant, pas Feedy.
+   * L'adresse ne sert qu'à cet envoi : elle n'est pas gardée pour autre chose (aucun message sans accord, exigence G-51).
+   */
+  async envoyerRecu(jeton: string, paiementId: string, email: string): Promise<void> {
+    const adresse = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adresse)) throw invalide("email-invalide", "Cette adresse e-mail n'est pas valide. Vérifiez-la.");
+    await this.dans(jeton, { cle: "paiement-a-table", nom: "Le Paiement à table" }, async (tx, t) => {
+      const [p] = await tx.select({ p: paiements, numero: commandes.numero }).from(paiements).innerJoin(commandes, eq(commandes.id, paiements.commandeId)).where(and(eq(paiements.id, paiementId), eq(commandes.tableId, t.tableId), eq(paiements.statut, "reussi")));
+      if (!p) throw introuvable("Ce paiement");
+      const e = await etablissement(tx, t.etablissementId);
+      const quand = new Intl.DateTimeFormat("fr-FR", { timeZone: e.fuseau, dateStyle: "long", timeStyle: "short" }).format(p.p.creeLe);
+      const lignes = [`Bonjour,`, ``, `Voici le reçu de votre paiement chez ${e.nom}.`, ``, `Table ${t.table}, commande n° ${p.numero}`, `Le ${quand}`, ``, `Votre part : ${ecrireMontant(p.p.montant)}`];
+      if (p.p.pourboire) lignes.push(`Pourboire pour l'équipe : ${ecrireMontant(p.p.pourboire)}`, `Total payé : ${ecrireMontant(p.p.montant + p.p.pourboire)}`);
+      lignes.push(``, `Ce reçu n'est pas une facture. Pour une note de frais, demandez une facture au restaurant.`, ``, `Merci de votre visite.`, e.nom, ...[e.adresse, [e.codePostal, e.ville].filter(Boolean).join(" ")].filter((x): x is string => !!x));
+      await this.messagerie.ecrire(tx, { canal: "email", destinataire: adresse, expediteur: e.nom, sujet: `Votre reçu, ${e.nom}`, corps: lignes.join("\n"), modele: "recu", compteId: t.compteId });
+    });
   }
 
   /** L'établissement et la table d'un jeton, pour le flux temps réel. */

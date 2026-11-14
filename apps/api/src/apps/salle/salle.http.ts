@@ -106,6 +106,7 @@ class ClientsHttp {
       return () => { ferme = true; fin(); };
     });
   }
+  @Post("paiements/:p/recu") @HttpCode(204) async recu(@Param("jeton") j: string, @Param("p") p: string, @Body() b: unknown) { await this.s.clients.envoyerRecu(j, p, lire(z.object({ email: z.string() }), b).email); }
   @Post("paiements/:p/confirmer") @HttpCode(200) confirmer(@Param("jeton") j: string, @Param("p") p: string) { return this.s.clients.confirmerPaiement(j, p); }
 }
 
