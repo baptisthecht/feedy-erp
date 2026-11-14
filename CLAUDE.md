@@ -1,6 +1,6 @@
 # Feedy
 
-Logiciel tout-en-un pour restaurateurs. Décisions : `docs/DECISIONS.md`. **Cahier des charges** : `docs/CAHIER-DES-CHARGES.md`, généré par `docs/outils/cahier.py` (c'est ce fichier qu'on modifie ; il reprend les apps de `structure.py`). Fiche projet : `design/FICHE-PROJET.md`.
+Logiciel tout-en-un pour restaurateurs. Décisions : `docs/DECISIONS.md`. **Ce qu'il reste à essayer** (Baptist teste tout à la fin) : `docs/A-TESTER.md`, à tenir à jour à chaque lot. **Cahier des charges** : `docs/CAHIER-DES-CHARGES.md`, généré par `docs/outils/cahier.py` (c'est ce fichier qu'on modifie ; il reprend les apps de `structure.py`). Fiche projet : `design/FICHE-PROJET.md`.
 **Écrans** : on avance un écran à la fois, validé par Baptist avant le suivant. Liste et état dans `docs/ECRANS.md`, maquettes dans `design/ecrans/` (un script `NN-nom.py` par écran, outils communs dans `_outil.py` : `phone()` et `artefact()` pour le téléphone, `app()`, `reglages()`, `large()` et `artefact_large()` pour le PC, la tablette et la cuisine).
 **Structure du produit** (les apps, leurs familles, leurs phases, les moteurs communs) : `docs/STRUCTURE.md`, généré par `docs/outils/structure.py` (c'est ce fichier qu'on modifie), page `design/structure.html`.
 Méthode de design : `unslop/` (skill `unslop`). Après la création du système, tout travail d'interface se fait en mode 2, « construire sans dériver ».
