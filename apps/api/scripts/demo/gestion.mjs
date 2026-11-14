@@ -631,7 +631,7 @@ export async function recolterAvis(ctx, { db: base, attente = 0 } = {}) {
       if (a.note >= 4 ? i % 3 !== 0 : a.note === 3 ? i % 2 === 0 : false) continue;
       const modeles = await essai("modèles de réponse", () => api("GET", `${e}/avis/${a.id}/modeles`));
       const texte = modeles?.[0] ?? "Merci pour votre retour, nous en tenons compte.";
-      if (await essai("répondre à un avis", () => api("POST", `${e}/avis/${a.id}/reponse`, { texte }))) reponses++;
+      if (await essai("répondre à un avis", async () => { await api("POST", `${e}/avis/${a.id}/reponse`, { texte }); return true; })) reponses++; // la réponse du serveur est vide
     }
   } finally {
     if (!base) await db.end().catch(() => undefined);
