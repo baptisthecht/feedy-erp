@@ -13,6 +13,27 @@
 | 2 | Feedy remplace la caisse et gère tout le restaurant. | Caisse, Réservations, Commande en ligne, Avis, Fiches techniques, Stocks, Achats, Planning, Pointage, Équipe, Clients, Chiffres, Comptabilité, Factures, Abonnement, Plateformes de livraison, File d'attente, Écran commande prête, Écran du passe, Tâches et consignes, Annonces, Brief du jour, Analyse de la carte, Contrôle |
 | 3 | Les apps qui font la différence une fois le reste en place. | Site du restaurant, Fidélité et cartes cadeaux, Mise en place, Hygiène, Paie, Campagnes, Événements, Dépenses, Connexions, Livraison, Soirées à thème, Prévisions, Groupe, Anti-gaspillage, Borne de commande, Marques virtuelles, Hôtels |
 
+## Ce qui se vend
+
+Les apps ci-dessous dépendent trop les unes des autres pour être vendues une par une. On vend **un socle, compris dans tout abonnement, et neuf apps**. Une app vendue n'a besoin que du socle : elle se prend seule. Décidé avec Baptist le 16 nov. 2026 ; les prix ne sont pas fixés.
+
+| Ce qu'on vend | Pour quoi faire | Ce qu'elle contient |
+| --- | --- | --- |
+| **Feedy Salle** (le socle) | De quoi tenir un service, de la carte à l'addition. Compris dans tout abonnement. | Établissements, Utilisateurs et droits, Packs pays, Abonnement, Matériel, Carte, Import, Plan de salle, Service, Prise de commande, Écran cuisine, Addition, Clients, Chiffres, Équipe |
+| **Caisse** | Encaisser au comptoir, clôturer la journée, facturer et préparer la comptabilité. | Caisse, Factures, Comptabilité |
+| **QR à table** | Les clients lisent la carte, commandent et paient depuis leur téléphone, à table ou depuis leur chambre. | Carte QR, Commande à table, Paiement à table, Hôtels |
+| **Vente à emporter** | La commande en ligne, la livraison, la borne, les plateformes et les marques virtuelles. | Commande en ligne, Écran commande prête, Livraison, Borne de commande, Plateformes de livraison, Marques virtuelles |
+| **Réservations** | Les réservations, la file d'attente, les soirées à billets et les événements privés. | Réservations, File d'attente, Événements, Soirées à thème |
+| **Fidélisation** | La fidélité, les campagnes par e-mail et SMS, et les avis. | Fidélité et cartes cadeaux, Campagnes, Avis |
+| **Cuisine** | Les fiches techniques, les stocks, les achats, la mise en place, l'hygiène et l'anti-gaspillage. | Fiches techniques, Stocks, Achats, Mise en place, Hygiène, Anti-gaspillage, Écran du passe |
+| **Équipe** | Le planning, le pointage, les tâches, les annonces et la préparation de la paie. | Planning, Pointage, Tâches et consignes, Annonces, Paie |
+| **Pilotage** | Le brief du jour, l'analyse de la carte, le contrôle, les prévisions et les dépenses. | Brief du jour, Analyse de la carte, Contrôle, Prévisions, Dépenses |
+| **Réseau** | Plusieurs établissements, le site du restaurant et les connexions avec d'autres logiciels. | Groupe, Site du restaurant, Connexions |
+
+Trois forfaits possibles : **Essentiel** : Le socle seul. **Service** : Le socle, la Caisse, le QR à table et les Réservations. **Complet** : Le socle et les neuf apps.
+
+Dans la suite de ce document, « app » désigne chacun des 55 éléments ; dans le logiciel et pour le restaurateur, « app » désigne ce qui se vend.
+
 ## Les apps
 
 ### Salle et service
@@ -96,7 +117,7 @@ Pour les restaurants qui livrent eux-mêmes.
 - Le client voit où en est sa commande
 - Preuve de remise
 
-*Pour* : Gérant, Salle. *Sur* : Téléphone, PC. *Phase* : 3. *A besoin de* : Commande en ligne.
+*Pour* : Gérant, Salle. *Sur* : Téléphone, PC. *Phase* : 3. *A besoin de* : Commande en ligne, Équipe, Addition.
 
 ### Côté clients
 
@@ -198,7 +219,7 @@ Récompenser les habitués et vendre des bons.
 - Cartes cadeaux à offrir
 - Solde utilisable en caisse et en ligne
 
-*Pour* : Client du restaurant, Gérant. *Sur* : Téléphone, PC. *Phase* : 3. *A besoin de* : Clients, Caisse.
+*Pour* : Client du restaurant, Gérant. *Sur* : Téléphone, PC. *Phase* : 3. *A besoin de* : Clients, Addition.
 
 #### File d'attente
 
@@ -484,7 +505,7 @@ Ce qui sort, pour voir la marge réelle.
 - Résultat du mois
 - Prévision de trésorerie
 
-*Pour* : Gérant. *Sur* : PC. *Phase* : 3. *A besoin de* : Achats.
+*Pour* : Gérant. *Sur* : PC. *Phase* : 3. *A besoin de* : Chiffres.
 
 #### Brief du jour
 
@@ -516,7 +537,7 @@ Quels plats garder, pousser, revoir ou retirer.
 - Effet d'un changement de prix
 - Évolution d'un mois sur l'autre
 
-*Pour* : Gérant. *Sur* : PC. *Phase* : 2. *A besoin de* : Fiches techniques, Chiffres.
+*Pour* : Gérant. *Sur* : PC. *Phase* : 2. *A besoin de* : Chiffres, Carte.
 
 #### Contrôle
 
@@ -527,7 +548,7 @@ Repérer ce qui sort de l'ordinaire en caisse.
 - Alertes quand un seuil est dépassé
 - Détail de chaque action, avec l'heure et l'auteur
 
-*Pour* : Gérant. *Sur* : PC, Téléphone. *Phase* : 2. *A besoin de* : Caisse, Utilisateurs et droits.
+*Pour* : Gérant. *Sur* : PC, Téléphone. *Phase* : 2. *A besoin de* : Utilisateurs et droits.
 
 #### Groupe
 

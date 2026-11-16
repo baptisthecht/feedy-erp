@@ -142,7 +142,6 @@ async function groupe() {
   const e2 = await f.socle.comptes.creerEtablissement(r.ctx, { nom: "Le Quai", pays: "BE" }), e3 = await f.socle.comptes.creerEtablissement(r.ctx, { nom: "La Gare", pays: "BE" });
   const ctx = await r.rafraichir();
   for (const e of [e2, e3]) for (const a of ["plan-de-salle", "addition", "carte"]) await f.socle.apps.activer(ctx, e, a, { avecCeQuIlFaut: true });
-  await f.socle.apps.activer(ctx, e2, "chiffres"); // e3 n'a pas Chiffres
   return { ...r, ctx, e2, e3 };
 }
 async function vendre(ctx: Contexte, e: string, nom: string, montantPlat: number) {
@@ -158,10 +157,10 @@ describe("Groupe (A44)", () => {
     await vendre(g.ctx, g.e, "Plat A", 3000);
     await vendre(g.ctx, g.e2, "Plat B", 1000);
     const c = await R().groupe.comparer(g.ctx, g.e);
-    expect(c.etablissements.map((x) => [x.nom, x.ttc, x.rang])).toEqual([["Les Halles", await total(g), 1], ["Le Quai", await total(g, g.e2), 2]]);
+    expect(c.etablissements.map((x) => [x.nom, x.ttc, x.rang])).toEqual([["Les Halles", await total(g), 1], ["Le Quai", await total(g, g.e2), 2], ["La Gare", 0, 3]]);
     expect(c.etablissements[0]!.ttc).toBe(3000);
-    expect(c.consolide).toEqual([expect.objectContaining({ monnaie: "EUR", etablissements: 2, ttc: 4000, additions: 2 })]);
-    expect(c.indisponibles.map((x) => x.nom)).toEqual(["La Gare"]); // Chiffres y est coupé : signalé, les autres s'affichent
+    expect(c.consolide).toEqual([expect.objectContaining({ monnaie: "EUR", etablissements: 3, ttc: 4000, additions: 2 })]);
+    expect(c.indisponibles).toEqual([]); // Chiffres fait partie du socle : aucun établissement n'en est privé
   });
   it("un utilisateur ne voit que les établissements auxquels il a accès (A44-R2)", async () => {
     const g = await groupe();

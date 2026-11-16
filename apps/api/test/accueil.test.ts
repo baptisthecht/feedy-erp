@@ -233,7 +233,7 @@ describe("le fichier Clients : une fiche par personne (A33, moteur M7)", () => {
     expect((await refus(f.accueil.file.inscrire(serveur, r.e, { nom: "X", couverts: 2 }))).code).toBe("droit-manquant");
     expect((await refus(f.accueil.clients.fiche(autre.ctx, autre.e, id))).statut).toBe(404);
     expect((await refus(f.accueil.clients.liste(autre.ctx, r.e))).statut).toBe(404);
-    expect((await refus(f.accueil.clients.liste(sansApp.ctx, sansApp.e))).code).toBe("app-coupee");
+    expect(await f.accueil.clients.liste(sansApp.ctx, sansApp.e)).toBeTruthy(); // le fichier Clients fait partie du socle : il est toujours là
     expect((await refus(f.accueil.reservations.carnet(sansApp.ctx, sansApp.e))).code).toBe("app-coupee");
     expect((await refus(f.accueil.file.liste(sansApp.ctx, sansApp.e))).code).toBe("app-coupee");
     // la base sépare les restaurants : sans compte, les tables de l'accueil sont vides

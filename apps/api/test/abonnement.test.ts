@@ -1,11 +1,11 @@
 /** L'Abonnement (A54), contre une vraie base : essai, forfait ou apps une à une, coupure qui respecte les dépendances, résiliation, export, et surtout l'impayé qui ne coupe rien avant sa date. */
 import "reflect-metadata";
+import { OFFRES, SOCLE } from "@feedy/core";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { coutDuMois, doitCouper, ordreDeCoupure, prixMensuel, situation } from "../src/apps/abonnement/abonnement.calcul.js";
 import { DELAI_IMPAYE_JOURS, ESSAI_JOURS, GRACE_ESSAI_JOURS, TARIFS_EXEMPLE } from "../src/apps/abonnement/tarifs.js";
 import { ajouterJours, momentLocal } from "../src/apps/gestion/periode.js";
-import { MANIFESTES } from "../src/apps/manifestes.js";
 import { creerFeedy, type Feedy } from "../src/racine.js";
 import type { Contexte } from "../src/socle/contexte.js";
 import { codePg, Refus } from "../src/socle/erreurs.js";
@@ -40,6 +40,9 @@ async function restaurant(commencer = true) {
 type R = Awaited<ReturnType<typeof restaurant>>;
 const entretien = (r: R, quand: Date) => f.abonnement.entretien(quand, { seulement: r.e });
 const actives = (r: R) => f.socle.apps.actives(r.ctx, r.e);
+/** Les modules d'une app (une des neuf), triés. */
+const modulesDe = (cle: string) => [...OFFRES.find((o) => o.cle === cle)!.modules].sort();
+const modulesDes = (...cles: string[]) => cles.flatMap(modulesDe).sort();
 async function membre(r: R, role: string): Promise<Contexte> {
   const roleId = (await f.socle.droits.roles(r.ctx)).find((x) => x.cle === role)!.id, email = `${role}${++n}-${Date.now()}@exemple.be`;
   await f.socle.droits.ajouterMembre(r.ctx, { nom: "Karim", email, roleId, etablissements: [r.e] });
@@ -54,122 +57,156 @@ describe("l'essai", () => {
     const r = await restaurant(false);
     expect(await f.abonnement.etat(r.ctx, r.e)).toMatchObject({ commence: false, essaiJours: 30 });
     expect((await refus(f.abonnement.choisirForfait(r.ctx, r.e, "essentiel"))).code).toBe("pas-d-abonnement");
-    expect((await refus(f.abonnement.activerApp(r.ctx, r.e, "chiffres"))).code).toBe("pas-d-abonnement");
+    expect((await refus(f.abonnement.activerApp(r.ctx, r.e, "pilotage"))).code).toBe("pas-d-abonnement");
     const { essaiFin } = await f.abonnement.demarrerEssai(r.ctx, r.e);
     expect(essaiFin).toBe(ajouterJours(r.aujourdhui, ESSAI_JOURS - 1));
     expect((await refus(f.abonnement.demarrerEssai(r.ctx, r.e))).code).toBe("deja-commence");
-    await f.abonnement.activerApp(r.ctx, r.e, "chiffres");
-    await f.abonnement.activerApp(r.ctx, r.e, "controle");
+    await f.abonnement.activerApp(r.ctx, r.e, "pilotage", { avecCeQuIlFaut: true });
+    await f.abonnement.activerApp(r.ctx, r.e, "equipe", { avecCeQuIlFaut: true });
     const x = await f.abonnement.etat(r.ctx, r.e);
     expect(x).toMatchObject({ etat: "essai", situation: "essai", formule: null, prixMensuel: 0, coutDuMois: { total: 0 } });
-    expect(x.appsActives).toEqual(expect.arrayContaining(["chiffres", "controle"]));
+    expect(x.appsActives).toEqual(expect.arrayContaining([...modulesDe("pilotage"), ...modulesDe("equipe")]));
+    expect(x.apps!.filter((a) => a.active).map((a) => a.cle)).toEqual(["equipe", "pilotage"]);
     expect(x.mention).toContain("exemple");
-    expect(x.appsActives).not.toContain("abonnement"); // on s'abonne sans avoir à activer quoi que ce soit
+    expect(x.appsActives).toContain("abonnement"); // le socle est en marche dès l'inscription : on s'abonne sans rien activer
   });
 });
 
 describe("un forfait, ou des apps une à une (A54-F5, F6)", () => {
-  it("choisit un forfait : ses apps sont activées avec celles dont elles ont besoin, le prix ne commence qu'après l'essai", async () => {
+  it("choisit un forfait : les modules de ses apps sont activés, le prix ne commence qu'après l'essai", async () => {
     const r = await restaurant();
-    const x = await f.abonnement.choisirForfait(r.ctx, r.e, "essentiel");
-    expect(x).toMatchObject({ formule: "forfait", forfait: "essentiel", mensuel: 1900, coupees: [] });
-    expect(await actives(r)).toEqual(expect.arrayContaining(["chiffres", "clients", "avis"]));
+    const x = await f.abonnement.choisirForfait(r.ctx, r.e, "service");
+    expect(x).toMatchObject({ formule: "forfait", forfait: "service", mensuel: 5900, coupees: [] });
+    expect(await actives(r)).toEqual(expect.arrayContaining(modulesDes("caisse", "qr-a-table", "reservations")));
     const pendant = await f.abonnement.etat(r.ctx, r.e);
-    expect(pendant).toMatchObject({ etat: "essai", formule: "forfait", forfait: "essentiel", prixMensuel: 1900, coutDuMois: { total: 0 } });
+    expect(pendant).toMatchObject({ etat: "essai", formule: "forfait", forfait: "service", prixMensuel: 5900, coutDuMois: { total: 0 }, lignes: [{ cle: "service", montant: 5900 }] });
+    // ce que l'écran affiche : ce qui est compris dans le forfait en cours, et ce qui est en marche
+    expect(pendant.apps!.filter((a) => a.dansLeForfait).map((a) => a.cle)).toEqual(["caisse", "qr-a-table", "reservations"]);
+    expect(pendant.apps!.find((a) => a.cle === "caisse")).toMatchObject({ active: true, dansLeForfait: true, prix: 1500, modules: [{ cle: "caisse", nom: expect.any(String) }, { cle: "factures" }, { cle: "comptabilite" }] });
+    expect(pendant.apps!.find((a) => a.cle === "cuisine")).toMatchObject({ active: false, dansLeForfait: false });
     // bien après l'essai, le mois entier vaut le prix du forfait
     const plusTard = new Date(Date.now() + (ESSAI_JOURS + 40) * JOUR);
-    expect((await f.abonnement.etat(r.ctx, r.e, plusTard))).toMatchObject({ situation: "actif", coutDuMois: { total: 1900, joursFactures: expect.any(Number) } });
+    expect((await f.abonnement.etat(r.ctx, r.e, plusTard))).toMatchObject({ situation: "actif", coutDuMois: { total: 5900, joursFactures: expect.any(Number) } });
     expect((await refus(f.abonnement.choisirForfait(r.ctx, r.e, "luxe"))).statut).toBe(404);
     const o = await f.abonnement.offres(r.ctx, r.e);
     expect(o.mention).toContain("exemple");
-    expect(o.forfaits.map((x) => x.cle)).toEqual(["essentiel", "gestion", "complet"]);
-    expect(o.apps.find((a) => a.cle === "chiffres")).toMatchObject({ prix: 800 });
-    expect(o.apps.some((a) => a.cle === "carte" || a.cle === "abonnement")).toBe(false); // ce qui est compris n'a pas de prix
+    expect(o.forfaits.map((x) => x.cle)).toEqual(["essentiel", "service", "complet"]);
+    expect(o.forfaits[1]!.apps.map((a) => a.cle)).toEqual(["caisse", "qr-a-table", "reservations"]);
+    expect(o.apps).toHaveLength(9);
+    expect(o.apps.find((a) => a.cle === "caisse")).toMatchObject({ nom: "Caisse", prix: 1500 });
+    expect(o.socle).toMatchObject({ cle: "socle", nom: SOCLE.nom, prix: 2900 });
+    expect(o.socle.modules.map((m) => m.cle)).toEqual(SOCLE.modules);
+    expect(o.socle.modules.find((m) => m.cle === "carte")!.nom).toBeTruthy();
+  });
+  it("le forfait Essentiel, c'est le socle seul : aucune app n'est activée, le prix est celui du socle", async () => {
+    const r = await restaurant();
+    const x = await f.abonnement.choisirForfait(r.ctx, r.e, "essentiel");
+    expect(x).toMatchObject({ mensuel: 2900, coupees: [] });
+    expect((await f.abonnement.etat(r.ctx, r.e)).apps!.some((a) => a.active)).toBe(false);
   });
   it("passe du forfait à la carte et inversement, sans rien couper par surprise (A54-F6, règle A54-R1)", async () => {
     const r = await restaurant();
-    await f.abonnement.choisirForfait(r.ctx, r.e, "essentiel");
-    const refuse = await refus(f.abonnement.choisirApps(r.ctx, r.e, ["chiffres"]));
+    await f.abonnement.choisirForfait(r.ctx, r.e, "service");
+    const refuse = await refus(f.abonnement.choisirApps(r.ctx, r.e, ["caisse"]));
     expect(refuse).toMatchObject({ statut: 409, code: "apps-a-couper" });
-    expect((refuse.detail!.apps as string[]).sort()).toEqual(["avis", "clients"]);
-    expect(await actives(r)).toEqual(expect.arrayContaining(["avis", "clients"])); // rien n'a bougé
-    const x = await f.abonnement.choisirApps(r.ctx, r.e, ["chiffres"], { couper: true });
-    expect(x).toMatchObject({ formule: "carte", apps: ["chiffres"], mensuel: 800 });
-    expect(x.coupees.sort()).toEqual(["avis", "clients"]);
-    expect(await actives(r)).toEqual(expect.not.arrayContaining(["avis"]));
+    expect((refuse.detail!.apps as string[]).sort()).toEqual(modulesDes("qr-a-table", "reservations"));
+    expect(await actives(r)).toEqual(expect.arrayContaining(modulesDe("reservations"))); // rien n'a bougé
+    const x = await f.abonnement.choisirApps(r.ctx, r.e, ["caisse"], { couper: true });
+    expect(x).toMatchObject({ formule: "carte", appsChoisies: ["caisse"], mensuel: 4400 });
+    expect(x.coupees.sort()).toEqual(modulesDes("qr-a-table", "reservations"));
+    const reste = await actives(r);
+    expect(reste).toEqual(expect.not.arrayContaining(["reservations"]));
+    expect(reste).toEqual(expect.arrayContaining(["addition", "plan-de-salle"])); // le socle ne se coupe jamais par un changement de formule
     // retour au forfait : ses apps reviennent
-    await f.abonnement.choisirForfait(r.ctx, r.e, "essentiel");
-    expect(await actives(r)).toEqual(expect.arrayContaining(["chiffres", "clients", "avis"]));
-    expect((await f.abonnement.etat(r.ctx, r.e)).prixMensuel).toBe(1900);
+    await f.abonnement.choisirForfait(r.ctx, r.e, "service");
+    expect(await actives(r)).toEqual(expect.arrayContaining(modulesDes("caisse", "qr-a-table", "reservations")));
+    expect((await f.abonnement.etat(r.ctx, r.e)).prixMensuel).toBe(5900);
   });
-  it("à la carte, une app avec celles dont elle a besoin : les deux se paient, la seconde est dite nécessaire", async () => {
+  it("à la carte : le socle plus les apps choisies, tous leurs modules activés, le prix ligne par ligne", async () => {
     const r = await restaurant();
-    const x = await f.abonnement.choisirApps(r.ctx, r.e, ["avis"]);
-    expect(x.apps.sort()).toEqual(["avis", "clients"]);
-    expect(x.lignes.map((l) => [l.cle, l.montant, l.role]).sort()).toEqual([["avis", 600, "choisie"], ["clients", 600, "necessaire"]]);
-    expect(x.mensuel).toBe(1200);
-    expect((await refus(f.abonnement.choisirApps(r.ctx, r.e, ["carte"]))).code).toBe("app-comprise");
+    const x = await f.abonnement.choisirApps(r.ctx, r.e, ["fidelisation", "caisse", "fidelisation"]);
+    expect(x.appsChoisies).toEqual(["fidelisation", "caisse"]);
+    expect(x.lignes.map((l) => [l.cle, l.montant])).toEqual([["socle", 2900], ["fidelisation", 1000], ["caisse", 1500]]);
+    expect(x.mensuel).toBe(5400);
+    expect(await actives(r)).toEqual(expect.arrayContaining(modulesDes("fidelisation", "caisse")));
+    const e = await f.abonnement.etat(r.ctx, r.e);
+    expect(e).toMatchObject({ appsChoisies: ["fidelisation", "caisse"], prixMensuel: 5400 });
+    expect(e.apps!.filter((a) => a.choisie).map((a) => a.cle)).toEqual(["caisse", "fidelisation"]);
+    expect((await refus(f.abonnement.choisirApps(r.ctx, r.e, ["socle"]))).code).toBe("app-comprise");
     expect((await refus(f.abonnement.choisirApps(r.ctx, r.e, ["nexistepas"]))).statut).toBe(404);
+    expect((await refus(f.abonnement.choisirApps(r.ctx, r.e, ["avis"]))).statut).toBe(404); // un module isolé ne se choisit plus
   });
 });
 
 describe("activer ou couper une app (A54-F7, A54-C1)", () => {
-  it("à la carte : l'app sert tout de suite, ses besoins sont proposés avec, le prix suit, couper garde les données", async () => {
+  it("à la carte : l'app sert tout de suite avec tous ses modules, le prix suit, couper garde les données et jamais le socle", async () => {
     const r = await restaurant();
     await f.abonnement.choisirApps(r.ctx, r.e, []);
-    const manque = await refus(f.abonnement.activerApp(r.ctx, r.e, "avis"));
-    expect(manque).toMatchObject({ code: "apps-manquantes", detail: { manquent: ["clients"] } });
-    const x = await f.abonnement.activerApp(r.ctx, r.e, "avis", { avecCeQuIlFaut: true });
-    expect(x).toMatchObject({ activees: ["clients", "avis"], formule: "carte", prixMensuel: 1200 });
+    expect((await f.abonnement.etat(r.ctx, r.e)).prixMensuel).toBe(2900); // le socle seul
+    // une app n'a besoin que du socle, déjà en marche : elle s'active sans rien demander d'autre
+    const x = await f.abonnement.activerApp(r.ctx, r.e, "fidelisation");
+    expect(x).toMatchObject({ activees: expect.arrayContaining(modulesDe("fidelisation")), formule: "carte", appsChoisies: ["fidelisation"], prixMensuel: 3900 });
     expect((await f.avis.reglages(r.ctx, r.e)).heure).toBe(10); // elle sert tout de suite
     await f.avis.regler(r.ctx, r.e, { heure: 18 });
-    expect(await refus(f.abonnement.couperApp(r.ctx, r.e, "clients"))).toMatchObject({ code: "app-utilisee" }); // avis en a besoin
-    expect(await f.abonnement.couperApp(r.ctx, r.e, "avis")).toMatchObject({ coupee: "avis", prixMensuel: 600 });
+    expect(await refus(f.abonnement.couperApp(r.ctx, r.e, "socle"))).toMatchObject({ code: "app-du-socle" });
+    expect(await f.abonnement.couperApp(r.ctx, r.e, "fidelisation")).toMatchObject({ coupee: "fidelisation", prixMensuel: 2900, appsChoisies: [] });
+    const reste = await actives(r);
+    expect(reste).toEqual(expect.not.arrayContaining(modulesDe("fidelisation")));
+    expect(reste).toContain("clients"); // le socle reste
     expect((await refus(f.avis.reglages(r.ctx, r.e))).code).toBe("app-coupee");
-    await f.abonnement.activerApp(r.ctx, r.e, "avis");
+    await f.abonnement.activerApp(r.ctx, r.e, "fidelisation");
     expect((await f.avis.reglages(r.ctx, r.e)).heure).toBe(18); // les données étaient restées
+    expect((await refus(f.abonnement.activerApp(r.ctx, r.e, "avis"))).statut).toBe(404); // pas de module isolé
   });
-  it("dans un forfait : une app payante qui n'en fait pas partie est refusée, une app comprise passe", async () => {
+  it("dans un forfait : une app qui n'en fait pas partie est refusée avec un message qui dit quoi faire, une app comprise passe", async () => {
     const r = await restaurant();
     await f.abonnement.choisirForfait(r.ctx, r.e, "essentiel");
-    expect(await refus(f.abonnement.activerApp(r.ctx, r.e, "comptabilite", { avecCeQuIlFaut: true }))).toMatchObject({ code: "hors-forfait", detail: { apps: ["comptabilite"] } });
+    const e = await refus(f.abonnement.activerApp(r.ctx, r.e, "caisse", { avecCeQuIlFaut: true }));
+    expect(e).toMatchObject({ code: "hors-forfait", detail: { apps: ["caisse"] } });
+    expect(e.message).toMatch(/Passez à la carte ou à un forfait/);
     expect(await actives(r)).toEqual(expect.not.arrayContaining(["comptabilite"]));
-    expect((await f.abonnement.activerApp(r.ctx, r.e, "reservations", { avecCeQuIlFaut: true }).catch((e) => e)).code).toBe("hors-forfait");
-    await f.abonnement.choisirForfait(r.ctx, r.e, "gestion");
-    expect(await actives(r)).toEqual(expect.arrayContaining(["comptabilite", "reservations", "factures"]));
-    expect((await f.abonnement.etat(r.ctx, r.e)).prixMensuel).toBe(3900);
+    await f.abonnement.choisirForfait(r.ctx, r.e, "service");
+    expect((await refus(f.abonnement.activerApp(r.ctx, r.e, "cuisine", { avecCeQuIlFaut: true }))).code).toBe("hors-forfait");
+    await f.abonnement.couperApp(r.ctx, r.e, "reservations"); // couper une app du forfait : le prix ne bouge pas
+    expect(await actives(r)).toEqual(expect.not.arrayContaining(["reservations"]));
+    await f.abonnement.activerApp(r.ctx, r.e, "reservations", { avecCeQuIlFaut: true });
+    expect(await actives(r)).toEqual(expect.arrayContaining(modulesDe("reservations")));
+    expect((await f.abonnement.etat(r.ctx, r.e)).prixMensuel).toBe(5900);
+    await f.abonnement.choisirForfait(r.ctx, r.e, "complet");
+    expect(await actives(r)).toEqual(expect.arrayContaining(OFFRES.flatMap((o) => [...o.modules])));
+    expect((await f.abonnement.etat(r.ctx, r.e)).prixMensuel).toBe(12900);
   });
 });
 
 describe("résilier et partir avec ses données (A54-F8, F9)", () => {
   it("résilie sans appeler personne : accès jusqu'à la fin de l'essai, apps encore en marche, prix arrêté ensuite", async () => {
     const r = await restaurant();
-    await f.abonnement.choisirApps(r.ctx, r.e, ["chiffres"]);
+    await f.abonnement.choisirApps(r.ctx, r.e, ["pilotage"]);
     const { accesJusquAu, donnees } = await f.abonnement.resilier(r.ctx, r.e);
     expect(accesJusquAu).toBe(ajouterJours(r.aujourdhui, ESSAI_JOURS - 1)); // en essai : jusqu'à la fin de l'essai
     expect(donnees).toContain("données");
     expect((await refus(f.abonnement.resilier(r.ctx, r.e))).code).toBe("deja-resilie");
     expect(await f.abonnement.etat(r.ctx, r.e)).toMatchObject({ etat: "resilie", situation: "resilie-en-cours", accesJusquAu });
-    expect(await actives(r)).toContain("chiffres"); // rien n'est coupé avant la fin de l'accès
+    expect(await actives(r)).toContain("controle"); // rien n'est coupé avant la fin de l'accès
     // le prix choisi pendant l'essai ne démarre jamais : la résiliation, décidée après, l'arrête
     expect((await f.abonnement.etat(r.ctx, r.e, new Date(Date.now() + (ESSAI_JOURS + 40) * JOUR))).coutDuMois?.total).toBe(0);
-    expect((await refus(f.abonnement.activerApp(r.ctx, r.e, "controle"))).code).toBe("abonnement-resilie");
+    expect((await refus(f.abonnement.activerApp(r.ctx, r.e, "pilotage"))).code).toBe("abonnement-resilie");
     // on peut revenir en choisissant une formule
-    await f.abonnement.choisirForfait(r.ctx, r.e, "essentiel");
+    await f.abonnement.choisirForfait(r.ctx, r.e, "essentiel", { couper: true });
     expect(await f.abonnement.etat(r.ctx, r.e)).toMatchObject({ etat: "essai", accesJusquAu: null, formule: "forfait" });
   });
   it("un abonnement actif résilié garde son accès jusqu'à la fin du mois, et ne paie pas le mois suivant", async () => {
     const r = await restaurant();
-    await f.abonnement.choisirForfait(r.ctx, r.e, "gestion");
+    await f.abonnement.choisirForfait(r.ctx, r.e, "service");
     await f.socle.base.pourCompte(r.compteId, async (tx) => { // l'essai est fini, le forfait court depuis le début du mois
       await tx.execute(sql`UPDATE abonnements SET etat = 'actif', essai_fin = ${ajouterJours(r.aujourdhui, -2)}::date`);
-      await tx.execute(sql`INSERT INTO abonnement_historique (compte_id, etablissement_id, sorte, tarifaire, depuis, mensuel) VALUES (${r.compteId}::uuid, ${r.e}::uuid, 'forfait', true, ${`${r.aujourdhui.slice(0, 7)}-01`}::date, 3900)`);
+      await tx.execute(sql`INSERT INTO abonnement_historique (compte_id, etablissement_id, sorte, tarifaire, depuis, mensuel) VALUES (${r.compteId}::uuid, ${r.e}::uuid, 'forfait', true, ${`${r.aujourdhui.slice(0, 7)}-01`}::date, 5900)`);
     });
     const { accesJusquAu } = await f.abonnement.resilier(r.ctx, r.e);
     expect(accesJusquAu).toBe(ajouterJours(`${ajouterJours(r.aujourdhui.slice(0, 7) + "-28", 5).slice(0, 7)}-01`, -1)); // le dernier jour du mois en cours
     const x = await f.abonnement.etat(r.ctx, r.e, new Date(`${accesJusquAu}T12:00:00Z`));
     expect(x).toMatchObject({ etat: "resilie", situation: "resilie-en-cours" });
-    expect(x.coutDuMois?.total).toBe(3900); // le mois en cours reste dû en entier
+    expect(x.coutDuMois?.total).toBe(5900); // le mois en cours reste dû en entier
     expect((await f.abonnement.etat(r.ctx, r.e, new Date(`${ajouterJours(accesJusquAu, 5)}T12:00:00Z`))).coutDuMois?.total).toBe(0);
   });
   it("donne toutes les données du compte en JSON, sans secrets, sans celles d'un autre restaurant (A54-F9)", async () => {
@@ -195,7 +232,7 @@ describe("résilier et partir avec ses données (A54-F8, F9)", () => {
 describe("l'impayé : un délai avant toute coupure, et jamais l'encaissement (A54-R2)", () => {
   it("ne coupe rien avant la date limite, avertit le gérant, et le paiement remet tout en ordre", async () => {
     const r = await restaurant(), t0 = new Date();
-    await f.abonnement.choisirApps(r.ctx, r.e, ["chiffres", "controle"]);
+    await f.abonnement.choisirApps(r.ctx, r.e, ["pilotage", "equipe"]);
     await f.socle.base.pourCompte(r.compteId, (tx) => tx.execute(sql`UPDATE abonnements SET essai_fin = ${ajouterJours(r.aujourdhui, -1)}::date`));
     const { limite } = await f.abonnement.marquerImpaye(r.compteId, r.e, { maintenant: t0 });
     expect(limite.getTime()).toBe(t0.getTime() + DELAI_IMPAYE_JOURS * JOUR);
@@ -203,7 +240,7 @@ describe("l'impayé : un délai avant toute coupure, et jamais l'encaissement (A
     expect(await f.abonnement.etat(r.ctx, r.e, t0)).toMatchObject({ etat: "impaye", situation: "impaye-en-delai" });
     // avant la date : rien n'est coupé, même un jour avant
     for (const jours of [0, 5, DELAI_IMPAYE_JOURS - 1]) expect(await entretien(r, new Date(t0.getTime() + jours * JOUR))).toEqual({ coupees: [], reportees: 0 });
-    expect(await actives(r)).toEqual(expect.arrayContaining(["chiffres", "controle"]));
+    expect(await actives(r)).toEqual(expect.arrayContaining(["controle", "planning"]));
     await f.socle.messagerie.envoyer(1000);
     const m = courrier.dernier(r.email)!;
     expect(m.sujet).toContain("Votre paiement Feedy n'a pas abouti");
@@ -213,24 +250,24 @@ describe("l'impayé : un délai avant toute coupure, et jamais l'encaissement (A
     await f.abonnement.marquerPaye(r.compteId, r.e);
     expect(await f.abonnement.etat(r.ctx, r.e)).toMatchObject({ etat: "actif", impayeLimite: null });
     expect(await entretien(r, new Date(t0.getTime() + 30 * JOUR))).toEqual({ coupees: [], reportees: 0 });
-    expect(await actives(r)).toEqual(expect.arrayContaining(["chiffres", "controle"]));
+    expect(await actives(r)).toEqual(expect.arrayContaining(["controle", "planning"]));
   });
   it("après la date : coupe les apps payantes, garde l'encaissement, et n'attend pas la fin du service pour rien", async () => {
     const r = await restaurant(), t0 = new Date(), apres = new Date(t0.getTime() + (DELAI_IMPAYE_JOURS + 1) * JOUR);
-    await f.abonnement.choisirApps(r.ctx, r.e, ["avis", "chiffres"]);
+    await f.abonnement.choisirApps(r.ctx, r.e, ["fidelisation", "pilotage"]);
     await f.socle.base.pourCompte(r.compteId, (tx) => tx.execute(sql`UPDATE abonnements SET essai_fin = ${ajouterJours(r.aujourdhui, -1)}::date`));
     await f.abonnement.marquerImpaye(r.compteId, r.e, { maintenant: t0 });
     const enCours = await r.service(false); // une table est ouverte : le service est en cours
     expect(await entretien(r, apres)).toEqual({ coupees: [], reportees: 1 });
-    expect(await actives(r)).toEqual(expect.arrayContaining(["avis", "chiffres", "clients"]));
+    expect(await actives(r)).toEqual(expect.arrayContaining(["avis", "controle", "clients"]));
     await f.addition.encaisser(r.ctx, r.e, enCours, { montant: 1700, moyen: "especes" }); // on encaisse comme d'habitude
     await f.socle.base.pourCompte(r.compteId, (tx) => tx.execute(sql`UPDATE commandes SET fermee_le = now() WHERE id = ${enCours}::uuid`));
     const x = await entretien(r, apres);
     expect(x.coupees).toHaveLength(1);
-    expect(x.coupees[0]!.apps.sort()).toEqual(["avis", "chiffres", "clients"]);
+    expect(x.coupees[0]!.apps.sort()).toEqual(modulesDes("fidelisation", "pilotage"));
     const reste = await actives(r);
-    expect(reste).toEqual(expect.not.arrayContaining(["avis", "chiffres", "clients"]));
-    expect(reste).toEqual(expect.arrayContaining(["addition", "plan-de-salle", "prise-de-commande", "carte"]));
+    expect(reste).toEqual(expect.not.arrayContaining(["avis", "controle"]));
+    expect(reste).toEqual(expect.arrayContaining(["addition", "plan-de-salle", "prise-de-commande", "carte", "clients"])); // le socle et l'encaissement restent
     // l'encaissement marche encore après la coupure
     await r.service(true);
     expect((await f.socle.base.pourCompte(r.compteId, (tx) => tx.execute(sql`SELECT count(*)::int AS n FROM paiements`))).rows[0]).toEqual({ n: 2 });
@@ -238,26 +275,28 @@ describe("l'impayé : un délai avant toute coupure, et jamais l'encaissement (A
     await f.socle.apps.activer(r.ctx, r.e, "avis", { avecCeQuIlFaut: true });
     expect(await f.avis.reglages(r.ctx, r.e)).toMatchObject({ heure: 10 });
     await f.socle.base.pourCompte(r.compteId, (tx) => tx.execute(sql`UPDATE commandes SET fermee_le = now() WHERE fermee_le IS NULL`));
-    expect(await entretien(r, apres)).toMatchObject({ coupees: [expect.objectContaining({ apps: ["avis", "clients"] })] }); // il coupe de nouveau ce qui a été rallumé : l'impayé court toujours
+    expect(await entretien(r, apres)).toMatchObject({ coupees: [expect.objectContaining({ apps: ["avis"] })] }); // il coupe de nouveau ce qui a été rallumé : l'impayé court toujours
   });
   it("un essai fini sans choix laisse 7 jours avant de couper", async () => {
     const r = await restaurant();
-    await f.abonnement.activerApp(r.ctx, r.e, "chiffres");
+    await f.abonnement.activerApp(r.ctx, r.e, "pilotage", { avecCeQuIlFaut: true });
     const { essaiFin } = await f.abonnement.etat(r.ctx, r.e) as { essaiFin: string };
     const jour = (d: number) => new Date(`${ajouterJours(essaiFin, d)}T12:00:00Z`);
     expect((await f.abonnement.etat(r.ctx, r.e, jour(3)))).toMatchObject({ situation: "essai-termine" });
     expect(await entretien(r, jour(GRACE_ESSAI_JOURS))).toEqual({ coupees: [], reportees: 0 });
-    expect(await actives(r)).toContain("chiffres");
-    expect((await entretien(r, jour(GRACE_ESSAI_JOURS + 1))).coupees).toEqual([{ etablissementId: r.e, apps: ["chiffres"] }]);
-    expect(await actives(r)).not.toContain("chiffres");
+    expect(await actives(r)).toContain("controle");
+    const coupees = (await entretien(r, jour(GRACE_ESSAI_JOURS + 1))).coupees;
+    expect(coupees).toHaveLength(1);
+    expect(coupees[0]!.apps.sort()).toEqual(modulesDe("pilotage"));
+    expect(await actives(r)).not.toContain("controle");
   });
   it("coupe à la fin de l'accès d'un abonnement résilié, pas avant", async () => {
     const r = await restaurant();
-    await f.abonnement.choisirApps(r.ctx, r.e, ["chiffres"]);
+    await f.abonnement.choisirApps(r.ctx, r.e, ["pilotage"]);
     await f.socle.base.pourCompte(r.compteId, (tx) => tx.execute(sql`UPDATE abonnements SET essai_fin = ${ajouterJours(r.aujourdhui, -2)}::date`));
     const { accesJusquAu } = await f.abonnement.resilier(r.ctx, r.e), jour = (d: number) => new Date(`${ajouterJours(accesJusquAu, d)}T12:00:00Z`);
     expect(await entretien(r, jour(0))).toEqual({ coupees: [], reportees: 0 });
-    expect((await entretien(r, jour(1))).coupees).toEqual([{ etablissementId: r.e, apps: ["chiffres"] }]);
+    expect((await entretien(r, jour(1))).coupees.map((c) => [...c.apps].sort())).toEqual([modulesDe("pilotage")]);
   });
 });
 
@@ -277,21 +316,34 @@ describe("les droits et la séparation", () => {
 });
 
 describe("les prix et les états, sans base de données", () => {
-  it("n'utilise dans les forfaits que des apps qui existent et qui se paient (les prix sont un exemple à fixer)", () => {
-    const payantes = new Set(MANIFESTES.filter((m) => m.phase >= 2 && !m.toujoursActive && m.cle !== "abonnement").map((m) => m.cle));
+  it("n'utilise dans les forfaits et les prix que des apps qui existent (les prix sont un exemple à fixer)", () => {
+    const cles = OFFRES.map((o) => o.cle);
+    expect(Object.keys(TARIFS_EXEMPLE.prixOffres).sort()).toEqual([...cles].sort()); // un prix pour chacune des neuf apps, et rien d'autre
+    expect(TARIFS_EXEMPLE.prixSocle).toBeGreaterThan(0);
     for (const [cle, forfait] of Object.entries(TARIFS_EXEMPLE.forfaits)) {
-      expect(new Set(forfait.apps).size, cle).toBe(forfait.apps.length);
-      for (const a of forfait.apps) expect(payantes.has(a), `${cle} : ${a}`).toBe(true);
+      expect(new Set(forfait.offres).size, cle).toBe(forfait.offres.length);
+      for (const a of forfait.offres) expect(cles.includes(a), `${cle} : ${a}`).toBe(true);
     }
-    for (const cle of Object.keys(TARIFS_EXEMPLE.prixApps)) expect(payantes.has(cle), cle).toBe(true);
-    const moins = (a: string, b: string) => TARIFS_EXEMPLE.forfaits[a]!.prix < TARIFS_EXEMPLE.forfaits[b]!.prix;
-    expect(moins("essentiel", "gestion") && moins("gestion", "complet")).toBe(true);
+    expect(Object.keys(TARIFS_EXEMPLE.forfaits)).toEqual(["essentiel", "service", "complet"]);
+    const { essentiel, service, complet } = TARIFS_EXEMPLE.forfaits;
+    expect(essentiel!.offres).toEqual([]); // le socle seul
+    expect(essentiel!.prix).toBe(TARIFS_EXEMPLE.prixSocle);
+    expect(service!.offres).toEqual(["caisse", "qr-a-table", "reservations"]);
+    expect(complet!.offres.sort()).toEqual([...cles].sort());
+    expect(essentiel!.prix < service!.prix && service!.prix < complet!.prix).toBe(true);
+    // un forfait coûte moins que les mêmes apps à la carte
+    for (const f of [service!, complet!]) expect(f.prix).toBeLessThan(prixMensuel({ formule: "carte", offres: f.offres }, TARIFS_EXEMPLE).mensuel);
   });
   it("calcule le prix d'un mois, au prorata des jours, en centimes entiers", () => {
-    expect(prixMensuel({ formule: "forfait", forfait: "gestion", apps: [] }, TARIFS_EXEMPLE).mensuel).toBe(3900);
-    expect(prixMensuel({ formule: "carte", apps: ["chiffres", "avis"] }, TARIFS_EXEMPLE).mensuel).toBe(1400);
-    expect(prixMensuel({ formule: null, apps: [] }, TARIFS_EXEMPLE)).toEqual({ mensuel: 0, lignes: [] });
-    expect(() => prixMensuel({ formule: "forfait", forfait: "x", apps: [] }, TARIFS_EXEMPLE)).toThrow("n'existe pas");
+    expect(prixMensuel({ formule: "forfait", forfait: "service", offres: [] }, TARIFS_EXEMPLE).mensuel).toBe(5900);
+    const carte = prixMensuel({ formule: "carte", offres: ["caisse", "reservations"] }, TARIFS_EXEMPLE);
+    expect(carte.mensuel).toBe(5600); // le socle, plus chaque app choisie
+    expect(carte.lignes.map((l) => l.cle)).toEqual(["socle", "caisse", "reservations"]);
+    expect(prixMensuel({ formule: "carte", offres: [] }, TARIFS_EXEMPLE).mensuel).toBe(2900);
+    expect(prixMensuel({ formule: null, offres: [] }, TARIFS_EXEMPLE)).toEqual({ mensuel: 0, lignes: [] });
+    expect(() => prixMensuel({ formule: "forfait", forfait: "x", offres: [] }, TARIFS_EXEMPLE)).toThrow("n'existe pas");
+    expect(() => prixMensuel({ formule: "carte", offres: ["avis"] }, TARIFS_EXEMPLE)).toThrow("n'existe pas");
+    expect(() => prixMensuel({ formule: "carte", offres: ["socle"] }, TARIFS_EXEMPLE)).toThrow("n'existe pas");
     expect(coutDuMois([{ du: "2026-01-01", mensuel: 1900 }], "2026-11")).toEqual({ mois: "2026-11", total: 1900, jours: 30, joursFactures: 30 });
     // 10 jours à 30,00 € puis 20 jours à 60,00 € dans un mois de 30 jours : (3000 × 10 + 6000 × 20) / 30
     expect(coutDuMois([{ du: "2026-11-01", mensuel: 3000 }, { du: "2026-11-11", mensuel: 6000 }], "2026-11").total).toBe(5000);

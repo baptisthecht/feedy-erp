@@ -29,7 +29,7 @@ const TOUS_LES_JOURS = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((j) => [Stri
 const FUSEAU = "Europe/Brussels";
 const aujourdhui = () => jourLocal(new Date(), FUSEAU);
 
-async function restaurant(apps: string[] = ["livraison", "borne", "hotels", "site", "reservations"]) {
+async function restaurant(apps: string[] = ["livraison", "planning", "borne", "hotels", "site", "reservations"]) {
   const r = await f.socle.comptes.inscrire({ compte: "Le Comptoir des Halles", etablissement: { nom: "Le Comptoir des Halles", pays: "BE" }, gerant: { nom: "Inès", email: `metiers${++n}-${Date.now()}@exemple.be`, motDePasse: "un-mot-de-passe-long" } });
   const ctx = await f.socle.auth.contexte(r.utilisateurId, r.compteId), e = r.etablissementId;
   for (const app of apps) await f.socle.apps.activer(ctx, e, app, { avecCeQuIlFaut: true });
@@ -103,6 +103,14 @@ async function confiee(r: R, l: Awaited<ReturnType<typeof livreur>>) {
 }
 
 describe("livraison (A07)", () => {
+  it("sans l'app Planning, tout livreur de la liste peut prendre une course", async () => {
+    const r = await restaurant(["livraison"]);
+    expect(await f.socle.apps.actives(r.ctx, r.e)).not.toContain("planning");
+    const l = await livreur(r), c = await livraisonPayee(r); // aucun créneau au planning
+    expect((await f.metiers.livraison.livreurs(r.ctx, r.e)).find((x) => x.id === l.livreurId)?.presentMaintenant).toBe(true);
+    expect((await f.metiers.livraison.attribuer(r.ctx, r.e, c.commandeId, { livreurId: l.livreurId })).id).toBeTruthy();
+  });
+
   it("n'attribue qu'à un livreur présent au planning : un brouillon ne suffit pas (A07-R1)", async () => {
     const r = await restaurant(), l = await livreur(r), c = await livraisonPayee(r);
     expect((await refus(f.metiers.livraison.attribuer(r.ctx, r.e, c.commandeId, { livreurId: l.livreurId }))).code).toBe("livreur-absent");

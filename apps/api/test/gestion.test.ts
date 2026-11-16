@@ -170,10 +170,9 @@ describe("Chiffres (A36)", () => {
     expect(await refus(f.controle.voir(r.ctx, r.e))).toMatchObject({ code: "app-coupee", message: "Le Contrôle n'est pas activée dans cet établissement. Activez-la dans les réglages." });
     expect((await refus(f.analyse.voir(r.ctx, r.e))).code).toBe("app-coupee");
     expect((await refus(f.brief.voir(r.ctx, r.e, { sorte: "matin" }))).code).toBe("app-coupee");
-    await f.socle.apps.couper(r.ctx, r.e, "chiffres"); // personne n'en dépend ici : elle se coupe
-    expect((await refus(f.chiffres.voir(r.ctx, r.e))).code).toBe("app-coupee");
+    expect((await refus(f.socle.apps.couper(r.ctx, r.e, "chiffres"))).code).toBe("app-du-socle"); // Chiffres fait partie du socle
     const r2 = await restaurant();
-    expect((await refus(f.socle.apps.couper(r2.ctx, r2.e, "chiffres"))).code).toBe("app-utilisee"); // le Brief et l'Analyse en ont besoin
+    expect((await refus(f.socle.apps.couper(r2.ctx, r2.e, "chiffres"))).code).toBe("app-du-socle"); // même quand le Brief et l'Analyse en ont besoin, la raison donnée est le socle
   });
 });
 

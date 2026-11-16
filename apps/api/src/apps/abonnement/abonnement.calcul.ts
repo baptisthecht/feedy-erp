@@ -4,28 +4,32 @@
  */
 import { ajouterJours, joursDe } from "../gestion/periode.js";
 import { periodeDuMois } from "../compta/journal.calcul.js";
+import { offre, SOCLE } from "@feedy/core";
 import { GRACE_ESSAI_JOURS, type Tarifs } from "./tarifs.js";
 
 export type Formule = "forfait" | "carte";
 export type Etat = "essai" | "actif" | "impaye" | "resilie";
-/** Ce que le restaurant a choisi : un forfait, ou des apps une à une (avec celles dont elles ont besoin, déjà ajoutées). */
-export interface Choix { formule: Formule | null; forfait?: string | null; apps: string[] }
-export interface LigneDePrix { cle: string; libelle: string; montant: number; role?: "choisie" | "necessaire" }
+/** Ce que le restaurant a choisi : un forfait, ou des apps une à une (« offres » : les clés de packages/core/src/offres.ts). Le socle est compris dans tout choix. */
+export interface Choix { formule: Formule | null; forfait?: string | null; offres: string[] }
+export interface LigneDePrix { cle: string; libelle: string; montant: number }
 
-/** Les apps qui ne se paient pas et ne se coupent pas par l'abonnement : celle qui sert à s'abonner. */
-export const APPS_COMPRISES = ["abonnement"] as const;
-/** Les apps de l'encaissement : aucune coupure, quoi qu'il arrive à l'abonnement (règle A54-R2). */
+/** Les apps de l'encaissement : aucune coupure par un impayé ou une fin d'essai, quoi qu'il arrive à l'abonnement (règle A54-R2). */
 export const APPS_DE_L_ENCAISSEMENT = ["carte", "plan-de-salle", "prise-de-commande", "ecran-cuisine", "addition", "paiement-a-table", "service"] as const;
 
-/** Le prix d'un mois entier pour ce choix, ligne par ligne. Un forfait a un prix fixe ; à la carte, chaque app a le sien, celles dont elles ont besoin comprises. */
-export function prixMensuel(c: Choix, t: Tarifs, nomApp: (cle: string) => string = (x) => x): { mensuel: number; lignes: LigneDePrix[] } {
+/** Le prix d'un mois entier pour ce choix, ligne par ligne. Un forfait a un prix fixe ; à la carte, c'est le socle plus chaque app choisie. Sans choix (essai), rien. */
+export function prixMensuel(c: Choix, t: Tarifs): { mensuel: number; lignes: LigneDePrix[] } {
   if (c.formule === "forfait") {
     const f = c.forfait ? t.forfaits[c.forfait] : undefined;
     if (!f) throw new Error(`Le forfait « ${c.forfait} » n'existe pas.`);
     return { mensuel: f.prix, lignes: [{ cle: c.forfait!, libelle: f.nom, montant: f.prix }] };
   }
   if (c.formule === "carte") {
-    const lignes = c.apps.map((cle) => ({ cle, libelle: nomApp(cle), montant: t.prixApps[cle] ?? t.prixParDefaut }));
+    const lignes: LigneDePrix[] = [{ cle: SOCLE.cle, libelle: SOCLE.nom, montant: t.prixSocle }];
+    for (const cle of c.offres) {
+      const o = offre(cle), prix = t.prixOffres[cle];
+      if (!o || o === SOCLE || prix === undefined) throw new Error(`L'app « ${cle} » n'existe pas.`);
+      lignes.push({ cle, libelle: o.nom, montant: prix });
+    }
     return { mensuel: lignes.reduce((a, l) => a + l.montant, 0), lignes };
   }
   return { mensuel: 0, lignes: [] };

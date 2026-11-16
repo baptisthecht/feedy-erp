@@ -66,17 +66,20 @@ export interface TableauAvis {
 export interface ReglagesAvis { delaiJours: number; heure: number; sujet: string | null; message: string | null; lienGoogle: string | null; seuilAlerte: number; canal: "email" }
 
 // ---------- Abonnement
-export interface LignePrix { cle: string; libelle: string; montant: number; role?: "choisie" | "necessaire" }
+export interface LignePrix { cle: string; libelle: string; montant: number }
 export type Situation = "essai" | "essai-termine" | "essai-a-couper" | "actif" | "impaye-en-delai" | "impaye-a-couper" | "resilie-en-cours" | "resilie-a-couper";
+/** Ce qu'une app contient : les fonctions de Feedy qu'elle active, avec leur nom. */
+export interface ContenuVu { cle: string; nom: string }
+/** Le socle, compris dans tout abonnement. */
+export interface SocleVu { cle: string; nom: string; description: string; prix: number; modules: ContenuVu[] }
+/** Une des neuf apps vendues : « active » si tout ce qu'elle contient est en marche, « dansLeForfait » si le forfait en cours la comprend, « choisie » si elle est choisie à la carte. */
+export interface AppVendue { cle: string; nom: string; description: string; prix: number; modules: ContenuVu[]; active: boolean; dansLeForfait: boolean; choisie: boolean }
+export interface ForfaitVu { cle: string; nom: string; description: string; prix: number; apps: { cle: string; nom: string }[] }
+export interface CatalogueVu { socle: SocleVu; apps: AppVendue[]; forfaits: ForfaitVu[] }
 export type EtatAbonnement =
-  | { commence: false; mention: string; essaiJours: number; appsActives: string[] }
-  | {
-    commence: true; mention: string; etat: "essai" | "actif" | "impaye" | "resilie"; situation: Situation; formule: "forfait" | "carte" | null; forfait: string | null; apps: string[];
+  | (CatalogueVu & { commence: false; mention: string; essaiJours: number; appsActives: string[] })
+  | (CatalogueVu & {
+    commence: true; mention: string; etat: "essai" | "actif" | "impaye" | "resilie"; situation: Situation; formule: "forfait" | "carte" | null; forfait: string | null; appsChoisies: string[];
     essaiFin: string | null; impayeLimite: string | null; accesJusquAu: string | null; prixMensuel: number; lignes: LignePrix[];
     coutDuMois: { mois: string; total: number; jours: number; joursFactures: number }; appsActives: string[]; monnaie: string;
-  };
-export interface OffresVues {
-  mention: string; essaiJours: number;
-  forfaits: { cle: string; nom: string; description: string; prix: number; apps: { cle: string; nom: string }[] }[];
-  apps: { cle: string; nom: string; numero: string; prix: number; besoinDe: string[] }[];
-}
+  });

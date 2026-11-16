@@ -409,7 +409,7 @@ Le serveur prend la commande à la table.
 
 Préparer l'addition et la partager.
 
-*Pour* : Salle. *Sur* : Tablette, Téléphone, PC. *Phase* : 1. *A besoin de* : Prise de commande (`A03`). *Sert à* : Caisse (`A05`), Paiement à table (`A10`), Hôtels (`A48`).
+*Pour* : Salle. *Sur* : Tablette, Téléphone, PC. *Phase* : 1. *A besoin de* : Prise de commande (`A03`). *Sert à* : Caisse (`A05`), Livraison (`A07`), Paiement à table (`A10`), Fidélité et cartes cadeaux (`A15`), Hôtels (`A48`).
 
 **Fonctions**
 
@@ -447,7 +447,7 @@ Préparer l'addition et la partager.
 
 Encaisser et rester en règle avec le fisc.
 
-*Pour* : Gérant, Salle. *Sur* : Tablette, PC. *Phase* : 2. *A besoin de* : Addition (`A04`), Packs pays (`A53`). *Sert à* : Fidélité et cartes cadeaux (`A15`), Comptabilité (`A37`), Contrôle (`A43`).
+*Pour* : Gérant, Salle. *Sur* : Tablette, PC. *Phase* : 2. *A besoin de* : Addition (`A04`), Packs pays (`A53`). *Sert à* : Comptabilité (`A37`).
 
 **Fonctions**
 
@@ -525,7 +525,7 @@ Les commandes Uber Eats, Deliveroo et autres arrivent dans Feedy.
 
 Pour les restaurants qui livrent eux-mêmes.
 
-*Pour* : Gérant, Salle. *Sur* : Téléphone, PC. *Phase* : 3. *A besoin de* : Commande en ligne (`A12`).
+*Pour* : Gérant, Salle. *Sur* : Téléphone, PC. *Phase* : 3. *A besoin de* : Commande en ligne (`A12`), Équipe (`A29`), Addition (`A04`).
 
 **Fonctions**
 
@@ -818,7 +818,7 @@ Demander un avis après la visite et y répondre.
 
 Récompenser les habitués et vendre des bons.
 
-*Pour* : Client du restaurant, Gérant. *Sur* : Téléphone, PC. *Phase* : 3. *A besoin de* : Clients (`A33`), Caisse (`A05`).
+*Pour* : Client du restaurant, Gérant. *Sur* : Téléphone, PC. *Phase* : 3. *A besoin de* : Clients (`A33`), Addition (`A04`).
 
 **Fonctions**
 
@@ -979,7 +979,7 @@ Les bons de commande à l'écran, à la place du papier.
 
 La recette de chaque plat, avec son coût.
 
-*Pour* : Gérant, Cuisine. *Sur* : PC, Tablette. *Phase* : 2. *A besoin de* : Carte (`A24`), Stocks (`A25`). *Sert à* : Mise en place (`A21`), Stocks (`A25`), Analyse de la carte (`A42`).
+*Pour* : Gérant, Cuisine. *Sur* : PC, Tablette. *Phase* : 2. *A besoin de* : Carte (`A24`), Stocks (`A25`). *Sert à* : Mise en place (`A21`), Stocks (`A25`).
 
 **Fonctions**
 
@@ -1102,7 +1102,7 @@ Ce qu'on vend, ce qu'on a, ce qu'on commande.
 
 Tout ce que le restaurant vend, au même endroit.
 
-*Pour* : Gérant. *Sur* : PC, Tablette. *Phase* : 1. *Sert à* : Prise de commande (`A03`), Plateformes de livraison (`A06`), Carte QR (`A08`), Commande en ligne (`A12`), Site du restaurant (`A13`), Fiches techniques (`A20`), Borne de commande (`A46`), Import (`A55`).
+*Pour* : Gérant. *Sur* : PC, Tablette. *Phase* : 1. *Sert à* : Prise de commande (`A03`), Plateformes de livraison (`A06`), Carte QR (`A08`), Commande en ligne (`A12`), Site du restaurant (`A13`), Fiches techniques (`A20`), Analyse de la carte (`A42`), Borne de commande (`A46`), Import (`A55`).
 
 **Fonctions**
 
@@ -1193,7 +1193,7 @@ Savoir ce qu'il reste, sans compter tous les jours.
 
 Commander chez les fournisseurs et suivre les livraisons.
 
-*Pour* : Gérant. *Sur* : PC. *Phase* : 2. *A besoin de* : Stocks (`A25`). *Sert à* : Dépenses (`A39`).
+*Pour* : Gérant. *Sur* : PC. *Phase* : 2. *A besoin de* : Stocks (`A25`).
 
 **Fonctions**
 
@@ -1292,7 +1292,7 @@ Les heures réellement faites.
 
 Les fiches des employés.
 
-*Pour* : Gérant. *Sur* : PC. *Phase* : 2. *Sert à* : Planning (`A27`), Tâches et consignes (`A31`), Annonces (`A32`).
+*Pour* : Gérant. *Sur* : PC. *Phase* : 2. *Sert à* : Livraison (`A07`), Planning (`A27`), Tâches et consignes (`A31`), Annonces (`A32`).
 
 **Fonctions**
 
@@ -1514,7 +1514,7 @@ Piloter le restaurant et tenir ses comptes.
 
 Comprendre comment va le restaurant.
 
-*Pour* : Gérant. *Sur* : PC, Téléphone. *Phase* : 2. *Sert à* : Brief du jour (`A40`), Prévisions (`A41`), Analyse de la carte (`A42`), Groupe (`A44`).
+*Pour* : Gérant. *Sur* : PC, Téléphone. *Phase* : 2. *Sert à* : Dépenses (`A39`), Brief du jour (`A40`), Prévisions (`A41`), Analyse de la carte (`A42`), Groupe (`A44`).
 
 **Fonctions**
 
@@ -1613,7 +1613,7 @@ Les factures des clients professionnels.
 
 Ce qui sort, pour voir la marge réelle.
 
-*Pour* : Gérant. *Sur* : PC. *Phase* : 3. *A besoin de* : Achats (`A26`).
+*Pour* : Gérant. *Sur* : PC. *Phase* : 3. *A besoin de* : Chiffres (`A36`).
 
 **Fonctions**
 
@@ -1700,7 +1700,7 @@ L'affluence attendue dans les jours qui viennent.
 
 Quels plats garder, pousser, revoir ou retirer.
 
-*Pour* : Gérant. *Sur* : PC. *Phase* : 2. *A besoin de* : Fiches techniques (`A20`), Chiffres (`A36`).
+*Pour* : Gérant. *Sur* : PC. *Phase* : 2. *A besoin de* : Chiffres (`A36`), Carte (`A24`).
 
 **Fonctions**
 
@@ -1730,7 +1730,7 @@ Quels plats garder, pousser, revoir ou retirer.
 
 Repérer ce qui sort de l'ordinaire en caisse.
 
-*Pour* : Gérant. *Sur* : PC, Téléphone. *Phase* : 2. *A besoin de* : Caisse (`A05`), Utilisateurs et droits (`A50`).
+*Pour* : Gérant. *Sur* : PC, Téléphone. *Phase* : 2. *A besoin de* : Utilisateurs et droits (`A50`).
 
 **Fonctions**
 
@@ -2230,7 +2230,7 @@ Arriver dans Feedy sans tout ressaisir.
 | `A04` | Addition | Salle et service | 1 | Salle | Tablette, Téléphone, PC | Prise de commande |
 | `A05` | Caisse | Salle et service | 2 | Gérant, Salle | Tablette, PC | Addition, Packs pays |
 | `A06` | Plateformes de livraison | Salle et service | 2 | Gérant, Salle | Tablette, PC | Carte, Écran cuisine |
-| `A07` | Livraison | Salle et service | 3 | Gérant, Salle | Téléphone, PC | Commande en ligne |
+| `A07` | Livraison | Salle et service | 3 | Gérant, Salle | Téléphone, PC | Commande en ligne, Équipe, Addition |
 | `A08` | Carte QR | Côté clients | 1 | Client du restaurant | Téléphone | Carte |
 | `A09` | Commande à table | Côté clients | 1 | Client du restaurant | Téléphone | Carte QR, Écran cuisine |
 | `A10` | Paiement à table | Côté clients | 1 | Client du restaurant | Téléphone | Addition |
@@ -2238,7 +2238,7 @@ Arriver dans Feedy sans tout ressaisir.
 | `A12` | Commande en ligne | Côté clients | 2 | Client du restaurant, Gérant, Salle | Site public, Téléphone, PC, Tablette | Carte, Écran cuisine |
 | `A13` | Site du restaurant | Côté clients | 3 | Client du restaurant, Gérant | Site public | Carte |
 | `A14` | Avis | Côté clients | 2 | Client du restaurant, Gérant | Téléphone, PC | Clients |
-| `A15` | Fidélité et cartes cadeaux | Côté clients | 3 | Client du restaurant, Gérant | Téléphone, PC | Clients, Caisse |
+| `A15` | Fidélité et cartes cadeaux | Côté clients | 3 | Client du restaurant, Gérant | Téléphone, PC | Clients, Addition |
 | `A16` | File d'attente | Côté clients | 2 | Client du restaurant, Salle | Téléphone, Tablette | Plan de salle |
 | `A17` | Écran commande prête | Côté clients | 2 | Client du restaurant | Écran | Écran cuisine |
 | `A18` | Soirées à thème | Côté clients | 3 | Client du restaurant, Gérant | Site public, Téléphone, PC | Clients |
@@ -2262,11 +2262,11 @@ Arriver dans Feedy sans tout ressaisir.
 | `A36` | Chiffres | Gestion et finance | 2 | Gérant | PC, Téléphone | rien |
 | `A37` | Comptabilité | Gestion et finance | 2 | Gérant, Comptable | PC | Caisse, Packs pays |
 | `A38` | Factures | Gestion et finance | 2 | Gérant, Comptable | PC | Packs pays |
-| `A39` | Dépenses | Gestion et finance | 3 | Gérant | PC | Achats |
+| `A39` | Dépenses | Gestion et finance | 3 | Gérant | PC | Chiffres |
 | `A40` | Brief du jour | Gestion et finance | 2 | Gérant | PC, Téléphone | Chiffres |
 | `A41` | Prévisions | Gestion et finance | 3 | Gérant | PC | Chiffres |
-| `A42` | Analyse de la carte | Gestion et finance | 2 | Gérant | PC | Fiches techniques, Chiffres |
-| `A43` | Contrôle | Gestion et finance | 2 | Gérant | PC, Téléphone | Caisse, Utilisateurs et droits |
+| `A42` | Analyse de la carte | Gestion et finance | 2 | Gérant | PC | Chiffres, Carte |
+| `A43` | Contrôle | Gestion et finance | 2 | Gérant | PC, Téléphone | Utilisateurs et droits |
 | `A44` | Groupe | Gestion et finance | 3 | Gérant | PC | Établissements, Chiffres |
 | `A45` | Anti-gaspillage | Gestion et finance | 3 | Gérant, Cuisine | PC, Tablette | Stocks |
 | `A46` | Borne de commande | Autres métiers | 3 | Client du restaurant | Borne | Carte, Écran cuisine |

@@ -552,12 +552,9 @@ export async function semer(ctx) {
 
     // ================================================================= ABONNEMENT
     await essai("démarrer l'essai", () => api("POST", `${e}/abonnement/essai`, {}));
-    await essai("choisir les apps (à la carte)", async () => {
-      let apps = (await api("GET", `${e}/abonnement`)).appsActives;
-      for (let i = 0; i < 80; i++) {
-        try { return await api("PUT", `${e}/abonnement/apps`, { apps }); }
-        catch (err) { const cle = JSON.parse(err.corps ?? "{}")?.detail?.app; if (err.statut === 409 && cle && JSON.parse(err.corps).code === "app-comprise") apps = apps.filter((x) => x !== cle); else throw err; }
-      }
+    await essai("choisir les apps (à la carte : le socle plus les apps déjà en marche)", async () => {
+      const etat = await api("GET", `${e}/abonnement`);
+      return api("PUT", `${e}/abonnement/apps`, { apps: etat.apps.filter((a) => a.modules.some((m) => etat.appsActives.includes(m.cle))).map((a) => a.cle) });
     });
     resume.abonnement = (await essai("état de l'abonnement", () => api("GET", `${e}/abonnement`))) && "en place";
 

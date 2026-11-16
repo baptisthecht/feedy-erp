@@ -76,3 +76,6 @@
 .cp-forfait .fd-btn{ margin-top: auto; }
 .cp-case{ cursor: pointer; }
 .cp-total{ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: var(--fd-block-spacing); }
+.cp-socle{ display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.cp-socle .fd-caption{ margin: 0; }
+.cp-row .fd-switch{ margin-left: 12px; }

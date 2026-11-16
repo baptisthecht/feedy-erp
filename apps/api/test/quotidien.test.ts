@@ -23,7 +23,7 @@ const refus = async (p: Promise<unknown>): Promise<Refus> => {
 };
 const aujourdhui = () => momentLocal(new Date(), FUSEAU).date;
 const mois = () => aujourdhui().slice(0, 7);
-const TOUTES = ["previsions", "mise-en-place", "hygiene", "anti-gaspillage", "depenses", "plan-de-salle", "prise-de-commande", "chiffres", "planning"];
+const TOUTES = ["previsions", "mise-en-place", "hygiene", "anti-gaspillage", "depenses", "achats", "plan-de-salle", "prise-de-commande", "chiffres", "planning"];
 
 /** Un restaurant avec sa carte, ses recettes, ses prix d'achat et ses stocks suivis. */
 async function restaurant(apps = TOUTES) {

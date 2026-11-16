@@ -2,7 +2,7 @@ import type { Manifeste } from "@feedy/core";
 
 /** Livraison (A07) : le restaurant livre lui-même. Les commandes viennent de la Commande en ligne ; les livreurs sont des membres de l'équipe présents au planning. */
 export const LIVRAISON: Manifeste = {
-  cle: "livraison", nom: "Livraison", numero: "A07", phase: 3, besoinDe: ["commande-en-ligne", "planning", "addition"],
+  cle: "livraison", nom: "Livraison", numero: "A07", phase: 3, besoinDe: ["commande-en-ligne", "equipe", "addition"],
   droits: [
     { cle: "livraison.gerer", libelle: "Choisir les livreurs, attribuer les commandes, composer les tournées et régler la livraison" },
     { cle: "livraison.livrer", libelle: "Livrer : voir ses courses, partir, remettre et encaisser à la livraison" },

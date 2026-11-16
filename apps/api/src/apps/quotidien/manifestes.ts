@@ -40,7 +40,7 @@ export const ANTI_GASPILLAGE: Manifeste = {
   publie: ["anti-gaspillage.perte.notee"], ecoute: [],
 };
 export const DEPENSES: Manifeste = {
-  cle: "depenses", nom: "Dépenses", numero: "A39", phase: 3, besoinDe: ["achats", "chiffres"],
+  cle: "depenses", nom: "Dépenses", numero: "A39", phase: 3, besoinDe: ["chiffres"],
   droits: [
     { cle: "depenses.voir", libelle: "Voir le résultat du mois, le seuil de rentabilité et la trésorerie" },
     { cle: "depenses.saisir", libelle: "Saisir des charges et le coût du personnel" },

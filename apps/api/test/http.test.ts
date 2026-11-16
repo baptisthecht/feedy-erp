@@ -1,3 +1,4 @@
+import { SOCLE } from "@feedy/core";
 import "reflect-metadata";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
@@ -48,14 +49,14 @@ describe("le parcours d'un gérant, par HTTP", () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ teinteClients: "lagon", reglages: { platsIndisponibles: "gris", pourboireParDefaut: 10 } });
     expect((await moi(http().patch(`/etablissements/${etablissement}`)).send({ teinteClients: "fluo" })).body.code).toBe("teinte-inconnue");
-    const refus = await moi(http().post(`/etablissements/${etablissement}/apps/carte-qr`)).send({});
+    const refus = await moi(http().post(`/etablissements/${etablissement}/apps/commande-a-table`)).send({});
     expect(refus.status).toBe(409);
-    expect(refus.body.detail.manquent).toEqual(["carte"]);
+    expect(refus.body.detail.manquent).toEqual(["carte-qr"]); // le reste de ce qu'il lui faut est dans le socle, déjà en marche
     const ok = await moi(http().post(`/etablissements/${etablissement}/apps/carte-qr`)).send({ avecCeQuIlFaut: true });
-    expect(ok.body.activees).toEqual(["carte", "carte-qr"]);
+    expect(ok.body.activees).toEqual(["carte-qr"]);
     const apps = await moi(http().get(`/etablissements/${etablissement}/apps`));
     expect(apps.body.filter((a: { phase: number }) => a.phase === 1)).toHaveLength(14);
-    expect(apps.body.filter((a: { active: boolean }) => a.active).map((a: { cle: string }) => a.cle).sort()).toEqual(["carte", "carte-qr", "etablissements", "packs-pays", "utilisateurs"]);
+    expect(apps.body.filter((a: { active: boolean }) => a.active).map((a: { cle: string }) => a.cle).sort()).toEqual([...SOCLE.modules, "carte-qr"].sort());
   });
   it("invite un serveur, qui ne peut pas régler les droits", async () => {
     const roles = (await moi(http().get("/roles"))).body as { id: string; cle: string }[];

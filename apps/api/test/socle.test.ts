@@ -1,3 +1,4 @@
+import { SOCLE } from "@feedy/core";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MANIFESTES } from "../src/apps/manifestes.js";
@@ -40,7 +41,7 @@ describe("inscription", () => {
     expect([...r.ctx.droits].sort()).toEqual(s.registre.droits().map((d) => d.cle).sort());
     const [e] = await s.comptes.etablissements(r.ctx);
     expect(e).toMatchObject({ pays: "BE", fuseau: "Europe/Brussels", monnaie: "EUR", teinteClients: "sapin", teinteEquipe: "brique" });
-    expect(await s.apps.actives(r.ctx, r.etablissementId)).toEqual(["etablissements", "packs-pays", "utilisateurs"]);
+    expect(await s.apps.actives(r.ctx, r.etablissementId)).toEqual([...SOCLE.modules].sort()); // le socle, compris dans tout abonnement
   });
   it("refuse une adresse déjà prise, un mot de passe court, un pays sans pack, et ne laisse rien derrière", async () => {
     const r = await restaurant();
@@ -177,22 +178,22 @@ describe("apps", () => {
     const r = await restaurant();
     const e = await refus(s.apps.activer(r.ctx, r.etablissementId, "commande-a-table"));
     expect(e.code).toBe("apps-manquantes");
-    expect(e.detail?.manquent).toEqual(["carte", "carte-qr", "prise-de-commande", "ecran-cuisine"]);
+    expect(e.detail?.manquent).toEqual(["carte-qr"]); // le reste est dans le socle, déjà en marche
     expect(e.message).toContain("Carte QR");
   });
   it("active une app avec tout ce qu'il lui faut, dans l'ordre", async () => {
     const r = await restaurant();
-    expect(await s.apps.activer(r.ctx, r.etablissementId, "commande-a-table", { avecCeQuIlFaut: true })).toEqual(["carte", "carte-qr", "prise-de-commande", "ecran-cuisine", "commande-a-table"]);
+    expect(await s.apps.activer(r.ctx, r.etablissementId, "commande-a-table", { avecCeQuIlFaut: true })).toEqual(["carte-qr", "commande-a-table"]);
     expect(await s.apps.activer(r.ctx, r.etablissementId, "carte")).toEqual([]);
   });
   it("refuse de couper une app qui sert à une autre, ou une app du socle", async () => {
     const r = await restaurant();
-    await s.apps.activer(r.ctx, r.etablissementId, "carte-qr", { avecCeQuIlFaut: true });
-    expect((await refus(s.apps.couper(r.ctx, r.etablissementId, "carte"))).code).toBe("app-utilisee");
-    expect((await refus(s.apps.couper(r.ctx, r.etablissementId, "utilisateurs"))).code).toBe("app-du-socle");
+    await s.apps.activer(r.ctx, r.etablissementId, "commande-a-table", { avecCeQuIlFaut: true });
+    expect((await refus(s.apps.couper(r.ctx, r.etablissementId, "carte-qr"))).code).toBe("app-utilisee");
+    for (const duSocle of ["utilisateurs", "carte", "addition", "clients"]) expect((await refus(s.apps.couper(r.ctx, r.etablissementId, duSocle))).code).toBe("app-du-socle");
+    await s.apps.couper(r.ctx, r.etablissementId, "commande-a-table");
     await s.apps.couper(r.ctx, r.etablissementId, "carte-qr");
-    await s.apps.couper(r.ctx, r.etablissementId, "carte");
-    expect(await s.apps.actives(r.ctx, r.etablissementId)).toEqual(["etablissements", "packs-pays", "utilisateurs"]);
+    expect(await s.apps.actives(r.ctx, r.etablissementId)).toEqual([...SOCLE.modules].sort());
   });
   it("un serveur ne peut pas activer une app", async () => {
     const r = await restaurant();

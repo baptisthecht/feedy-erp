@@ -1,9 +1,11 @@
 /**
- * L'Abonnement (A54) : l'abonnement du restaurant à Feedy. Un forfait qui regroupe des apps, ou des apps choisies une à une ;
- * activer ou couper une app passe par le service existant du socle (socle.apps), qui gère déjà les dépendances.
+ * L'Abonnement (A54) : l'abonnement du restaurant à Feedy. Ce qui se vend : un socle, compris dans tout abonnement, et neuf apps (packages/core/src/offres.ts),
+ * qui regroupent chacune plusieurs modules. Un forfait regroupe des apps, ou on choisit les apps une à une (« carte » : le socle plus les apps choisies) ;
+ * activer ou couper une app active ou coupe tous ses modules, par le service existant du socle (socle.apps), qui gère déjà les dépendances.
  * AUCUN PRÉLÈVEMENT RÉEL : il n'y a pas de prestataire de paiement. Les prix sont ceux d'un exemple (tarifs.ts).
  * Un impayé laisse un délai avant toute coupure, et ne bloque jamais l'encaissement (règle A54-R2) : voir situation(), entretien() et APPS_DE_L_ENCAISSEMENT.
  */
+import { type Offre, OFFRES, offre, offreDuModule, SOCLE } from "@feedy/core";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { bigint, boolean, date, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { Apps } from "../../socle/apps.js";
@@ -21,13 +23,14 @@ import { ajouterJours, ecrireJour, momentLocal } from "../gestion/periode.js";
 import { periodeDuMois } from "../compta/journal.calcul.js";
 import { exiger } from "../../socle/auth.js";
 import { etablissement } from "../salle/outils.js";
-import { APPS_COMPRISES, APPS_DE_L_ENCAISSEMENT, type Choix, coutDuMois, doitCouper, type Etat, type Formule, type LigneDePrix, ordreDeCoupure, prixMensuel, type Segment, situation } from "./abonnement.calcul.js";
+import { APPS_DE_L_ENCAISSEMENT, type Choix, coutDuMois, doitCouper, type Etat, type Formule, type LigneDePrix, ordreDeCoupure, prixMensuel, type Segment, situation } from "./abonnement.calcul.js";
 import { DELAI_IMPAYE_JOURS, ESSAI_JOURS, MENTION_TARIFS, type Tarifs, TARIFS_EXEMPLE } from "./tarifs.js";
 
 const le = (nom: string) => timestamp(nom, { withTimezone: true });
 const abonnements = pgTable("abonnements", {
   compteId: uuid("compte_id").notNull(), etablissementId: uuid("etablissement_id").primaryKey(), etat: text("etat").$type<Etat>().notNull(), formule: text("formule").$type<Formule>(), forfait: text("forfait"),
-  apps: text("apps").array().notNull(), essaiFin: date("essai_fin", { mode: "string" }), impayeDepuis: le("impaye_depuis"), impayeLimite: le("impaye_limite"), resilieLe: le("resilie_le"),
+  apps: text("apps").array().notNull(), // les clés des apps choisies une à une (formule « carte »)
+   essaiFin: date("essai_fin", { mode: "string" }), impayeDepuis: le("impaye_depuis"), impayeLimite: le("impaye_limite"), resilieLe: le("resilie_le"),
   accesJusquAu: date("acces_jusqu_au", { mode: "string" }), creeLe: le("cree_le").notNull().defaultNow(),
 });
 const historique = pgTable("abonnement_historique", {
@@ -49,10 +52,10 @@ export class Abonnement {
     if (!ctx.etablissements.has(e)) throw introuvable("Cet établissement");
     return this.base.pourCompte(ctx.compteId, fn);
   }
-  /** Une app se paie si elle n'est pas comprise : phase 2 ou plus, pas du socle, et pas de l'encaissement. */
+  /** Un module se paie s'il est dans une des neuf apps ; ceux du socle sont compris. */
   private payante(cle: string): boolean {
-    const m = this.registre.app(cle);
-    return m.phase >= 2 && !m.toujoursActive && !(APPS_COMPRISES as readonly string[]).includes(cle) && !(APPS_DE_L_ENCAISSEMENT as readonly string[]).includes(cle);
+    const o = offreDuModule(cle);
+    return !!o && o !== SOCLE;
   }
   private nom = (cle: string) => this.registre.app(cle).nom;
   private async charger(tx: Tx, e: string): Promise<Ligne> {
@@ -60,11 +63,27 @@ export class Abonnement {
     if (!a) throw conflit("pas-d-abonnement", "Commencez votre période d'essai avant de choisir une formule ou d'activer une app.");
     return a;
   }
-  private choixDe(a: Pick<Ligne, "formule" | "forfait" | "apps">): Choix { return { formule: a.formule, forfait: a.forfait, apps: a.apps }; }
-  /** Les lignes de prix du choix en cours ; à la carte, une app dont une autre app choisie a besoin est dite « nécessaire ». */
-  private lignes(a: Pick<Ligne, "formule" | "forfait" | "apps">): { mensuel: number; lignes: LigneDePrix[] } {
-    const p = prixMensuel(this.choixDe(a), this.tarifs, this.nom);
-    return { mensuel: p.mensuel, lignes: p.lignes.map((l) => (a.formule === "carte" ? { ...l, role: this.registre.utiliseePar(l.cle).some((d) => a.apps.includes(d)) ? "necessaire" as const : "choisie" as const } : l)) };
+  private choixDe(a: Pick<Ligne, "formule" | "forfait" | "apps">): Choix { return { formule: a.formule, forfait: a.forfait, offres: a.apps }; }
+  /** Les lignes de prix du choix en cours : le forfait, ou le socle et chaque app choisie. */
+  private lignes(a: Pick<Ligne, "formule" | "forfait" | "apps">): { mensuel: number; lignes: LigneDePrix[] } { return prixMensuel(this.choixDe(a), this.tarifs); }
+  /** Le socle, les neuf apps (avec leur prix, leurs modules nommés, si elles sont en marche et comprises dans le forfait en cours) et les forfaits. */
+  private catalogue(ab: Pick<Ligne, "formule" | "forfait" | "apps"> | null, actives: Set<string>) {
+    const forfait = ab?.formule === "forfait" && ab.forfait ? this.tarifs.forfaits[ab.forfait] : undefined, modules = (o: Offre) => o.modules.map((m) => ({ cle: m, nom: this.nom(m) }));
+    return {
+      socle: { cle: SOCLE.cle, nom: SOCLE.nom, description: SOCLE.description, prix: this.tarifs.prixSocle, modules: modules(SOCLE) },
+      apps: OFFRES.map((o) => ({
+        cle: o.cle, nom: o.nom, description: o.description, prix: this.tarifs.prixOffres[o.cle]!, modules: modules(o),
+        active: o.modules.every((m) => actives.has(m)), dansLeForfait: !!forfait?.offres.includes(o.cle), choisie: ab?.formule === "carte" && ab.apps.includes(o.cle),
+      })),
+      forfaits: Object.entries(this.tarifs.forfaits).map(([cle, f]) => ({ cle, nom: f.nom, description: f.description, prix: f.prix, apps: f.offres.map((c) => ({ cle: c, nom: offre(c)!.nom })) })),
+    };
+  }
+  /** Refuse de couper des modules dont un module actif qui reste a besoin. */
+  private verifierCoupure(actives: Set<string>, aCouper: string[]) {
+    for (const c of aCouper) {
+      const utilisee = this.registre.utiliseePar(c).filter((d) => actives.has(d) && !aCouper.includes(d));
+      if (utilisee.length) throw conflit("app-utilisee", `${this.nom(c)} sert à : ${utilisee.map(this.nom).join(", ")}. Gardez-la dans votre choix, ou coupez d'abord ces apps.`, { app: c, dependantes: utilisee });
+    }
   }
   private async ecrire(tx: Tx, ctx: { compteId: string; membreId?: string | null }, e: string, sorte: string, o: { depuis: string; mensuel?: number; detail?: Record<string, unknown> }) {
     await tx.insert(historique).values({ compteId: ctx.compteId, etablissementId: e, sorte, tarifaire: o.mensuel !== undefined, depuis: o.depuis, mensuel: o.mensuel ?? null, detail: o.detail ?? {}, par: ctx.membreId ?? null });
@@ -73,25 +92,29 @@ export class Abonnement {
 
   // ---------- Voir
 
-  /** Les forfaits et les prix (d'exemple), et le prix de chaque app qui se paie. */
+  /** Le socle, les neuf apps avec leur prix (d'exemple) et les forfaits. */
   async offres(ctx: Contexte, e: string) {
-    return this.dansAbo(ctx, e, "abonnement.voir", async () => ({
-      mention: MENTION_TARIFS, essaiJours: ESSAI_JOURS,
-      forfaits: Object.entries(this.tarifs.forfaits).map(([cle, f]) => ({ cle, nom: f.nom, description: f.description, prix: f.prix, apps: f.apps.map((a) => ({ cle: a, nom: this.nom(a) })) })),
-      apps: this.registre.toutes().filter((m) => this.payante(m.cle)).map((m) => ({ cle: m.cle, nom: m.nom, numero: m.numero, prix: this.tarifs.prixApps[m.cle] ?? this.tarifs.prixParDefaut, besoinDe: m.besoinDe })),
-    }));
+    return this.dansAbo(ctx, e, "abonnement.voir", async (tx) => {
+      const [a] = await tx.select().from(abonnements).where(eq(abonnements.etablissementId, e));
+      return { mention: MENTION_TARIFS, essaiJours: ESSAI_JOURS, ...this.catalogue(a ?? null, new Set(await this.apps.actives(ctx, e))) };
+    });
   }
-  /** L'abonnement de l'établissement : son état, sa formule, ce que coûte le mois en cours, et les apps activées. */
+  /** L'abonnement de l'établissement : son état, sa formule, ce que coûte le mois en cours (ligne par ligne), le socle, les apps et les forfaits, et les modules activés. */
   async etat(ctx: Contexte, e: string, maintenant = new Date()) {
     return this.dansAbo(ctx, e, "abonnement.voir", async (tx) => {
       const [a] = await tx.select().from(abonnements).where(eq(abonnements.etablissementId, e)), etab = await etablissement(tx, e), actives = await this.apps.actives(ctx, e);
-      if (!a) return { commence: false as const, mention: MENTION_TARIFS, essaiJours: ESSAI_JOURS, appsActives: actives };
+      const catalogue = this.catalogue(a ?? null, new Set(actives));
+      if (!a) return {
+        commence: false as const, mention: MENTION_TARIFS, essaiJours: ESSAI_JOURS, appsActives: actives, ...catalogue,
+        etat: undefined, situation: undefined, formule: undefined, forfait: undefined, appsChoisies: undefined, essaiFin: undefined, impayeLimite: undefined, accesJusquAu: undefined,
+        prixMensuel: undefined, lignes: undefined, coutDuMois: undefined, monnaie: undefined,
+      };
       const aujourdhui = momentLocal(maintenant, etab.fuseau).date, mois = aujourdhui.slice(0, 7);
       const segments: Segment[] = (await tx.select().from(historique).where(and(eq(historique.etablissementId, e), eq(historique.tarifaire, true))).orderBy(asc(historique.id))).map((h) => ({ du: h.depuis, mensuel: h.mensuel ?? 0 }));
       const prix = this.lignes(a), s = situation({ etat: a.etat, formule: a.formule, essaiFin: a.essaiFin, impayeLimite: a.impayeLimite, accesJusquAu: a.accesJusquAu }, maintenant, aujourdhui);
       return {
-        commence: true as const, mention: MENTION_TARIFS, etat: a.etat, situation: s, formule: a.formule, forfait: a.forfait, apps: a.apps, essaiFin: a.essaiFin, impayeLimite: a.impayeLimite, accesJusquAu: a.accesJusquAu,
-        prixMensuel: prix.mensuel, lignes: prix.lignes, coutDuMois: coutDuMois(segments, mois), appsActives: actives, monnaie: etab.monnaie,
+        commence: true as const, mention: MENTION_TARIFS, etat: a.etat, situation: s, formule: a.formule, forfait: a.forfait, appsChoisies: a.apps, essaiFin: a.essaiFin, impayeLimite: a.impayeLimite, accesJusquAu: a.accesJusquAu,
+        prixMensuel: prix.mensuel, lignes: prix.lignes, coutDuMois: coutDuMois(segments, mois), appsActives: actives, monnaie: etab.monnaie, ...catalogue,
       };
     });
   }
@@ -112,83 +135,90 @@ export class Abonnement {
     });
   }
   /**
-   * Choisit un forfait : ses apps sont activées (avec celles dont elles ont besoin). Les apps payantes déjà activées qui n'en font pas partie se coupent seulement si on le confirme (« couper »),
-   * pour qu'un changement ne retire jamais rien par surprise ; leurs données restent (règle A54-R1).
+   * Choisit un forfait : les modules de ses apps sont activés (avec ceux dont ils ont besoin). Les modules payants déjà activés qui n'en font pas partie se coupent seulement si on le confirme (« couper »),
+   * pour qu'un changement ne retire jamais rien par surprise ; leurs données restent (règle A54-R1). Le socle ne se coupe jamais.
    */
   async choisirForfait(ctx: Contexte, e: string, forfait: string, o: { couper?: boolean } = {}) {
     const f = this.tarifs.forfaits[forfait];
     if (!f) throw introuvable("Ce forfait");
-    return this.appliquer(ctx, e, { formule: "forfait", forfait }, f.apps, o.couper ?? false);
+    return this.appliquer(ctx, e, { formule: "forfait", forfait }, f.offres, o.couper ?? false);
   }
-  /** Choisit des apps une à une : mêmes garde-fous qu'un forfait. Ce qu'on paie, c'est chaque app payante activée, celles dont les autres ont besoin comprises. */
+  /** Choisit des apps une à une (clés de packages/core/src/offres.ts) : mêmes garde-fous qu'un forfait. Ce qu'on paie, c'est le socle plus chaque app choisie. */
   async choisirApps(ctx: Contexte, e: string, apps: string[], o: { couper?: boolean } = {}) {
     const choisies = [...new Set(apps)];
     for (const cle of choisies) {
-      if (!this.registre.existe(cle)) throw introuvable(`L'app « ${cle} »`);
-      if (!this.payante(cle)) throw conflit("app-comprise", `${this.nom(cle)} est comprise dans Feedy, sans supplément : inutile de la choisir.`, { app: cle });
+      const x = offre(cle);
+      if (!x) throw introuvable(`L'app « ${cle} »`);
+      if (x === SOCLE) throw conflit("app-comprise", `${SOCLE.nom} est compris dans tout abonnement, sans supplément : inutile de le choisir.`, { app: cle });
     }
     return this.appliquer(ctx, e, { formule: "carte" }, choisies, o.couper ?? false);
   }
-  private async appliquer(ctx: Contexte, e: string, formule: { formule: Formule; forfait?: string }, souhaitees: string[], couper: boolean) {
+  private async appliquer(ctx: Contexte, e: string, formule: { formule: Formule; forfait?: string }, offres: string[], couper: boolean) {
     const ab = await this.dansAbo(ctx, e, "abonnement.gerer", (tx) => this.charger(tx, e));
-    const actives = new Set(await this.apps.actives(ctx, e)), besoin = new Set([...souhaitees, ...souhaitees.flatMap((s) => this.registre.besoinsComplets(s))]);
+    const souhaitees = offres.flatMap((c) => offre(c)!.modules), actives = new Set(await this.apps.actives(ctx, e)), besoin = new Set([...souhaitees, ...souhaitees.flatMap((s) => this.registre.besoinsComplets(s))]);
     const horsChoix = [...actives].filter((c) => this.payante(c) && !besoin.has(c));
     if (horsChoix.length && !couper)
       throw conflit("apps-a-couper", `Ce choix ne comprend pas : ${horsChoix.map(this.nom).join(", ")}. Ces apps sont activées aujourd'hui. Confirmez pour les couper (leurs données restent), ou ajoutez-les à votre choix.`, { apps: horsChoix });
-    for (const c of horsChoix) {
-      const utilisee = this.registre.utiliseePar(c).filter((d) => actives.has(d) && !horsChoix.includes(d));
-      if (utilisee.length) throw conflit("app-utilisee", `${this.nom(c)} sert à : ${utilisee.map(this.nom).join(", ")}. Gardez-la dans votre choix, ou coupez d'abord ces apps.`, { app: c, dependantes: utilisee });
-    }
+    this.verifierCoupure(actives, horsChoix);
     for (const c of souhaitees) if (!actives.has(c)) await this.apps.activer(ctx, e, c, { avecCeQuIlFaut: true });
     for (const c of ordreDeCoupure(horsChoix, (x) => this.registre.utiliseePar(x))) await this.apps.couper(ctx, e, c);
-    const apres = (await this.apps.actives(ctx, e)).filter((c) => this.payante(c));
     return this.dansAbo(ctx, e, "abonnement.gerer", async (tx) => {
       const aujourdhui = await this.aujourdhui(tx, e), enEssai = ab.etat !== "actif" && !!ab.essaiFin && aujourdhui <= ab.essaiFin;
       const depuis = enEssai ? ajouterJours(ab.essaiFin!, 1) : aujourdhui; // pendant l'essai, le prix ne commence qu'après
-      const nouveau = { formule: formule.formule, forfait: formule.forfait ?? null, apps: formule.formule === "carte" ? apres : [] };
+      const nouveau = { formule: formule.formule, forfait: formule.forfait ?? null, apps: formule.formule === "carte" ? offres : [] };
       const prix = this.lignes(nouveau);
       await tx.update(abonnements).set({ ...nouveau, etat: ab.etat === "resilie" ? (enEssai ? "essai" : "actif") : ab.etat, resilieLe: null, accesJusquAu: null }).where(eq(abonnements.etablissementId, e));
-      await this.ecrire(tx, ctx, e, formule.formule, { depuis, mensuel: prix.mensuel, detail: { forfait: formule.forfait ?? null, apps: nouveau.apps, lignes: prix.lignes, coupees: horsChoix } });
+      await this.ecrire(tx, ctx, e, formule.formule, { depuis, mensuel: prix.mensuel, detail: { forfait: formule.forfait ?? null, apps: nouveau.apps, modulesCoupes: horsChoix, lignes: prix.lignes, coupees: horsChoix } });
       await noter(tx, ctx, "abonnement.formule", { etablissementId: e, donnees: { formule: formule.formule, forfait: formule.forfait ?? null, apps: nouveau.apps, mensuel: prix.mensuel, coupees: horsChoix } });
       await this.evenements.publier(tx, ctx.compteId, "abonnement", "abonnement.formule.changee", { etablissementId: e, donnees: { formule: formule.formule, forfait: formule.forfait ?? null, mensuel: prix.mensuel } });
-      return { formule: formule.formule, forfait: formule.forfait ?? null, apps: nouveau.apps, ...prix, depuis, coupees: horsChoix };
+      return { formule: formule.formule, forfait: formule.forfait ?? null, appsChoisies: nouveau.apps, ...prix, depuis, coupees: horsChoix };
     });
   }
 
   // ---------- Activer ou couper une app (A54-F7)
 
   /**
-   * Active une app, qui sert tout de suite (A54-C1). Les apps dont elle a besoin sont proposées avec : sans « avecCeQuIlFaut », on refuse en les nommant.
-   * Dans un forfait, une app payante qui n'en fait pas partie est refusée ; à la carte, elle s'ajoute au prix.
+   * Active une app (« cle » est celle d'une des neuf apps) : tous ses modules sont activés et servent tout de suite (A54-C1). Les modules du socle dont elle a besoin sont proposés avec :
+   * sans « avecCeQuIlFaut », on refuse en les nommant. Dans un forfait, une app qui n'en fait pas partie est refusée ; à la carte, elle s'ajoute au prix.
    */
   async activerApp(ctx: Contexte, e: string, cle: string, o: { avecCeQuIlFaut?: boolean } = {}) {
-    if (!this.registre.existe(cle)) throw introuvable("Cette app");
+    const x = offre(cle);
+    if (!x) throw introuvable("Cette app");
+    if (x === SOCLE) throw conflit("app-comprise", `${SOCLE.nom} est compris dans tout abonnement, sans supplément : inutile de l'activer.`, { app: cle });
     const ab = await this.dansAbo(ctx, e, "abonnement.gerer", (tx) => this.charger(tx, e));
     if (ab.etat === "resilie") throw conflit("abonnement-resilie", "Cet abonnement est résilié. Choisissez une formule pour le reprendre.");
     if (ab.formule === "forfait") {
-      const permis = new Set(this.tarifs.forfaits[ab.forfait!]!.apps.flatMap((a) => [a, ...this.registre.besoinsComplets(a)]));
-      const horsForfait = [cle, ...this.registre.besoinsComplets(cle)].filter((c) => this.payante(c) && !permis.has(c));
-      if (horsForfait.length) throw conflit("hors-forfait", `${horsForfait.map(this.nom).join(", ")} ne fait pas partie du forfait ${this.tarifs.forfaits[ab.forfait!]!.nom}. Passez à la carte ou à un forfait qui la comprend.`, { apps: horsForfait });
+      const f = this.tarifs.forfaits[ab.forfait!]!;
+      if (!f.offres.includes(cle)) throw conflit("hors-forfait", `${x.nom} ne fait pas partie du forfait ${f.nom}. Passez à la carte ou à un forfait qui la comprend.`, { apps: [cle] });
     }
-    const activees = await this.apps.activer(ctx, e, cle, { avecCeQuIlFaut: o.avecCeQuIlFaut });
-    return this.suivreLesApps(ctx, e, ab, { activees });
+    const actives = new Set(await this.apps.actives(ctx, e));
+    const manquent = [...new Set(x.modules.flatMap((m) => this.registre.besoinsComplets(m)))].filter((d) => !x.modules.includes(d) && !actives.has(d));
+    if (manquent.length && !o.avecCeQuIlFaut)
+      throw conflit("apps-manquantes", `${x.nom} a besoin de : ${manquent.map(this.nom).join(", ")}. Activez-les avec elle.`, { manquent });
+    const activees: string[] = [];
+    for (const m of x.modules) activees.push(...(await this.apps.activer(ctx, e, m, { avecCeQuIlFaut: true })));
+    return this.suivreLesApps(ctx, e, ab, { activees }, [...new Set([...ab.apps, cle])]);
   }
-  /** Coupe une app : ses données restent (règle A54-R1). On refuse si une app active en a besoin. À la carte, le prix baisse tout de suite. */
+  /** Coupe une app : tous ses modules, dans l'ordre qui passe ; leurs données restent (règle A54-R1). On refuse si un module resté actif en a besoin. À la carte, le prix baisse tout de suite. */
   async couperApp(ctx: Contexte, e: string, cle: string) {
+    const x = offre(cle);
+    if (!x) throw introuvable("Cette app");
+    if (x === SOCLE) throw conflit("app-du-socle", `${SOCLE.nom} est compris dans tout abonnement : il ne se coupe pas.`, { app: cle });
     const ab = await this.dansAbo(ctx, e, "abonnement.gerer", (tx) => this.charger(tx, e));
-    await this.apps.couper(ctx, e, cle);
-    return this.suivreLesApps(ctx, e, ab, { coupee: cle });
+    const actives = new Set(await this.apps.actives(ctx, e)), aCouper = x.modules.filter((m) => actives.has(m));
+    this.verifierCoupure(actives, aCouper);
+    for (const m of ordreDeCoupure(aCouper, (c) => this.registre.utiliseePar(c))) await this.apps.couper(ctx, e, m);
+    return this.suivreLesApps(ctx, e, ab, { coupee: cle, modulesCoupes: aCouper }, ab.apps.filter((a) => a !== cle));
   }
-  /** À la carte, le prix suit les apps payantes activées. Dans un forfait ou pendant l'essai, rien à recalculer. */
-  private async suivreLesApps<T extends object>(ctx: Contexte, e: string, ab: Ligne, retour: T) {
+  /** À la carte, le prix suit les apps choisies. Dans un forfait ou pendant l'essai sans choix, rien à recalculer. */
+  private async suivreLesApps<T extends object>(ctx: Contexte, e: string, ab: Ligne, retour: T, offres: string[]) {
     if (ab.formule !== "carte") return { ...retour, formule: ab.formule, prixMensuel: this.lignes(ab).mensuel };
-    const apres = (await this.apps.actives(ctx, e)).filter((c) => this.payante(c));
     return this.dansAbo(ctx, e, "abonnement.gerer", async (tx) => {
-      const prix = this.lignes({ formule: "carte", forfait: null, apps: apres }), aujourdhui = await this.aujourdhui(tx, e);
+      const prix = this.lignes({ formule: "carte", forfait: null, apps: offres }), aujourdhui = await this.aujourdhui(tx, e);
       const enEssai = ab.etat !== "actif" && !!ab.essaiFin && aujourdhui <= ab.essaiFin, depuis = enEssai ? ajouterJours(ab.essaiFin!, 1) : aujourdhui;
-      await tx.update(abonnements).set({ apps: apres }).where(eq(abonnements.etablissementId, e));
-      await this.ecrire(tx, ctx, e, "apps", { depuis, mensuel: prix.mensuel, detail: { apps: apres, ...retour } });
-      return { ...retour, formule: "carte" as const, apps: apres, prixMensuel: prix.mensuel, lignes: prix.lignes };
+      await tx.update(abonnements).set({ apps: offres }).where(eq(abonnements.etablissementId, e));
+      await this.ecrire(tx, ctx, e, "apps", { depuis, mensuel: prix.mensuel, detail: { apps: offres, ...retour } });
+      return { ...retour, formule: "carte" as const, appsChoisies: offres, prixMensuel: prix.mensuel, lignes: prix.lignes };
     });
   }
 
@@ -297,7 +327,7 @@ export class Abonnement {
     const ctx = await this.auth.contexte(lu.gerant, compteId);
     const actives = new Set(await this.apps.actives(ctx, e));
     // on garde l'encaissement, tout ce qui est compris, et tout ce dont ces apps ont besoin
-    const gardees = [...actives].filter((c) => !this.payante(c));
+    const gardees = [...actives].filter((c) => !this.payante(c) || (APPS_DE_L_ENCAISSEMENT as readonly string[]).includes(c));
     const necessaires = new Set(gardees.flatMap((c) => [c, ...this.registre.besoinsComplets(c)]));
     const aCouper = [...actives].filter((c) => this.payante(c) && !necessaires.has(c));
     if (!aCouper.length) return null;

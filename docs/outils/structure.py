@@ -57,7 +57,7 @@ APPS = [
  dict(f=1, n="Avis", i="star", p=2, qui="KG", ou="tel pc", dep=["Clients"],
       d="Demander un avis après la visite et y répondre.",
       t=["E-mail ou SMS le lendemain", "Note et commentaire privés", "Invitation à publier sur Google quand l'avis est bon", "Répondre aux avis depuis Feedy"]),
- dict(f=1, n="Fidélité et cartes cadeaux", i="gift", p=3, qui="KG", ou="tel pc", dep=["Clients", "Caisse"],
+ dict(f=1, n="Fidélité et cartes cadeaux", i="gift", p=3, qui="KG", ou="tel pc", dep=["Clients", "Addition"],
       d="Récompenser les habitués et vendre des bons.",
       t=["Points ou tampons", "Récompenses", "Cartes cadeaux à offrir", "Solde utilisable en caisse et en ligne"]),
  # ---- Cuisine
@@ -116,7 +116,7 @@ APPS = [
  dict(f=6, n="Factures", i="file-text", p=2, qui="GX", ou="pc", dep=["Packs pays"],
       d="Les factures des clients professionnels.",
       t=["Facture à partir d'une addition", "Facture électronique obligatoire (Peppol en Belgique, Factur-X en France)", "Suivi des paiements"]),
- dict(f=6, n="Dépenses", i="wallet", p=3, qui="G", ou="pc", dep=["Achats"],
+ dict(f=6, n="Dépenses", i="wallet", p=3, qui="G", ou="pc", dep=["Chiffres"],
       d="Ce qui sort, pour voir la marge réelle.",
       t=["Charges fixes et variables", "Résultat du mois", "Prévision de trésorerie"]),
  # ---- Réglages et socle
@@ -142,7 +142,7 @@ APPS = [
  dict(f=0, n="Plateformes de livraison", i="bike", p=2, qui="GS", ou="tablette pc", dep=["Carte", "Écran cuisine"],
       d="Les commandes Uber Eats, Deliveroo et autres arrivent dans Feedy.",
       t=["Une seule tablette au lieu d'une par plateforme", "La carte et les ruptures envoyées à toutes les plateformes", "Les commandes partent en cuisine comme les autres", "Chiffres par plateforme, commissions comprises"]),
- dict(f=0, n="Livraison", i="navigation", p=3, qui="GS", ou="tel pc", dep=["Commande en ligne"],
+ dict(f=0, n="Livraison", i="navigation", p=3, qui="GS", ou="tel pc", dep=["Commande en ligne", "Équipe", "Addition"],
       d="Pour les restaurants qui livrent eux-mêmes.",
       t=["Attribuer les commandes aux livreurs", "Tournées et suivi sur une carte", "Le client voit où en est sa commande", "Preuve de remise"]),
  dict(f=1, n="File d'attente", i="hourglass", p=2, qui="KS", ou="tel tablette", dep=["Plan de salle"],
@@ -169,10 +169,10 @@ APPS = [
  dict(f=6, n="Prévisions", i="trending-up", p=3, qui="G", ou="pc", dep=["Chiffres"],
       d="L'affluence attendue dans les jours qui viennent.",
       t=["D'après l'historique, la météo, les jours fériés et les vacances", "Couverts et chiffre d'affaires prévus", "Sert au planning et aux achats"]),
- dict(f=6, n="Analyse de la carte", i="chart-pie", p=2, qui="G", ou="pc", dep=["Fiches techniques", "Chiffres"],
+ dict(f=6, n="Analyse de la carte", i="chart-pie", p=2, qui="G", ou="pc", dep=["Chiffres", "Carte"],
       d="Quels plats garder, pousser, revoir ou retirer.",
       t=["Chaque plat classé selon ses ventes et sa marge", "Plats qui se vendent mais ne rapportent rien", "Effet d'un changement de prix", "Évolution d'un mois sur l'autre"]),
- dict(f=6, n="Contrôle", i="shield", p=2, qui="G", ou="pc tel", dep=["Caisse", "Utilisateurs et droits"],
+ dict(f=6, n="Contrôle", i="shield", p=2, qui="G", ou="pc tel", dep=["Utilisateurs et droits"],
       d="Repérer ce qui sort de l'ordinaire en caisse.",
       t=["Annulations, remises et offerts, par serveur", "Écarts de caisse", "Alertes quand un seuil est dépassé", "Détail de chaque action, avec l'heure et l'auteur"]),
  dict(f=6, n="Groupe", i="building-2", p=3, qui="G", ou="pc", dep=["Établissements", "Chiffres"],
@@ -208,10 +208,33 @@ QUI = {"G": "Gérant", "S": "Salle", "C": "Cuisine", "K": "Client du restaurant"
 OU = {"pc": "PC", "tablette": "Tablette", "tel": "Téléphone", "ecran": "Écran", "web": "Site public", "borne": "Borne"}
 PHASES = {1: "Phase 1 : la commande à table", 2: "Phase 2 : tout le restaurant", 3: "Phase 3 : aller plus loin"}
 
+# Ce qui se vend (décidé avec Baptist le 16 nov. 2026) : les 55 apps dépendent trop les unes des autres pour être vendues une par une.
+# On vend un socle, compris dans tout abonnement, et neuf apps. La même liste, par clés, est dans packages/core/src/offres.ts (c'est elle que le code lit).
+SOCLE = ("Feedy Salle", "De quoi tenir un service, de la carte à l'addition. Compris dans tout abonnement.",
+         ["Établissements", "Utilisateurs et droits", "Packs pays", "Abonnement", "Matériel", "Carte", "Import", "Plan de salle", "Service", "Prise de commande", "Écran cuisine", "Addition", "Clients", "Chiffres", "Équipe"])
+OFFRES = [
+ ("Caisse", "Encaisser au comptoir, clôturer la journée, facturer et préparer la comptabilité.", ["Caisse", "Factures", "Comptabilité"]),
+ ("QR à table", "Les clients lisent la carte, commandent et paient depuis leur téléphone, à table ou depuis leur chambre.", ["Carte QR", "Commande à table", "Paiement à table", "Hôtels"]),
+ ("Vente à emporter", "La commande en ligne, la livraison, la borne, les plateformes et les marques virtuelles.", ["Commande en ligne", "Écran commande prête", "Livraison", "Borne de commande", "Plateformes de livraison", "Marques virtuelles"]),
+ ("Réservations", "Les réservations, la file d'attente, les soirées à billets et les événements privés.", ["Réservations", "File d'attente", "Événements", "Soirées à thème"]),
+ ("Fidélisation", "La fidélité, les campagnes par e-mail et SMS, et les avis.", ["Fidélité et cartes cadeaux", "Campagnes", "Avis"]),
+ ("Cuisine", "Les fiches techniques, les stocks, les achats, la mise en place, l'hygiène et l'anti-gaspillage.", ["Fiches techniques", "Stocks", "Achats", "Mise en place", "Hygiène", "Anti-gaspillage", "Écran du passe"]),
+ ("Équipe", "Le planning, le pointage, les tâches, les annonces et la préparation de la paie.", ["Planning", "Pointage", "Tâches et consignes", "Annonces", "Paie"]),
+ ("Pilotage", "Le brief du jour, l'analyse de la carte, le contrôle, les prévisions et les dépenses.", ["Brief du jour", "Analyse de la carte", "Contrôle", "Prévisions", "Dépenses"]),
+ ("Réseau", "Plusieurs établissements, le site du restaurant et les connexions avec d'autres logiciels.", ["Groupe", "Site du restaurant", "Connexions"]),
+]
+FORFAITS = [("Essentiel", "Le socle seul."), ("Service", "Le socle, la Caisse, le QR à table et les Réservations."), ("Complet", "Le socle et les neuf apps.")]
+
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 noms = {a["n"] for a in APPS}
 for a in APPS:
     for d in a["dep"]: assert d in noms, (a["n"], d)
+# chaque app est rangée une fois, et n'a besoin que du socle ou d'apps de sa propre offre
+rangees = SOCLE[2] + [n for _, _, ms in OFFRES for n in ms]
+assert sorted(rangees) == sorted(noms), (set(rangees) ^ noms)
+offre_de = {n: o for o, _, ms in OFFRES for n in ms}
+soucis = [(a["n"], d) for a in APPS for d in a["dep"] if not (d in SOCLE[2] or offre_de.get(d) == offre_de.get(a["n"]))]
+assert not soucis, soucis
 
 # ---------- docs/STRUCTURE.md
 md = ["# Structure de Feedy", "",
@@ -224,6 +247,14 @@ idee = {1: "Le module d'accroche : le client commande et paie à table, la cuisi
         2: "Feedy remplace la caisse et gère tout le restaurant.", 3: "Les apps qui font la différence une fois le reste en place."}
 for p in (1, 2, 3):
     md.append(f"| {p} | {idee[p]} | {', '.join(a['n'] for a in APPS if a['p'] == p)} |")
+md += ["", "## Ce qui se vend", "",
+       "Les apps ci-dessous dépendent trop les unes des autres pour être vendues une par une. On vend **un socle, compris dans tout abonnement, et neuf apps**. "
+       "Une app vendue n'a besoin que du socle : elle se prend seule. Décidé avec Baptist le 16 nov. 2026 ; les prix ne sont pas fixés.", "",
+       "| Ce qu'on vend | Pour quoi faire | Ce qu'elle contient |", "| --- | --- | --- |",
+       f"| **{SOCLE[0]}** (le socle) | {SOCLE[1]} | {', '.join(SOCLE[2])} |"]
+md += [f"| **{o}** | {d} | {', '.join(ms)} |" for o, d, ms in OFFRES]
+md += ["", "Trois forfaits possibles : " + " ".join(f"**{n}** : {d}" for n, d in FORFAITS), "",
+       "Dans la suite de ce document, « app » désigne chacun des 55 éléments ; dans le logiciel et pour le restaurateur, « app » désigne ce qui se vend."]
 md += ["", "## Les apps", ""]
 for fi, (fn, fd) in enumerate(FAMILLES):
     md += [f"### {fn}", "", fd, ""]

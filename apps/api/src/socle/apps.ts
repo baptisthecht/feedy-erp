@@ -1,3 +1,4 @@
+import { SOCLE } from "@feedy/core";
 /** Activer et couper les apps d'un établissement (registre des apps, socle S-03 ; app Abonnement plus tard). */
 import { and, eq } from "drizzle-orm";
 import type { Base } from "./base/base.js";
@@ -53,7 +54,7 @@ export class Apps {
     this.acces(ctx, etablissementId);
     if (!this.registre.existe(cle)) throw introuvable("Cette app");
     const m = this.registre.app(cle);
-    if (m.toujoursActive) throw conflit("app-du-socle", `${m.nom} fait partie du socle : elle ne se coupe pas.`);
+    if (m.toujoursActive || SOCLE.modules.includes(m.cle)) throw conflit("app-du-socle", `${m.nom} fait partie du socle, compris dans tout abonnement : elle ne se coupe pas.`);
     await this.base.pourCompte(ctx.compteId, async (tx) => {
       const actives = new Set((await tx.select({ app: appsActives.app }).from(appsActives).where(eq(appsActives.etablissementId, etablissementId))).map((x) => x.app));
       if (!actives.has(cle)) return;

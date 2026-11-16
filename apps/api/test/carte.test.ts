@@ -216,10 +216,9 @@ describe("droits et séparation", () => {
   });
   it("refuse tout tant que la Carte n'est pas activée dans l'établissement", async () => {
     const r = await restaurant();
-    await f.socle.apps.couper(r.ctx, r.e, "carte");
-    expect((await refus(f.carte.carte(r.ctx, r.e))).code).toBe("app-coupee");
-    expect((await refus(f.carte.carteDesClients(r.compteId, r.e))).code).toBe("app-coupee");
-    await f.socle.apps.activer(r.ctx, r.e, "carte");
+    // la Carte fait partie du socle : elle est en marche dès l'inscription et ne se coupe pas
+    expect((await refus(f.socle.apps.couper(r.ctx, r.e, "carte"))).code).toBe("app-du-socle");
+    expect(await f.carte.carte(r.ctx, r.e)).toBeTruthy();
     expect((await f.carte.carte(r.ctx, r.e)).length).toBe(3); // couper une app ne supprime pas ses données (G-06)
   });
   it("un restaurant ne peut ni voir ni utiliser les ingrédients d'un autre", async () => {

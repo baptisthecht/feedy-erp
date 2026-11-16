@@ -12,6 +12,7 @@ import type { Evenements } from "../../socle/evenements.js";
 import { noter } from "../../socle/journal.js";
 import type { Messagerie } from "../../socle/messagerie.js";
 import { exigerAppActive } from "../../socle/apps.js";
+import { appsActives } from "../../socle/base/schema.js";
 import { creneaux as planningCreneaux, fiches } from "../equipe/schema.js";
 import type { Addition } from "../salle/addition.js";
 import { additionDe, commandeOuverte, dans, etablissement } from "../salle/outils.js";
@@ -43,7 +44,10 @@ export class Livraison {
     return l ? { ...l.l, nom: l.nom } : null;
   }
   /** Règle A07-R1 : le livreur est-il au planning, créneau publié, à cet instant ? */
-  private async present(tx: Tx, ficheId: string, instant: Date): Promise<boolean> {
+  private async present(tx: Tx, e: string, ficheId: string, instant: Date): Promise<boolean> {
+    // sans l'app Planning, il n'y a pas de créneaux à consulter : tout livreur de la liste peut prendre une course
+    const [planning] = await tx.select({ app: appsActives.app }).from(appsActives).where(and(eq(appsActives.etablissementId, e), eq(appsActives.app, "planning")));
+    if (!planning) return true;
     const cs = await tx.select({ ficheId: planningCreneaux.ficheId, debut: planningCreneaux.debut, fin: planningCreneaux.fin, publieLe: planningCreneaux.publieLe }).from(planningCreneaux)
       .where(and(eq(planningCreneaux.ficheId, ficheId), gte(planningCreneaux.fin, new Date(instant.getTime() - 86400000)), lt(planningCreneaux.debut, new Date(instant.getTime() + 86400000))));
     return livreurPresent(cs.map((c) => ({ ficheId: c.ficheId, debut: c.debut, fin: c.fin, publie: c.publieLe !== null })), ficheId, instant);
@@ -70,7 +74,7 @@ export class Livraison {
       const ls = await tx.select({ l: livreurs, nom: fiches.nom, telephone: fiches.telephone }).from(livreurs).innerJoin(fiches, eq(fiches.id, livreurs.ficheId)).where(eq(livreurs.etablissementId, e)).orderBy(fiches.nom);
       const ouvertes = await tx.select({ livreurId: courses.livreurId, n: sql<number>`count(*)::int` }).from(courses).where(and(eq(courses.etablissementId, e), inArray(courses.etape, ["attribuee", "partie"]))).groupBy(courses.livreurId);
       const maintenant = new Date();
-      return Promise.all(ls.map(async (x) => ({ id: x.l.id, ficheId: x.l.ficheId, nom: x.nom, telephone: x.telephone, vehicule: x.l.vehicule, actif: x.l.actif, presentMaintenant: x.l.actif && (await this.present(tx, x.l.ficheId, maintenant)), coursesEnCours: ouvertes.find((o) => o.livreurId === x.l.id)?.n ?? 0 })));
+      return Promise.all(ls.map(async (x) => ({ id: x.l.id, ficheId: x.l.ficheId, nom: x.nom, telephone: x.telephone, vehicule: x.l.vehicule, actif: x.l.actif, presentMaintenant: x.l.actif && (await this.present(tx, e, x.l.ficheId, maintenant)), coursesEnCours: ouvertes.find((o) => o.livreurId === x.l.id)?.n ?? 0 })));
     });
   }
   /** Désigne un membre de l'équipe comme livreur. */
@@ -116,7 +120,7 @@ export class Livraison {
   private async attribuerDans(tx: Tx, ctx: Contexte, e: string, c: Commande, l: Livreur & { nom: string }, o: { tourneeId: string | null; rang: number; delai: number }): Promise<Course> {
     if (!l.actif) throw conflit("livreur-retire", `${l.nom} n'est plus dans la liste des livreurs.`);
     const instant = c.prevueLe ?? new Date();
-    if (!(await this.present(tx, l.ficheId, instant)))
+    if (!(await this.present(tx, e, l.ficheId, instant)))
       throw conflit("livreur-absent", `${l.nom} n'est pas au planning ${c.prevueLe ? "à l'heure de cette livraison" : "en ce moment"}. Choisissez un livreur présent, ou publiez son créneau dans le planning.`, { livreurId: l.id });
     const [deja] = await tx.select({ id: courses.id }).from(courses).where(and(eq(courses.commandeId, c.id), inArray(courses.etape, ["attribuee", "partie"])));
     if (deja) throw conflit("deja-attribuee", `La commande n° ${c.numero} est déjà confiée à un livreur.`);

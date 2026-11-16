@@ -1,51 +1,26 @@
-/** Les apps de l'établissement (activer, couper) et la session : quel restaurant est ouvert, se déconnecter. */
-import { Check, LogOut, TriangleAlert } from "lucide-react";
-import { useState } from "react";
-import { api, type AppVue, ErreurApi, messageDe } from "../../api";
-import { Bouton, enumerer, Fenetre, Ic, useCharge, useDire } from "../../outils";
+/** Le socle et les neuf apps de l'établissement (par l'abonnement), et la session : quel restaurant est ouvert, se déconnecter. */
+import { LogOut, TriangleAlert } from "lucide-react";
+import { api, messageDe } from "../../api";
+import { Ic, useCharge, useDire } from "../../outils";
 import { useEtablissement, useSession } from "../../session";
+import { Commencer, ListeDesApps } from "../../lots/complements/Abonnement";
+import type { EtatAbonnement } from "../../lots/complements/formes";
 import { Cadre, Squelette } from "./commun";
 
 export function Compte() {
   const { etat, choisirEtablissement, choisirCompte, deconnecter } = useSession();
   const { etablissement, base, peut } = useEtablissement();
   const dire = useDire();
-  const [charge, recharger] = useCharge(() => api<AppVue[]>("GET", `${base}/apps`), [base]);
-  const [enCours, setEnCours] = useState<string | null>(null);
-  /** Le refus d'une app, affiché sous sa ligne jusqu'au geste suivant. */
-  const [refus, setRefus] = useState<{ cle: string; message: string } | null>(null);
-  const [manquantes, setManquantes] = useState<{ app: AppVue; message: string; noms: string[] } | null>(null);
+  const [charge, recharger] = useCharge(() => api<EtatAbonnement>("GET", `${base}/abonnement`), [base]);
   if (etat.phase !== "prete") return null;
   const compte = etat.comptes.find((c) => c.membreId === etat.contexte.membreId);
-  const peutModifier = peut("etablissements.modifier");
-  const apps = charge.phase === "pret" ? charge.donnees : [];
-  const nomDe = (cle: string) => apps.find((a) => a.cle === cle)?.nom ?? cle;
-
-  const activer = async (app: AppVue, avecCeQuIlFaut = false) => {
-    setEnCours(app.cle); setRefus(null);
-    try {
-      const { activees } = await api<{ activees: string[] }>("POST", `${base}/apps/${app.cle}`, avecCeQuIlFaut ? { avecCeQuIlFaut: true } : {});
-      await recharger();
-      dire(activees.length > 1 ? `Activées : ${enumerer(activees.map(nomDe))}.` : `L’app ${app.nom} est activée.`);
-    } catch (e) {
-      if (e instanceof ErreurApi && e.code === "apps-manquantes" && Array.isArray(e.detail?.manquent)) setManquantes({ app, message: e.message, noms: (e.detail.manquent as string[]).map(nomDe) });
-      else setRefus({ cle: app.cle, message: messageDe(e) });
-    } finally { setEnCours(null); }
-  };
-  const couper = async (app: AppVue) => {
-    setEnCours(app.cle); setRefus(null);
-    try {
-      await api("DELETE", `${base}/apps/${app.cle}`);
-      await recharger();
-      dire(`L’app ${app.nom} est coupée. Ses données sont gardées.`);
-    } catch (e) { setRefus({ cle: app.cle, message: messageDe(e) }); } finally { setEnCours(null); }
-  };
+  const gere = peut("abonnement.gerer");
 
   return (
     <Cadre onglet="compte" titre="Apps et session">
       <div className="st-cols st-cols--deux">
         <div>
-          <div className="fd-section-header"><h2>Apps de l’établissement</h2>{charge.phase === "pret" && <span className="fd-caption">{apps.filter((a) => a.active).length} activées sur {apps.length}</span>}</div>
+          <div className="fd-section-header"><h2>Apps de l’établissement</h2></div>
           {charge.phase === "chargement" ? <Squelette quoi="des apps" /> : charge.phase === "erreur" ? (
             <div className="fd-banner fd-banner--alert st-banner" role="alert">
               <Ic i={TriangleAlert} />
@@ -53,22 +28,17 @@ export function Compte() {
               <button type="button" className="fd-btn fd-btn--small" onClick={() => void recharger()}>Réessayer</button>
             </div>
           ) : (
-            <div role="list" aria-label="Apps de l’établissement">
-              {apps.map((a) => (
-                <div className="fd-row st-ing" role="listitem" key={a.cle}>
-                  <span className="fd-row-main">
-                    <span className="fd-row-title st-titre-souple">{a.nom} {a.active ? <span className="fd-tag fd-tag--positive"><Ic i={Check} />Activée</span> : <span className="fd-tag">Coupée</span>}</span>
-                    <span className="fd-row-sub st-sub-souple">{a.toujoursActive ? "Fait partie du socle : toujours activée." : a.besoinDe.length ? `A besoin de : ${enumerer(a.besoinDe.map(nomDe))}.` : "Ne dépend d’aucune autre app."}</span>
-                    {refus?.cle === a.cle && <span className="fd-error" role="alert"><Ic i={TriangleAlert} />{refus.message}</span>}
-                  </span>
-                  {!a.toujoursActive && peutModifier && (
-                    <Bouton classe="fd-btn--small" occupe={enCours === a.cle} disabled={enCours !== null} aria-label={`${a.active ? "Couper" : "Activer"} ${a.nom}`} onClick={() => void (a.active ? couper(a) : activer(a))}>{a.active ? "Couper" : "Activer"}</Bouton>
-                  )}
+            <>
+              {!charge.donnees.commence && (
+                <div className="fd-banner st-banner">
+                  <div className="fd-banner-main"><b>Votre essai n’a pas commencé.</b><span>{gere ? `Commencez l’essai de ${charge.donnees.essaiJours} jours, sans carte bancaire, pour ajouter des apps.` : "Demandez au gérant de commencer l’essai pour ajouter des apps."}</span></div>
+                  {gere && <Commencer onFait={recharger} />}
                 </div>
-              ))}
-            </div>
+              )}
+              <ListeDesApps abo={charge.donnees} gere={gere} onchange={recharger} court />
+            </>
           )}
-          <p className="fd-caption st-note">Couper une app ne supprime rien : ses données reviennent quand vous la réactivez.</p>
+          <p className="fd-caption st-note">Retirer une app ne supprime rien : ses données reviennent quand vous la remettez. Les forfaits et le prix sont dans l’écran Abonnement.</p>
         </div>
 
         <div className="st-col st-col--large">
@@ -107,13 +77,6 @@ export function Compte() {
         </div>
       </div>
 
-      {manquantes && (
-        <Fenetre titre={`Activer l’app ${manquantes.app.nom}`} onFermer={() => setManquantes(null)} onValider={() => { const { app } = manquantes; setManquantes(null); void activer(app, true); }}
-          actions={<><Bouton classe="fd-btn--secondary" onClick={() => setManquantes(null)}>Annuler</Bouton><Bouton type="submit">{manquantes.noms.length > 1 ? `Activer les ${manquantes.noms.length + 1} apps` : "Activer les deux"}</Bouton></>}>
-          <p>{manquantes.message}</p>
-          <p>Seront activées : {enumerer([...manquantes.noms, manquantes.app.nom])}.</p>
-        </Fenetre>
-      )}
     </Cadre>
   );
 }

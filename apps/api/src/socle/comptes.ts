@@ -10,7 +10,7 @@ import type { Evenements } from "./evenements.js";
 import { noter } from "./journal.js";
 import type { Registre } from "./registre.js";
 import { hacher } from "./securite.js";
-import { verifierHoraires } from "@feedy/core";
+import { verifierHoraires, SOCLE } from "@feedy/core";
 
 /** Ce que le pays fixe d'office. Seuls les pays qui ont un pack sont acceptés (Belgique d'abord, France ensuite). */
 export const PAYS: Record<string, { nom: string; fuseau: string; monnaie: string; langue: string }> = {
@@ -74,7 +74,8 @@ export class Comptes {
     if (!e.nom.trim()) throw invalide("nom-manquant", "Donnez un nom à l'établissement.", { champ: "etablissement.nom" });
     const [x] = await tx.insert(etablissements).values({ compteId, nom: e.nom.trim(), pays: e.pays.toUpperCase(), fuseau: pays.fuseau, monnaie: pays.monnaie, langue: pays.langue }).returning({ id: etablissements.id });
     await tx.insert(membreEtablissements).values({ compteId, membreId, etablissementId: x!.id });
-    await tx.insert(appsActives).values(this.registre.toutes().filter((m) => m.toujoursActive).map((m) => ({ compteId, etablissementId: x!.id, app: m.cle })));
+    // le socle (« Feedy Salle ») est compris dans tout abonnement : il est en marche dès la création de l'établissement
+    await tx.insert(appsActives).values(this.registre.toutes().filter((m) => m.toujoursActive || SOCLE.modules.includes(m.cle)).map((m) => ({ compteId, etablissementId: x!.id, app: m.cle })));
     return x!.id;
   }
 
