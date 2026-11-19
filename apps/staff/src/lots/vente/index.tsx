@@ -14,9 +14,9 @@ import "./vente.css";
     L'affichage mural est public : il ne passe par aucun cadre et ne demande pas de session. */
 export const lot: Lot = {
   menu: [
-    { vers: "/commandes-en-ligne", nom: "Commandes en ligne", icone: ShoppingBag, section: "Salle", court: "En ligne" },
-    { vers: "/commandes-pretes", nom: "Commandes prêtes", icone: PackageCheck, section: "Salle", court: "Prêtes" },
-    { vers: "/passe", nom: "Passe", icone: ConciergeBell, section: "Salle" },
+    { vers: "/commandes-en-ligne", nom: "Commandes en ligne", icone: ShoppingBag, section: "Vente à emporter", court: "En ligne" },
+    { vers: "/commandes-pretes", nom: "Commandes prêtes", icone: PackageCheck, section: "Vente à emporter", court: "Prêtes" },
+    { vers: "/passe", nom: "Passe", icone: ConciergeBell, section: "Cuisine" },
   ],
   routes: [
     { chemin: "/commandes-en-ligne", element: <EnLigne /> },

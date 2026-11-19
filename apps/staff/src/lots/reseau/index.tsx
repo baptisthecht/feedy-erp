@@ -13,10 +13,10 @@ import "./reseau.css";
 export const lot: Lot = {
   menu: [
     { vers: "/paie", nom: "Paie", icone: Wallet, section: "Équipe" },
-    { vers: "/groupe", nom: "Groupe", icone: Building2, section: "Gestion" },
-    { vers: "/plateformes", nom: "Plateformes de livraison", court: "Plateformes", icone: Bike, section: "Salle" },
-    { vers: "/marques", nom: "Marques virtuelles", court: "Marques", icone: Store, section: "Salle" },
-    { vers: "/connexions", nom: "Connexions", icone: Cable, section: "Réglages" },
+    { vers: "/groupe", nom: "Groupe", icone: Building2, section: "Réseau" },
+    { vers: "/plateformes", nom: "Plateformes de livraison", court: "Plateformes", icone: Bike, section: "Vente à emporter" },
+    { vers: "/marques", nom: "Marques virtuelles", court: "Marques", icone: Store, section: "Vente à emporter" },
+    { vers: "/connexions", nom: "Connexions", icone: Cable, section: "Réseau" },
   ],
   routes: [
     { chemin: "/paie", element: <Paie /> },

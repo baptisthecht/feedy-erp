@@ -17,7 +17,7 @@ export const lot: Lot = {
     { vers: "/pointage", nom: "Pointage", icone: Clock, section: "Équipe" },
     { vers: "/taches", nom: "Tâches et consignes", court: "Tâches", icone: ListChecks, section: "Équipe" },
     { vers: "/annonces", nom: "Annonces", icone: Megaphone, section: "Équipe" },
-    { vers: "/equipe", nom: "Équipe", icone: Users, section: "Équipe" },
+    { vers: "/equipe", nom: "Équipe", icone: Users, section: "Feedy Salle" },
   ],
   routes: [
     { chemin: "/planning", element: <Planning /> },

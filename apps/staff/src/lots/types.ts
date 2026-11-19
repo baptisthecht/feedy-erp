@@ -2,8 +2,9 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactElement } from "react";
 
-/** Les familles du menu, dans l'ordre où elles s'affichent. */
-export const SECTIONS = ["Salle", "Carte et stocks", "Clients", "Équipe", "Gestion", "Réglages"] as const;
+/** Les groupes du menu, dans l'ordre où ils s'affichent : le socle, puis les neuf apps qui se vendent
+    (mêmes noms que dans `packages/core/src/offres.ts`), puis les réglages. */
+export const SECTIONS = ["Feedy Salle", "Caisse", "QR à table", "Vente à emporter", "Réservations", "Fidélisation", "Cuisine", "Équipe", "Pilotage", "Réseau", "Réglages"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export interface Entree {

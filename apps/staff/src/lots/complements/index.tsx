@@ -12,9 +12,9 @@ import { Formules } from "./Formules";
 /** Les écrans de ce lot : formules, comptabilité, avis, abonnement. Son menu et ses routes ; rien d'autre à brancher ailleurs. */
 export const lot: Lot = {
   menu: [
-    { vers: "/formules", nom: "Formules", icone: UtensilsCrossed, section: "Carte et stocks" },
-    { vers: "/comptabilite", nom: "Comptabilité", icone: BookCheck, section: "Gestion" },
-    { vers: "/avis", nom: "Avis", icone: MessageSquareText, section: "Gestion" },
+    { vers: "/formules", nom: "Formules", icone: UtensilsCrossed, section: "Feedy Salle" },
+    { vers: "/comptabilite", nom: "Comptabilité", icone: BookCheck, section: "Caisse" },
+    { vers: "/avis", nom: "Avis", icone: MessageSquareText, section: "Fidélisation" },
     { vers: "/abonnement", nom: "Abonnement", icone: CreditCard, section: "Réglages" },
   ],
   routes: [

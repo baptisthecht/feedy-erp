@@ -10,9 +10,9 @@ import { Reservations } from "./Reservations";
 /** Les écrans de ce lot : son menu et ses routes. Rien d'autre à brancher ailleurs. */
 export const lot: Lot = {
   menu: [
-    { vers: "/reservations", nom: "Réservations", icone: CalendarDays, section: "Salle" },
-    { vers: "/file-d-attente", nom: "File d’attente", icone: Hourglass, court: "File", section: "Salle" },
-    { vers: "/clients", nom: "Clients", icone: BookUser, section: "Clients" },
+    { vers: "/reservations", nom: "Réservations", icone: CalendarDays, section: "Réservations" },
+    { vers: "/file-d-attente", nom: "File d’attente", icone: Hourglass, court: "File", section: "Réservations" },
+    { vers: "/clients", nom: "Clients", icone: BookUser, section: "Feedy Salle" },
   ],
   routes: [
     { chemin: "/reservations", element: <Reservations /> },

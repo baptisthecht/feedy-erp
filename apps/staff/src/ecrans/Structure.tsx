@@ -10,16 +10,28 @@ import { LOTS } from "../lots";
 import { type Entree, SECTIONS } from "../lots/types";
 
 const ENTREES: Entree[] = [
-  { vers: "/service", nom: "Service", icone: House, section: "Salle", principale: true },
-  { vers: "/plan", nom: "Plan de salle", icone: IconePlan, court: "Salle", section: "Salle", principale: true },
-  { vers: "/cuisine", nom: "Cuisine", icone: ChefHat, section: "Salle", principale: true },
-  { vers: "/carte", nom: "Carte", icone: List, section: "Carte et stocks", principale: true },
-  { vers: "/ingredients", nom: "Ingrédients", icone: Carrot, section: "Carte et stocks" },
+  { vers: "/service", nom: "Service", icone: House, section: "Feedy Salle", principale: true },
+  { vers: "/plan", nom: "Plan de salle", icone: IconePlan, court: "Salle", section: "Feedy Salle", principale: true },
+  { vers: "/cuisine", nom: "Cuisine", icone: ChefHat, section: "Feedy Salle", principale: true },
+  { vers: "/carte", nom: "Carte", icone: List, section: "Feedy Salle", principale: true },
+  { vers: "/ingredients", nom: "Ingrédients", icone: Carrot, section: "Feedy Salle" },
   ...LOTS.flatMap((l) => l.menu),
   { vers: "/reglages", nom: "Réglages", icone: Settings, section: "Réglages" },
 ];
-/** Le menu de gauche, rangé par famille. Une famille vide ne s'affiche pas. */
-const FAMILLES = SECTIONS.map((section) => ({ section, entrees: ENTREES.filter((e) => e.section === section) })).filter((f) => f.entrees.length);
+/** Le menu de gauche, rangé par app vendue (le socle d’abord). Un groupe vide ne s’affiche pas. */
+/** L'ordre dans un groupe : ce qui sert pendant le service d'abord. Une entrée absente de cette liste se range à la fin, dans l'ordre des lots. */
+const ORDRE = [
+  "/service", "/plan", "/cuisine", "/carte", "/formules", "/ingredients", "/clients", "/chiffres", "/equipe",
+  "/caisse", "/caisse/tickets", "/caisse/clotures", "/factures", "/comptabilite", "/caisse/reglages",
+  "/commandes-en-ligne", "/commandes-pretes", "/livraison", "/livraison/mes-courses", "/bornes", "/plateformes", "/marques",
+  "/reservations", "/file-d-attente", "/evenements", "/soirees",
+  "/fiches", "/stocks", "/achats", "/mise-en-place", "/hygiene", "/anti-gaspillage", "/passe",
+  "/brief", "/analyse-de-la-carte", "/controle", "/previsions", "/depenses",
+  "/groupe", "/site", "/connexions",
+  "/reglages", "/abonnement",
+];
+const rang = (e: Entree) => { const i = ORDRE.indexOf(e.vers); return i < 0 ? ORDRE.length : i; };
+const FAMILLES = SECTIONS.map((section) => ({ section, entrees: ENTREES.filter((e) => e.section === section).sort((x, y) => rang(x) - rang(y)) })).filter((f) => f.entrees.length);
 /** La barre du bas, sur téléphone : les entrées principales, puis « Plus » qui mène à tout le menu. */
 const BARRE = ENTREES.filter((e) => e.principale).slice(0, 4);
 

@@ -11,11 +11,11 @@ import { Site } from "./Site";
 /** Les écrans de ce lot : livraison, bornes de commande, hôtel, site du restaurant. Son menu et ses routes ; rien d'autre à brancher ailleurs. */
 export const lot: Lot = {
   menu: [
-    { vers: "/livraison", nom: "Livraison", icone: Truck, section: "Salle" },
-    { vers: "/livraison/mes-courses", nom: "Mes courses", icone: Bike, section: "Salle" },
-    { vers: "/bornes", nom: "Bornes de commande", court: "Bornes", icone: TabletSmartphone, section: "Salle" },
-    { vers: "/hotel", nom: "Hôtel", icone: BedDouble, section: "Salle" },
-    { vers: "/site", nom: "Site du restaurant", court: "Site", icone: Globe, section: "Clients" },
+    { vers: "/livraison", nom: "Livraison", icone: Truck, section: "Vente à emporter" },
+    { vers: "/livraison/mes-courses", nom: "Mes courses", icone: Bike, section: "Vente à emporter" },
+    { vers: "/bornes", nom: "Bornes de commande", court: "Bornes", icone: TabletSmartphone, section: "Vente à emporter" },
+    { vers: "/hotel", nom: "Hôtel", icone: BedDouble, section: "QR à table" },
+    { vers: "/site", nom: "Site du restaurant", court: "Site", icone: Globe, section: "Réseau" },
   ],
   routes: [
     { chemin: "/livraison", element: <Livraison /> },
