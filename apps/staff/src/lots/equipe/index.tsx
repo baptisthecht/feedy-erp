@@ -13,11 +13,11 @@ import "./equipe.css";
     Chaque écran montre au gérant ce qu'il organise, et à un employé ce qui le concerne : c'est le serveur qui décide de ce que chacun reçoit. */
 export const lot: Lot = {
   menu: [
-    { vers: "/planning", nom: "Planning", icone: CalendarDays, section: "Équipe" },
-    { vers: "/pointage", nom: "Pointage", icone: Clock, section: "Équipe" },
-    { vers: "/taches", nom: "Tâches et consignes", court: "Tâches", icone: ListChecks, section: "Équipe" },
-    { vers: "/annonces", nom: "Annonces", icone: Megaphone, section: "Équipe" },
-    { vers: "/equipe", nom: "Équipe", icone: Users, section: "Feedy Salle" },
+    { vers: "/planning", app: "planning", nom: "Planning", icone: CalendarDays, section: "Équipe" },
+    { vers: "/pointage", app: "pointage", nom: "Pointage", icone: Clock, section: "Équipe" },
+    { vers: "/taches", app: "taches", nom: "Tâches et consignes", court: "Tâches", icone: ListChecks, section: "Équipe" },
+    { vers: "/annonces", app: "annonces", nom: "Annonces", icone: Megaphone, section: "Équipe" },
+    { vers: "/equipe", app: "equipe", nom: "Équipe", icone: Users, section: "Feedy Salle" },
   ],
   routes: [
     { chemin: "/planning", element: <Planning /> },

@@ -11,10 +11,10 @@ import { Vente } from "./Vente";
 /** Les écrans de la Caisse (A05) : la session, l'encaissement au comptoir, les tickets, les clôtures et l'export, les réglages. */
 export const lot: Lot = {
   menu: [
-    { vers: "/caisse", nom: "Caisse", icone: Banknote, section: "Caisse" },
-    { vers: "/caisse/tickets", nom: "Tickets", icone: Receipt, section: "Caisse" },
-    { vers: "/caisse/clotures", nom: "Clôtures", icone: CalendarCheck, section: "Caisse" },
-    { vers: "/caisse/reglages", nom: "Réglages de la caisse", icone: Settings2, section: "Caisse", court: "Caisse" },
+    { vers: "/caisse", app: "caisse", nom: "Caisse", icone: Banknote, section: "Caisse" },
+    { vers: "/caisse/tickets", app: "caisse", nom: "Tickets", icone: Receipt, section: "Caisse" },
+    { vers: "/caisse/clotures", app: "caisse", nom: "Clôtures", icone: CalendarCheck, section: "Caisse" },
+    { vers: "/caisse/reglages", app: "caisse", nom: "Réglages de la caisse", icone: Settings2, section: "Caisse", court: "Caisse" },
   ],
   routes: [
     { chemin: "/caisse", element: <Caisse /> },

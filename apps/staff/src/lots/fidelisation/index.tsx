@@ -12,10 +12,10 @@ import { Entree, Soirees } from "./Soirees";
 /** Les écrans de ce lot : fidélité, campagnes, soirées à billets, événements privés et devis. Son menu et ses routes ; rien d'autre à brancher ailleurs. */
 export const lot: Lot = {
   menu: [
-    { vers: "/fidelite", nom: "Fidélité", icone: Heart, section: "Fidélisation" },
-    { vers: "/campagnes", nom: "Campagnes", icone: Megaphone, section: "Fidélisation" },
-    { vers: "/soirees", nom: "Soirées", icone: PartyPopper, section: "Réservations" },
-    { vers: "/evenements", nom: "Événements", icone: CalendarHeart, section: "Réservations" },
+    { vers: "/fidelite", app: "fidelite", nom: "Fidélité", icone: Heart, section: "Fidélisation" },
+    { vers: "/campagnes", app: "campagnes", nom: "Campagnes", icone: Megaphone, section: "Fidélisation" },
+    { vers: "/soirees", app: "soirees", nom: "Soirées", icone: PartyPopper, section: "Réservations" },
+    { vers: "/evenements", app: "evenements", nom: "Événements", icone: CalendarHeart, section: "Réservations" },
   ],
   routes: [
     { chemin: "/fidelite", element: <Fidelite /> },

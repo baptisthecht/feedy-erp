@@ -29,6 +29,9 @@ let quandSessionPerdue: () => void = () => {};
 /** La session s'en sert pour revenir à la connexion quand l'API répond 401. */
 export const surSessionPerdue = (fn: () => void) => { quandSessionPerdue = fn; };
 
+/** L'événement envoyé à la fenêtre quand les apps en marche ont pu changer. */
+export const APPS_CHANGEES = "feedy:apps";
+
 export async function api<T = void>(methode: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", chemin: string, corps?: unknown, options: { sansSession?: boolean } = {}): Promise<T> {
   const enTetes: Record<string, string> = {};
   if (corps !== undefined) enTetes["Content-Type"] = "application/json";
@@ -42,6 +45,8 @@ export async function api<T = void>(methode: "GET" | "POST" | "PUT" | "PATCH" | 
     throw new ErreurApi(0, "hors-ligne", "Feedy ne répond pas. Vérifiez votre connexion à Internet, puis réessayez.");
   }
   if (reponse.ok) {
+    // Un changement d'abonnement ou d'app change le menu : on prévient la structure.
+    if (methode !== "GET" && /\/(abonnement|apps)(\/|$)/.test(chemin)) window.dispatchEvent(new Event(APPS_CHANGEES));
     if (reponse.status === 204) return undefined as T;
     const texte = await reponse.text();
     return (texte ? JSON.parse(texte) : undefined) as T;

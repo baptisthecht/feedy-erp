@@ -11,11 +11,11 @@ import "./quotidien.css";
 /** Les écrans de ce lot : mise en place, hygiène, anti-gaspillage, dépenses, prévisions. Son menu et ses routes ; rien d'autre à brancher ailleurs. */
 export const lot: Lot = {
   menu: [
-    { vers: "/mise-en-place", nom: "Mise en place", icone: ListChecks, section: "Cuisine" },
-    { vers: "/hygiene", nom: "Hygiène", icone: ThermometerSnowflake, section: "Cuisine" },
-    { vers: "/anti-gaspillage", nom: "Anti-gaspillage", icone: Recycle, section: "Cuisine", court: "Gaspillage" },
-    { vers: "/depenses", nom: "Dépenses", icone: Wallet, section: "Pilotage" },
-    { vers: "/previsions", nom: "Prévisions", icone: TrendingUp, section: "Pilotage" },
+    { vers: "/mise-en-place", app: "mise-en-place", nom: "Mise en place", icone: ListChecks, section: "Cuisine" },
+    { vers: "/hygiene", app: "hygiene", nom: "Hygiène", icone: ThermometerSnowflake, section: "Cuisine" },
+    { vers: "/anti-gaspillage", app: "anti-gaspillage", nom: "Anti-gaspillage", icone: Recycle, section: "Cuisine", court: "Gaspillage" },
+    { vers: "/depenses", app: "depenses", nom: "Dépenses", icone: Wallet, section: "Pilotage" },
+    { vers: "/previsions", app: "previsions", nom: "Prévisions", icone: TrendingUp, section: "Pilotage" },
   ],
   routes: [
     { chemin: "/mise-en-place", element: <MiseEnPlace /> },

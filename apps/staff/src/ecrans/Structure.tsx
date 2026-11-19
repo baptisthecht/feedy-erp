@@ -2,23 +2,23 @@
     En dessous de 1024 px : densité « confort » ; sous 900 px, la navigation passe dans la barre flottante du bas. */
 import logo from "@design/logo/feedy-logo-encre.svg";
 import { Carrot, ChefHat, Ellipsis, House, List, Map as IconePlan, Settings, Store } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Navigate, NavLink, Outlet } from "react-router";
 import { Ic, useLarge } from "../outils";
+import { api, APPS_CHANGEES, type AppVue } from "../api";
 import { useSession } from "../session";
 import { LOTS } from "../lots";
 import { type Entree, SECTIONS } from "../lots/types";
 
 const ENTREES: Entree[] = [
-  { vers: "/service", nom: "Service", icone: House, section: "Feedy Salle", principale: true },
-  { vers: "/plan", nom: "Plan de salle", icone: IconePlan, court: "Salle", section: "Feedy Salle", principale: true },
-  { vers: "/cuisine", nom: "Cuisine", icone: ChefHat, section: "Feedy Salle", principale: true },
-  { vers: "/carte", nom: "Carte", icone: List, section: "Feedy Salle", principale: true },
-  { vers: "/ingredients", nom: "Ingrédients", icone: Carrot, section: "Feedy Salle" },
+  { vers: "/service", app: "service", nom: "Service", icone: House, section: "Feedy Salle", principale: true },
+  { vers: "/plan", app: "plan-de-salle", nom: "Plan de salle", icone: IconePlan, court: "Salle", section: "Feedy Salle", principale: true },
+  { vers: "/cuisine", app: "ecran-cuisine", nom: "Cuisine", icone: ChefHat, section: "Feedy Salle", principale: true },
+  { vers: "/carte", app: "carte", nom: "Carte", icone: List, section: "Feedy Salle", principale: true },
+  { vers: "/ingredients", app: "carte", nom: "Ingrédients", icone: Carrot, section: "Feedy Salle" },
   ...LOTS.flatMap((l) => l.menu),
   { vers: "/reglages", nom: "Réglages", icone: Settings, section: "Réglages" },
 ];
-/** Le menu de gauche, rangé par app vendue (le socle d’abord). Un groupe vide ne s’affiche pas. */
 /** L'ordre dans un groupe : ce qui sert pendant le service d'abord. Une entrée absente de cette liste se range à la fin, dans l'ordre des lots. */
 const ORDRE = [
   "/service", "/plan", "/cuisine", "/carte", "/formules", "/ingredients", "/clients", "/chiffres", "/equipe",
@@ -31,13 +31,40 @@ const ORDRE = [
   "/reglages", "/abonnement",
 ];
 const rang = (e: Entree) => { const i = ORDRE.indexOf(e.vers); return i < 0 ? ORDRE.length : i; };
-const FAMILLES = SECTIONS.map((section) => ({ section, entrees: ENTREES.filter((e) => e.section === section).sort((x, y) => rang(x) - rang(y)) })).filter((f) => f.entrees.length);
-/** La barre du bas, sur téléphone : les entrées principales, puis « Plus » qui mène à tout le menu. */
-const BARRE = ENTREES.filter((e) => e.principale).slice(0, 4);
+
+/** Les modules en marche dans l'établissement. « null » tant qu'on ne sait pas (ou si la liste ne se lit pas) : on montre alors tout le menu. */
+function useAppsActives(): Set<string> | null {
+  const { etat } = useSession();
+  const id = etat.phase === "prete" ? etat.etablissementId : null;
+  const [actives, setActives] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    if (!id) { setActives(null); return; }
+    let vivant = true;
+    const lire = () => api<AppVue[]>("GET", `/etablissements/${id}/apps`)
+      .then((l) => { if (vivant) setActives(new Set(l.filter((a) => a.active).map((a) => a.cle))); })
+      .catch(() => { if (vivant) setActives(null); });
+    void lire();
+    window.addEventListener(APPS_CHANGEES, lire);
+    return () => { vivant = false; window.removeEventListener(APPS_CHANGEES, lire); };
+  }, [id]);
+  return actives;
+}
+
+/** Le menu, rangé par app vendue (le socle d'abord), sans les écrans des apps que le restaurant n'a pas prises. Un groupe vide ne s'affiche pas. */
+function useMenu() {
+  const actives = useAppsActives();
+  return useMemo(() => {
+    const visibles = ENTREES.filter((e) => !e.app || !actives || actives.has(e.app));
+    const familles = SECTIONS.map((section) => ({ section, entrees: visibles.filter((e) => e.section === section).sort((x, y) => rang(x) - rang(y)) })).filter((f) => f.entrees.length);
+    // La barre du bas, sur téléphone : les entrées principales, puis « Plus » qui mène à tout le menu.
+    return { familles, barre: visibles.filter((e) => e.principale).slice(0, 4) };
+  }, [actives]);
+}
 
 export function Structure() {
   const { etat, deconnecter } = useSession();
   const large = useLarge();
+  const { familles: FAMILLES, barre: BARRE } = useMenu();
   const etablissement = etat.phase === "prete" ? etat.etablissements.find((e) => e.id === etat.etablissementId) ?? null : null;
   const teinte = etablissement?.teinteEquipe ?? "brique";
 
@@ -97,6 +124,7 @@ export function Structure() {
 
 /** Sur téléphone, « Plus » montre tout le menu, rangé par famille. */
 export function Plus() {
+  const { familles: FAMILLES } = useMenu();
   return (
     <div className="st-col">
       <h1 className="fd-screen-title">Plus</h1>

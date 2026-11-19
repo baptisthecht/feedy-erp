@@ -12,6 +12,8 @@ export interface Entree {
   nom: string;
   icone: LucideIcon;
   section: Section;
+  /** Le module dont l'écran dépend (clé du manifeste). Quand il n'est pas en marche dans l'établissement, l'entrée ne s'affiche pas. Sans clé : toujours affichée. */
+  app?: string;
   /** Le nom dans la barre du bas, quand il doit être plus court. */
   court?: string;
   /** Vrai pour les quelques entrées qui restent dans la barre du bas sur téléphone ; les autres sont derrière « Plus ». */

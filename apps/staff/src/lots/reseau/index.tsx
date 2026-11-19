@@ -12,11 +12,11 @@ import "./reseau.css";
 /** Les écrans de ce lot : paie, groupe, connexions, plateformes de livraison, marques virtuelles. */
 export const lot: Lot = {
   menu: [
-    { vers: "/paie", nom: "Paie", icone: Wallet, section: "Équipe" },
-    { vers: "/groupe", nom: "Groupe", icone: Building2, section: "Réseau" },
-    { vers: "/plateformes", nom: "Plateformes de livraison", court: "Plateformes", icone: Bike, section: "Vente à emporter" },
-    { vers: "/marques", nom: "Marques virtuelles", court: "Marques", icone: Store, section: "Vente à emporter" },
-    { vers: "/connexions", nom: "Connexions", icone: Cable, section: "Réseau" },
+    { vers: "/paie", app: "paie", nom: "Paie", icone: Wallet, section: "Équipe" },
+    { vers: "/groupe", app: "groupe", nom: "Groupe", icone: Building2, section: "Réseau" },
+    { vers: "/plateformes", app: "plateformes", nom: "Plateformes de livraison", court: "Plateformes", icone: Bike, section: "Vente à emporter" },
+    { vers: "/marques", app: "marques-virtuelles", nom: "Marques virtuelles", court: "Marques", icone: Store, section: "Vente à emporter" },
+    { vers: "/connexions", app: "connexions", nom: "Connexions", icone: Cable, section: "Réseau" },
   ],
   routes: [
     { chemin: "/paie", element: <Paie /> },

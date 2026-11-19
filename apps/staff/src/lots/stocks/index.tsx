@@ -14,9 +14,9 @@ import { StocksEtat } from "./StocksEtat";
 /** Les écrans de ce lot : Fiches techniques, Stocks et Achats. Rien d'autre à brancher ailleurs. */
 export const lot: Lot = {
   menu: [
-    { vers: "/fiches", nom: "Fiches techniques", icone: BookOpenText, section: "Cuisine", court: "Fiches" },
-    { vers: "/stocks", nom: "Stocks", icone: Package, section: "Cuisine" },
-    { vers: "/achats", nom: "Achats", icone: Truck, section: "Cuisine" },
+    { vers: "/fiches", app: "fiches-techniques", nom: "Fiches techniques", icone: BookOpenText, section: "Cuisine", court: "Fiches" },
+    { vers: "/stocks", app: "stocks", nom: "Stocks", icone: Package, section: "Cuisine" },
+    { vers: "/achats", app: "achats", nom: "Achats", icone: Truck, section: "Cuisine" },
   ],
   routes: [
     { chemin: "/fiches", element: <FichesListe /> },
