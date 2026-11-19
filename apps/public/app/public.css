@@ -146,6 +146,8 @@ a.fd-cartbar, a.fd-add, a.fd-btn{ text-decoration: none; }
    elles reprennent les dispositions des écrans de la table (maquettes 1 à 7). ==== */
 .pc-coupe{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pc-mention{ margin-top: 4px; }
+/* Sans titre entre les deux, la mention suit le nom du restaurant : elle prend de l'air pour ne pas coller à la ligne du logo. */
+.pc-entre + .pc-mention{ margin-top: var(--fd-block-spacing); }
 .pc-mention .fd-icon{ width: 15px; height: 15px; }
 .pc-form{ display: flex; flex-direction: column; gap: 14px; }
 .pc-bloc{ display: flex; flex-direction: column; gap: 10px; }
