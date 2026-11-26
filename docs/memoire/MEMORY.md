@@ -1,0 +1,8 @@
+- [Feedy vision](feedy-vision.md) — tout-en-un restaurateur, atout = modèle de données unique, MVP ciblé, contraintes caisse/fiscales
+- [Feedy architecture](feedy-architecture.md) — monolithe modulaire à la Odoo ; stack validée : TypeScript, NestJS, PostgreSQL, React, Next.js, Stripe
+- [Feedy design phase](feedy-design-phase.md) — on a commencé par le branding/UX/UI avant tout code, avec le guide unslop
+- [Feedy design system](feedy-design-system.md) — reprend le design « Saison » de l'app Moni (design/moni, tokens.css) ; ancien travail abandonné ; logo bol + Gabarito
+- [Feedy design lessons](feedy-design-lessons.md) — ce qu'il a rejeté (fonds beiges « cliché IA »), écrans denses, options en HTML, Corbeille plutôt que suppression
+- [Feedy structure](feedy-structure.md) — 55 apps en 9 familles et 3 phases (docs/outils/structure.py), validée ; ensuite un écran à la fois
+- [Feedy offres](feedy-offres.md) — on vend un socle et neuf apps, pas les 55 modules ; source packages/core/src/offres.ts
+- [Feedy méthode](feedy-methode.md) — tout développer puis tester, économe (sous-agents, tests ciblés), réponses lisibles sur iPhone, commit sur main
